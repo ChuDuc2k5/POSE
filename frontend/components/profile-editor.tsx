@@ -277,6 +277,11 @@ export function ProfileEditor() {
                   <a href="#security">
                     <ShieldCheck size={18} /> Bảo mật tài khoản <ArrowRight size={15} />
                   </a>
+                  {user.role === 'User' && (
+                    <Link href="/account/privacy">
+                      <LockKeyhole size={18} /> Cài đặt quyền riêng tư <ArrowRight size={15} />
+                    </Link>
+                  )}
                   <a href="#activity">
                     <HistoryIcon size={18} /> Lịch sử cập nhật <ArrowRight size={15} />
                   </a>

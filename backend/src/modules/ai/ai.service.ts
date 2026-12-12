@@ -17,6 +17,7 @@ import { normalizePhone } from '../../common/profile-validation.js';
 import { object } from './extraction.js';
 import { budgetFilters, inferSearch, inferTransactionType, centralFormerDistricts } from './infer-search.js';
 import { type ScoreResult, type Dimension } from './lead-scoring.js';
+import { evaluateLeadBehavior, recordLeadChatSignal } from '../leads/lead-behavior.js';
 import {
   correctionData,
   labelMonthlyRent,
@@ -157,7 +158,7 @@ export const unavailable = () =>
         'Trợ lý AI tạm thời không khả dụng. Bạn có thể thử lại, xem danh sách bất động sản hoặc gửi yêu cầu tư vấn.',
       retry: true,
       search_url: '/properties',
-      inquiry_url: '/customer/inquiries/new',
+
     },
     503,
   );
@@ -497,6 +498,7 @@ export class AiService {
           version: number;
           interest_ids?: string[];
           score_result?: ScoreResult;
+          property_id?: string | null;
         } | null = null;
       // A conversation stopped before its first answer was never committed; continue it as a new session instead of failing.
       let prior = input.session_id ? await readSession(id, who) : null;
@@ -623,7 +625,7 @@ export class AiService {
           blocked: false,
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       const codeReference = referencedListingCodes(source, sanitizedHistory);
@@ -681,7 +683,7 @@ export class AiService {
           clarify,
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       const financeIntentNote = financeNoteForQuestion(source) || null;
@@ -776,7 +778,7 @@ export class AiService {
           clarify: { needed: false, question: null, options: areas.slice(0, 3).map((area) => String(area.label)) },
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       const extremePriceRequest = /(?:đắt|cao|rẻ|thấp)\s+nhất/iu.test(source);
@@ -822,7 +824,7 @@ export class AiService {
           clarify: clarification,
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       if (budgetedAreaAdvice && !referencedListingCodes(source, sanitizedHistory).codes.length) {
@@ -903,7 +905,7 @@ export class AiService {
           clarify: { needed: false, question: null, options: overview.options },
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       if (overviewKind && !input.property_id && !referencedListingCodes(source, sanitizedHistory).codes.length) {
@@ -936,7 +938,7 @@ export class AiService {
           clarify: { needed: true, question: null, options: overview.options },
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       // A question about a listing being viewed or just discussed ("đã gồm phí môi giới chưa?") is a buyer's question.
@@ -974,7 +976,7 @@ export class AiService {
           clarify: { needed: false, question: null, options: [] },
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       // Comparisons and similar-listing requests keep the detail-page focus; their extra cards
@@ -1652,7 +1654,7 @@ export class AiService {
           blocked: false,
           proposals: [],
           pending_actions: [],
-          inquiry_url: '/customer/inquiries/new',
+
         });
       }
       const pureReference =
@@ -2902,7 +2904,7 @@ export class AiService {
       if (guestContact)
         result.reply = `Mình rất sẵn lòng nhờ chuyên viên tư vấn của TERAVA liên hệ lại với ${address}.`;
       const contactLine = guestContact
-        ? `\nĐể chuyên viên có thông tin liên hệ, ${address} đăng nhập rồi nhắn lại yêu cầu này, hoặc gửi biểu mẫu tư vấn giúp mình nhé. ${addressStart} cũng có thể cho mình biết khu vực, loại nhà và ngân sách để chuyên viên chuẩn bị trước.`
+        ? `\nĐể chuyên viên có thông tin liên hệ, ${address} đăng nhập rồi nhắn lại yêu cầu này, để gửi yêu cầu gặp chuyên viên nhé. ${addressStart} cũng có thể cho mình biết khu vực, loại nhà và ngân sách để chuyên viên chuẩn bị trước.`
         : '';
       const budgetQuestion = missingBudgetQuestion(source, sanitizedHistory);
       // Generic property requests are clarified before retrieval by clarificationFor. The old
@@ -3372,7 +3374,38 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         : this.extraction.extractNeeds(extracted, source, (key, field) =>
             log('invalid_need', { field: key, value: field }, 'invalid_need', 'flagged'),
           );
-      const acceptedFields = guest || !input.store_transcript ? {} : fields;
+      let leadChatProperty: string | undefined;
+      if (who.session && !blocked && !pureClosing && !wantsOthers && !comparisonQuestion && !similarQuestion) {
+        const codeTargets = evidenceItems
+          .filter((item) => codeReference.codes.some((code) => item.code?.toLowerCase() === code.toLowerCase()))
+          .map((item) => item.id);
+        const normalizeName = (value: string) =>
+          value.normalize('NFC').toLocaleLowerCase('vi').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        const named = ` ${normalizeName(source)} `;
+        const nameTargets = evidenceItems.filter((item) => {
+          const name = normalizeName(item.name);
+          return name.length >= 6 && named.includes(` ${name} `);
+        }).map((item) => item.id);
+        const isReference = viewedListingReference.test(source) || /(?:căn|nhà|lô|số|thứ)\s*(?:số\s*)?\d+|\[\d+\]/iu.test(source);
+        const candidates = codeReference.codes.length
+          ? codeTargets
+          : nameTargets.length
+            ? nameTargets
+            : isReference && referenceIds.length
+              ? referenceIds
+              : viewedPropertyId && !hasSearchCriteria
+                ? [viewedPropertyId]
+                : isReference && !hasSearchCriteria && interestIds.length === 1
+                  ? interestIds
+                  : [];
+        const unique = [...new Set(candidates)];
+        if (unique.length === 1 && codeReference.codes.length <= 1)
+          leadChatProperty = unique[0];
+      }
+      const acceptedFields =
+        guest || !input.store_transcript || (scoring?.property_id && scoring.property_id !== leadChatProperty)
+          ? {}
+          : fields;
       const merged: Record<string, { value: unknown; evidence?: string; confirmed_by?: unknown }> | null = scoring
         ? { ...scoring.needs, ...acceptedFields }
         : null;
@@ -3396,8 +3429,11 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         );
       let score: object | null = null;
       if (merged && scoring && changed.length) {
+        const propertiesToScore = scoring.property_id
+          ? [scoring.property_id]
+          : [...interestIds, ...(scoring.interest_ids || []), ...commitSources.map((p) => p.id)];
         const interest = safeEvidence(
-          await retrieveIds([...interestIds, ...(scoring.interest_ids || []), ...commitSources.map((p) => p.id)]),
+          await retrieveIds(propertiesToScore),
         );
         const preserve: Dimension[] = [];
         if (!changed.some((k) => k.startsWith('budget_'))) preserve.push('budget');
@@ -3405,6 +3441,7 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         score = {
           ...this.scoring.scoreNeeds(merged, interest, scoring.verified, scoring.score_result, preserve),
           needs_version: scoring.version,
+          ...(scoring.property_id ? { property_id: scoring.property_id } : {}),
         };
       }
       const commitStarted = performance.now();
@@ -3445,6 +3482,8 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         return internalValidationFailure
           ? catalogError('CATALOG_UNAVAILABLE', 'Không thể lưu hội thoại lúc này.', 503)
           : catalogDatabaseError(committed.error);
+      if (who.session && leadChatProperty)
+        void recordLeadChatSignal(who.session.access, who.session.user.id, id, leadChatProperty, source);
       const backgroundNeeds = !blocked
         ? modelNeedsPromise
             .then((modelNeeds) => {
@@ -3512,7 +3551,7 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         proposals,
         pending_actions: pendingActions,
         action: bookingAction || action,
-        inquiry_url: '/customer/inquiries/new',
+
         ...(outgoingClarify ? { clarify: outgoingClarify } : {}),
       };
       if (request.headers.get('accept')?.includes('text/event-stream')) {
@@ -3644,6 +3683,8 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
       const message = result.error?.message || '';
       if (message.includes('APPOINTMENT_OVERLAP'))
         return catalogError('APPOINTMENT_OVERLAP', 'Khung giờ đã có lịch. Vui lòng chọn giờ khác.', 409);
+      if (message.includes('IDEMPOTENCY_CONFLICT'))
+        return catalogError('IDEMPOTENCY_CONFLICT', 'Mã đặt lịch đã dùng cho thông tin khác.', 409);
       if (message.includes('TIME_WINDOW_INVALID'))
         return catalogError(
           'TIME_WINDOW_INVALID',
@@ -3666,7 +3707,10 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         );
       if (message.includes('PROPERTY_NOT_FOUND'))
         return catalogError('PROPERTY_NOT_FOUND', 'Căn này hiện không còn nhận lịch xem.', 404);
-      if (!result.error && result.data && !result.data.replayed) inquiryEvents.emit('received');
+      if (!result.error && result.data && !result.data.replayed) {
+        inquiryEvents.emit('received');
+        void evaluateLeadBehavior();
+      }
       return result.error ? catalogDatabaseError(result.error) : catalogJson(result.data);
     } catch {
       return unavailable();
@@ -3772,8 +3816,8 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         return catalogJson(
           {
             code: 'SIGN_IN_REQUIRED',
-            message: 'Vui lòng đăng nhập hoặc gửi biểu mẫu tư vấn.',
-            inquiry_url: '/customer/inquiries/new',
+            message: 'Vui lòng đăng nhập để yêu cầu gặp chuyên viên.',
+
           },
           401,
         );
@@ -3812,8 +3856,8 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         return catalogJson(
           {
             code: 'PHONE_VERIFICATION_REQUIRED',
-            message: 'Vui lòng xác minh số điện thoại trong hồ sơ hoặc dùng biểu mẫu tư vấn.',
-            inquiry_url: '/customer/inquiries/new',
+            message: 'Vui lòng xác minh số điện thoại trong hồ sơ để yêu cầu gặp chuyên viên.',
+
             profile_url: '/account',
           },
           400,
@@ -3825,13 +3869,14 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         return catalogJson(
           {
             code: 'NEEDS_REVIEW',
-            message: 'Thông tin khách hàng cần được chuyên viên kiểm tra. Vui lòng dùng biểu mẫu tư vấn.',
-            inquiry_url: '/customer/inquiries/new',
+            message: 'Thông tin khách hàng cần được chuyên viên kiểm tra.',
+
           },
           409,
         );
       if (result.error?.message?.includes('APPOINTMENT_OVERLAP'))
         return catalogError('APPOINTMENT_OVERLAP', 'Khung giờ đã có đề nghị khác. Vui lòng chọn giờ khác.', 409);
+      if (!result.error && result.data && !result.data.replayed) inquiryEvents.emit('received');
       return result.error
         ? catalogDatabaseError(result.error)
         : catalogJson({

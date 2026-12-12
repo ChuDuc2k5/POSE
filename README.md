@@ -108,3 +108,27 @@ and optional `node scripts/test-browser-voice.mjs --live` with AI_API_URL and
 AI_MODEL for LM Studio. The live mode runs through the namespace and prints
 turn latency. Backend vitest covers raw signatures, calling permissions,
 realtime isolation, voice turns and disposable real Redis queues.
+
+## Agent tạo Lead theo bất động sản
+
+Áp dụng `supabase/migrations/20261207090000_proactive_property_leads.sql` sau
+các SQL hiện có cho M03, M04, M06 (bao gồm AI booking và tool actions), M07 audience
+và M09 (bao gồm `20261026170000_sales_territories.sql`). Migration thay thế một
+số RPC đang chạy, nên không chạy lại bản SQL cũ đè lên chúng sau đó.
+Sau đó áp dụng `supabase/migrations/20261211090000_proactive_leads_require_contact_phone.sql`
+để tạo Lead bằng số điện thoại đã lưu trong hồ sơ.
+
+Khách đăng nhập bằng tài khoản khách hàng, lưu số điện thoại hợp lệ trong hồ sơ và bật
+**Cá nhân hóa tư vấn bất động sản** trong **Hồ sơ → Cài đặt quyền riêng tư**.
+Agent tạo Lead từ 60 điểm, kể cả khi số điện thoại chưa xác minh. Điều kiện đăng nhập
+vẫn theo cấu hình xác thực của dự án. Tín hiệu được tính cho từng căn trong 14 ngày.
+Ví dụ xem và lưu yêu thích ngày đầu, xem lại ngày khác và hỏi giá căn đó
+trong chatbot cho 70 điểm. Đặt lịch thành công cho đúng căn đạt 60 điểm.
+Lịch được lưu trước và Agent liên kết Lead sau. Các liên kết tạo yêu cầu
+tư vấn trên web chuyển về Trợ lý AI. Lịch sử yêu cầu vẫn đọc được.
+
+Worker NestJS xử lý hàng đợi Supabase mỗi 10 giây và không cần Redis.
+Đặt `LEAD_BEHAVIOR_ENABLED=false` để dừng worker và ghi tín hiệu chatbot.
+Tắt quyền phân tích trên tài khoản sẽ xóa tín hiệu đang dùng để tính điểm.
+M04 lưu điểm, lý do đủ ngưỡng lúc tạo và lần đánh giá gần nhất. Điểm tiềm năng
+theo BR-04 vẫn hiển thị riêng. Hồ sơ cũ thiếu BĐS được giữ nguyên.

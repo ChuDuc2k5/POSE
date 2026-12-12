@@ -15,11 +15,21 @@ export const temperatureLabels = {
   UNRATED: 'Chưa đánh giá',
 };
 export const leadSourceLabels: Record<string, string> = {
+  AIBehavior: 'AI phân tích hành vi',
   WebChat: 'Chat tư vấn',
   Inquiry: 'Yêu cầu tư vấn',
   Call: 'Cuộc gọi',
   Manual: 'Nhập thủ công',
   Import: 'Nhập từ file',
+};
+export const behaviorSignalLabels: Record<string, string> = {
+  view: 'Xem chi tiết căn',
+  return: 'Quay lại quan tâm căn vào ngày khác',
+  repeat_view: 'Xem lại căn vào ngày khác',
+  favorite: 'Lưu căn vào yêu thích',
+  chat_price: 'Hỏi giá hoặc chi phí trong chatbot',
+  chat_detail: 'Hỏi thông tin căn trong chatbot',
+  booking: 'Đặt lịch thành công',
 };
 export const timelineLabels: Record<string, string> = {
   lt3m: 'Trong 3 tháng',
@@ -77,6 +87,12 @@ export type Lead = {
   status: LeadStatus;
   temperature: Temperature | null;
   lead_score: number | null;
+  property_id?: string | null;
+  origin_property?: { id: string; code: string; name: string } | null;
+  behavior_score?: number | null;
+  behavior_signals?: Record<string, number> | null;
+  behavior_qualification?: { score: number; signals: Record<string, number> } | null;
+  behavior_evaluated_at?: string | null;
   budget_min: number | null;
   budget_max: number | null;
   preferred_location: string | null;

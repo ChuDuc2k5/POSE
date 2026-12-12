@@ -245,10 +245,10 @@ export function AppointmentWorkspace({ today }: { today: string }) {
                             {appointmentChannelName(item.channel)}
                             <small>{item.channel === 'Phone' ? item.customer.phone : item.location}</small>
                           </td>
-                          {role === 'Admin' && <td>{item.sales_name}</td>}
+                          {role === 'Admin' && <td>{item.sales_name || 'Chưa phân công'}</td>}
                           <td>
                             <AppointmentBadge status={item.status} />
-                            {item.lead_archived || ['CONVERTED', 'LOST'].includes(item.lead_status) ? (
+                            {item.lead_archived || ['CONVERTED', 'LOST'].includes(item.lead_status || '') ? (
                               <small>Lead đã kết thúc / lưu trữ</small>
                             ) : null}
                           </td>

@@ -1830,7 +1830,6 @@ export function AiChatWidget({
           {error && (
             <div className="ai-error" role="alert">
               <p>{error}</p>
-              <Link href="/customer/inquiries/new">Gửi biểu mẫu tư vấn</Link>
             </div>
           )}
 

@@ -131,7 +131,7 @@ export function AppointmentDetailDialog({
               {appointmentOverdue(item, clock) && <span className={s.overdue}>Đã qua giờ hẹn</span>}
               <h3>{item.title}</h3>
             </div>
-            <small>Sales: {item.sales_name}</small>
+            <small>Sales: {item.sales_name || 'Chưa phân công'}</small>
           </div>
           <dl className={s.info}>
             <div>
@@ -201,30 +201,34 @@ export function AppointmentDetailDialog({
               <p className={s.pre}>{item.cancel_reason}</p>
             </section>
           )}
-          <button type="button" className={s.textButton} onClick={() => setShowLead((v) => !v)}>
-            {showLead ? 'Thu gọn hồ sơ Lead' : 'Xem hồ sơ Lead'}
-          </button>
-          {showLead && (
+          {data?.lead ? (
+            <button type="button" className={s.textButton} onClick={() => setShowLead((v) => !v)}>
+              {showLead ? 'Thu gọn hồ sơ Lead' : 'Xem hồ sơ Lead'}
+            </button>
+          ) : item.lead_id === null ? (
+            <p className={s.hint}>Lịch đã được lưu. Chưa có hồ sơ Lead liên kết.</p>
+          ) : null}
+          {showLead && data?.lead && (
             <section className={s.note}>
               <strong>{item.customer.name}</strong>
               <p>
-                {leadStatusLabels[item.lead_status]}
+                {leadStatusLabels[data.lead.status]}
                 {item.lead_archived ? ' · Đã lưu trữ' : ''}
               </p>
               <dl className={s.info}>
                 <div>
                   <dt>Ngân sách</dt>
-                  <dd>{leadBudget(data!.lead)}</dd>
+                  <dd>{leadBudget(data.lead)}</dd>
                 </div>
                 <div>
                   <dt>Khu vực mong muốn</dt>
-                  <dd>{data!.lead.preferred_location || 'Chưa xác định'}</dd>
+                  <dd>{data.lead.preferred_location || 'Chưa xác định'}</dd>
                 </div>
                 <div>
                   <dt>Loại BĐS</dt>
                   <dd>
-                    {propertyTypeLabels[data!.lead.preferred_property_type as keyof typeof propertyTypeLabels] ||
-                      data!.lead.preferred_property_type ||
+                    {propertyTypeLabels[data.lead.preferred_property_type as keyof typeof propertyTypeLabels] ||
+                      data.lead.preferred_property_type ||
                       'Chưa xác định'}
                   </dd>
                 </div>
@@ -243,7 +247,7 @@ export function AppointmentDetailDialog({
           )}
           {!item.can_manage && (
             <p className={s.hint}>
-              {item.lead_archived || ['CONVERTED', 'LOST'].includes(item.lead_status)
+              {item.lead_archived || ['CONVERTED', 'LOST'].includes(item.lead_status || '')
                 ? 'Lead đã kết thúc hoặc lưu trữ. Chỉ Admin được xử lý lịch còn lại.'
                 : 'Lịch đã kết thúc. Sales chỉ được xem; Admin có thể sửa sai có lý do.'}
             </p>

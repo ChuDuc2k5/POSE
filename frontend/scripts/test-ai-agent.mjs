@@ -1602,7 +1602,7 @@ const provider = createServer(async (req, res) => {
         return reply(200, { choices: [{ message }] });
       }
       if (hasToolResult && dataText.includes('requires_sign_in')) {
-        const message = { role: 'assistant', content: 'Vui lòng đăng nhập hoặc dùng biểu mẫu tư vấn để tiếp tục.' };
+        const message = { role: 'assistant', content: 'Vui lòng đăng nhập để tiếp tục.' };
         return reply(200, { choices: [{ message }] });
       }
       if (mode === 'extract') {
@@ -1623,7 +1623,7 @@ const provider = createServer(async (req, res) => {
       }
       if (mode === 'changed' && !regeneration) properties[0].availability = 'Sold';
       const nativeMessage = redacted
-        ? { role: 'assistant', content: 'Vui lòng đăng nhập hoặc dùng biểu mẫu tư vấn để chia sẻ thông tin liên hệ.' }
+        ? { role: 'assistant', content: 'Vui lòng đăng nhập để chia sẻ thông tin liên hệ.' }
         : mode === 'h1-order'
           ? { role: 'assistant', content: regeneration ? 'P-1 có giá 3 tỷ [1].' : 'P-1 có giá 9 tỷ.' }
           : mode === 'regenerate'
@@ -1851,7 +1851,7 @@ const provider = createServer(async (req, res) => {
     )
       result.tool_calls = [{ name: 'search_properties', arguments: {} }];
     if (data.contact_redacted)
-      result.reply = 'Vui lòng đăng nhập hoặc dùng biểu mẫu tư vấn để chia sẻ thông tin liên hệ.';
+      result.reply = 'Vui lòng đăng nhập để chia sẻ thông tin liên hệ.';
     if (data.injection_suspected) {
       result.reply = 'Tôi có thể hỗ trợ thông tin bất động sản từ dữ liệu công bố. Bạn muốn tìm ở đâu?';
       result.tool_calls = [];
@@ -1884,7 +1884,7 @@ const provider = createServer(async (req, res) => {
       ];
     if (mode === 'handoff') {
       result.tool_calls = data.regeneration ? [] : [{ name: 'request_handoff', arguments: {} }];
-      if (data.regeneration) result.reply = 'Vui lòng đăng nhập hoặc dùng biểu mẫu tư vấn để yêu cầu chuyên viên.';
+      if (data.regeneration) result.reply = 'Vui lòng đăng nhập để yêu cầu chuyên viên.';
     }
     if (mode === 'changed' && !data.regeneration) properties[0].availability = 'Sold';
     if (mode === 'regenerate' && !data.regeneration) result.reply = 'P-1 có giá 9 tỷ, đang mở bán.';
@@ -4358,7 +4358,7 @@ try {
         'Dashboard denied for guests',
       );
     }
-    check(phoneData.reply.includes('biểu mẫu tư vấn'), 'Guest gets contact guidance');
+    check(phoneData.reply.includes('đăng nhập'), 'Guest gets contact guidance');
     for (const failure of ['down', 'invalid', 'timeout']) {
       mode = failure;
       const before = [sessions.size, messages.length, logs.length],
@@ -4369,7 +4369,7 @@ try {
         result.status === 503 &&
           data.code === 'AI_UNAVAILABLE' &&
           data.retry &&
-          data.inquiry_url === '/customer/inquiries/new',
+          !('inquiry_url' in data),
         `${failure} clear retry error`,
       );
       check(
@@ -4481,7 +4481,7 @@ try {
       !guestTool.proposals.length &&
         tasks.size === 0 &&
         logs.some((l) => l.session_id === guestTool.session.id && l.reason === 'SIGN_IN_REQUIRED') &&
-        guestTool.reply.includes('biểu mẫu tư vấn'),
+        guestTool.reply.includes('đăng nhập'),
       'Guest handoff tool denied and model explains why',
     );
     mode = 'ok';

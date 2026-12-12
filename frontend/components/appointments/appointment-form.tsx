@@ -50,13 +50,13 @@ export function AppointmentForm({
   onBusy: (busy: boolean) => void;
 }) {
   const [lead, setLead] = useState<AppointmentChoice | null>(
-      item
+      item?.lead_id
         ? {
             id: item.lead_id,
             name: item.customer.name,
-            sales_name: item.sales_name,
-            status: item.lead_status,
-            archived: item.lead_archived,
+            sales_name: item.sales_name ?? undefined,
+            status: item.lead_status ?? undefined,
+            archived: item.lead_archived ?? undefined,
           }
         : null,
     ),
@@ -186,7 +186,7 @@ export function AppointmentForm({
         ) : (
           <div className={s.readonly}>
             <strong>{item?.customer.name}</strong>
-            <span>Sales: {item?.sales_name}</span>
+            <span>Sales: {item?.sales_name || 'Chưa phân công'}</span>
           </div>
         )}
         {action === 'create' && role === 'Sales' && (

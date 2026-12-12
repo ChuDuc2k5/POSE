@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { Brand, TeravaMark } from './brand';
 import { validateCredentials } from '@/lib/auth-validation';
-import { readInquiryDraft } from '@/lib/inquiry-draft';
 import { GoogleSignIn } from './google-sign-in';
 
 export function AuthForm({
@@ -82,12 +81,8 @@ export function AuthForm({
         setRegistered(true);
         setPassword('');
       } else {
-        const continueInquiry =
-          data.destination === '/' &&
-          new URLSearchParams(window.location.search).get('next') === '/customer/inquiries/new' &&
-          readInquiryDraft();
         const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : undefined;
-        router.replace(continueInquiry ? '/customer/inquiries/new' : safeNext || data.destination || '/');
+        router.replace(safeNext || data.destination || '/');
         router.refresh();
       }
     } catch {

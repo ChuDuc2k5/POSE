@@ -27,6 +27,7 @@ import {
   leadBudget,
   leadDate,
   leadSourceLabels,
+  behaviorSignalLabels,
   leadStatusLabels,
   need,
   routingLabels,
@@ -45,6 +46,8 @@ type Action = { kind: string; extraction?: Extraction; accept?: boolean; salesId
 type Mutate = (action: string, data: Record<string, unknown>, reason: string) => Promise<void>;
 const eventLabels: Record<string, string> = {
   lead_accepted: 'Sales đã tiếp nhận Lead',
+  lead_behavior_created: 'Agent tạo Lead từ hành vi',
+  lead_behavior_renewed: 'Khách quay lại quan tâm căn',
   lead_auto_assigned: 'Hệ thống cập nhật phân công',
   lead_assigned: 'Cập nhật người phụ trách',
   lead_route_evaluated: 'Đánh giá BĐS và phân công',
@@ -352,6 +355,32 @@ export function LeadDetailDialog({
                       </details>
                     )}
                   </section>
+                  {l.behavior_score != null && (
+                    <section className={s.scoreCard}>
+                      <div className={s.sectionTitle}><h3>Điểm hành vi</h3></div>
+                      {l.origin_property && <p>{l.origin_property.name} · {l.origin_property.code}</p>}
+                      <div className={s.scoreSummary}>
+                        <strong>{l.behavior_score}<small>/100</small></strong>
+                        <p>Agent xét tạo hồ sơ từ 60 điểm.</p>
+                      </div>
+                      <div className={s.breakdown}>
+                        {Object.entries(l.behavior_signals || {}).map(([key, points]) => (
+                          <div key={key}><span>{behaviorSignalLabels[key] || key}</span><strong>+{points}</strong></div>
+                        ))}
+                      </div>
+                      {l.behavior_evaluated_at && <small>Đánh giá lúc {leadDate(l.behavior_evaluated_at)}</small>}
+                      {l.behavior_qualification && (
+                        <details className={s.evidence}>
+                          <summary>Lý do tạo Lead · {l.behavior_qualification.score}/100</summary>
+                          <ul>
+                            {Object.entries(l.behavior_qualification.signals).map(([key, points]) => (
+                              <li key={key}>{behaviorSignalLabels[key] || key} · +{points}</li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </section>
+                  )}
                   <section className={s.scoreCard}>
                     <div className={s.sectionTitle}>
                       <h3>

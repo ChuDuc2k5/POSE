@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { MessagesSquare, Plus } from 'lucide-react';
+import { MessagesSquare } from 'lucide-react';
 import { SiteHeader } from './site-header';
 import type { Role } from '@/lib/roles';
 import { CustomerNav } from './customer-nav';
@@ -48,9 +48,6 @@ export function CustomerInquiries({ role, guest = false }: { role: Role | null; 
                 : 'Xem thông tin đã gửi và trạng thái tiếp nhận.'}
             </p>
           </div>
-          <Link href="/consultation" className="button primary">
-            <Plus size={17} /> Yêu cầu mới
-          </Link>
         </div>
         {busy ? (
           <p className="customer-empty" role="status">

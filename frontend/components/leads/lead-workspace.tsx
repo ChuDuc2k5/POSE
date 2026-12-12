@@ -45,6 +45,7 @@ export function LeadWorkspace() {
     [query, setQuery] = useCrmState('leads.query', '');
   const [temperature, setTemperature] = useCrmState('leads.temperature', ''),
     [status, setStatus] = useCrmState('leads.status', '');
+  const [source, setSource] = useCrmState('leads.source', '');
   const [assignment, setAssignment] = useCrmState('leads.assignment', ''),
     [salesId, setSalesId] = useCrmState('leads.sales', ''),
     [archived, setArchived] = useCrmState('leads.archived', false);
@@ -61,6 +62,7 @@ export function LeadWorkspace() {
     ...(query ? { q: query } : {}),
     ...(temperature ? { temperature } : {}),
     ...(status ? { status } : {}),
+    ...(source ? { source } : {}),
     ...(assignment ? { assignment } : {}),
     ...(salesId ? { sales_id: salesId } : {}),
   });
@@ -93,6 +95,7 @@ export function LeadWorkspace() {
     setStatus('');
     setTemperature('');
     setAssignment('');
+    setSource('');
     setSalesId('');
     setPage(1);
   };
@@ -332,6 +335,10 @@ export function LeadWorkspace() {
                     ))}
                   </select>
                 </label>
+                <select value={source} onChange={(e) => filter(setSource, e.target.value)} aria-label="Lọc nguồn Lead">
+                  <option value="">Tất cả nguồn</option>
+                  {Object.entries(leadSourceLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
                 <select
                   value={assignment}
                   onChange={(e) => filter(setAssignment, e.target.value)}
@@ -389,19 +396,19 @@ export function LeadWorkspace() {
                   !error && (
                     <Empty
                       title={
-                        query || status || temperature || assignment || salesId
+                        query || status || temperature || assignment || salesId || source
                           ? 'Chưa tìm thấy Lead phù hợp'
                           : archived
                             ? 'Chưa có Lead lưu trữ'
                             : 'Chưa có hồ sơ Lead'
                       }
                     >
-                      {query || status || temperature || assignment || salesId ? (
+                      {query || status || temperature || assignment || salesId || source ? (
                         <button className={s.textButton} onClick={reset}>
                           Xóa bộ lọc để xem lại
                         </button>
                       ) : (
-                        'Hồ sơ sẽ xuất hiện tại đây khi yêu cầu tư vấn được bàn giao.'
+                        'Hồ sơ sẽ xuất hiện tại đây khi Agent ghi nhận khách đủ điều kiện.'
                       )}
                     </Empty>
                   )
@@ -476,6 +483,7 @@ function LeadRow({ lead, onOpen }: { lead: Lead; onOpen: () => void }) {
         </div>
       </td>
       <td data-label="Nhu cầu & ngân sách">
+        {lead.origin_property && <strong className={s.rowTitle}>{lead.origin_property.name}</strong>}
         <strong className={s.rowTitle}>
           {types.map((t) => propertyTypeLabels[t as keyof typeof propertyTypeLabels] || t).join(', ') ||
             'Chưa xác định loại BĐS'}
@@ -486,6 +494,7 @@ function LeadRow({ lead, onOpen }: { lead: Lead; onOpen: () => void }) {
       <td data-label="Tiềm năng">
         <TemperatureBadge value={lead.temperature} />
         <Score score={lead.lead_score} temperature={lead.temperature} />
+        {lead.behavior_score != null && <small>Điểm hành vi {lead.behavior_score}/100</small>}
       </td>
       <td data-label="Người phụ trách">
         {lead.assignment ? (

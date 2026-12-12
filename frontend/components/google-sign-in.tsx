@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { readInquiryDraft } from '@/lib/inquiry-draft';
 
 export function GoogleSignIn() {
   const [busy, setBusy] = useState(false);
@@ -12,14 +11,12 @@ export function GoogleSignIn() {
     setBusy(true);
     setError('');
     try {
-      const wantsInquiry =
-        new URLSearchParams(window.location.search).get('next') === '/customer/inquiries/new' && readInquiryDraft();
       const response = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           acceptTerms: new FormData(event.currentTarget).get('acceptGoogleTerms') === 'on',
-          next: wantsInquiry ? '/customer/inquiries/new' : '',
+          next: '',
         }),
       });
       const data = await response.json();

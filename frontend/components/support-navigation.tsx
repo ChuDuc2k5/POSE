@@ -28,7 +28,7 @@ export function SupportNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div
       className="support-menu"
-      aria-current={pathname === '/tro-ly-ai' || pathname === '/consultation' ? 'page' : undefined}
+      aria-current={pathname === '/tro-ly-ai' ? 'page' : undefined}
       {...hover}
     >
       <button type="button" className="support-menu-trigger" aria-expanded={open} aria-haspopup="true" onClick={toggle}>

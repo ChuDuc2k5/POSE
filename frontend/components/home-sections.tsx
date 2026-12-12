@@ -7,7 +7,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Building2, ChevronDown, Headphones, MapPin, Menu, Search, Wallet, X } from 'lucide-react';
 import { availabilityLabel, priceLabel, propertyTypeLabels } from '@/lib/catalog';
 import type { SearchResult } from '@/lib/discovery';
-import { saveInquiryDraft } from '@/lib/inquiry-draft';
 import { Brand } from './brand';
 import { PropertyNavigation } from './property-navigation';
 import { SupportNavigation } from './support-navigation';
@@ -403,71 +402,11 @@ export function FeaturedProperties() {
 }
 
 export function HomeConsultation() {
-  const router = useRouter();
-  const [error, setError] = useState('');
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = String(form.get('name') || '').trim(),
-      phone = String(form.get('phone') || '').trim(),
-      need = String(form.get('need') || '');
-    if (name.length < 2) {
-      setError('Vui lòng nhập họ và tên từ 2 ký tự.');
-      return;
-    }
-    if (!/^(?:\+84|0)[1-9]\d{8}$/.test(phone.replace(/[\s.-]/g, ''))) {
-      setError('Vui lòng nhập số điện thoại Việt Nam hợp lệ.');
-      return;
-    }
-    if (
-      !saveInquiryDraft({
-        name,
-        phone,
-        message: `Tôi muốn được tư vấn về ${need.toLowerCase()}.`,
-        createdAt: Date.now(),
-      })
-    ) {
-      setError('Trình duyệt chưa cho phép lưu nhu cầu. Bạn có thể đăng nhập để gửi yêu cầu trực tiếp.');
-      return;
-    }
-    router.push('/consultation');
-  }
   return (
-    <form className={styles.consultationForm} id="dang-ky-tu-van" onSubmit={submit}>
-      <h3>Đăng ký nhận tư vấn</h3>
-      <div className={styles.contactFields}>
-        <label>
-          Họ và tên
-          <input name="name" placeholder="Nhập họ và tên" autoComplete="name" required minLength={2} maxLength={80} />
-        </label>
-        <label>
-          Số điện thoại
-          <input name="phone" type="tel" placeholder="Nhập số điện thoại" autoComplete="tel" required maxLength={20} />
-        </label>
-      </div>
-      <label>
-        Nhu cầu
-        <span className={styles.needSelect}>
-          <select name="need" aria-label="Nhu cầu" required defaultValue="">
-            <option value="" disabled>
-              Chọn loại hình bất động sản
-            </option>
-            {Object.values(propertyTypeLabels).map((label) => (
-              <option key={label}>{label}</option>
-            ))}
-          </select>
-          <ChevronDown size={16} />
-        </span>
-      </label>
-      {error && (
-        <p className={styles.formError} role="alert">
-          {error} <Link href="/sign-in">Đăng nhập</Link>
-        </p>
-      )}
-      <button type="submit" className={styles.primaryButton}>
-        Tiếp tục gửi yêu cầu
-      </button>
-      <p className={styles.formNote}>Đăng nhập ở bước tiếp theo để xác nhận và theo dõi yêu cầu tư vấn.</p>
-    </form>
+    <div className={styles.consultationForm} id="dang-ky-tu-van">
+      <h3>Trao đổi với Trợ lý AI</h3>
+      <p className={styles.formNote}>Hỏi về bất động sản, giá và lịch xem nhà.</p>
+      <Link href="/tro-ly-ai" className={styles.primaryButton}>Mở Trợ lý AI</Link>
+    </div>
   );
 }

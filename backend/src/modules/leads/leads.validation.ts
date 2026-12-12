@@ -152,7 +152,7 @@ export function leadListQuery(params: URLSearchParams) {
   if (filters.archived && !['true', 'false'].includes(filters.archived))
     fields.archived = 'Bộ lọc lưu trữ không hợp lệ.';
   if (filters.sales_id && !id(filters.sales_id)) fields.sales_id = 'Nhân viên không hợp lệ.';
-  if (filters.source && !['Inquiry', 'WebChat', 'Call', 'Manual', 'Import'].includes(filters.source))
+  if (filters.source && !['Inquiry', 'WebChat', 'Call', 'Manual', 'Import', 'AIBehavior'].includes(filters.source))
     fields.source = 'Nguồn không hợp lệ.';
   return { filters, page, pageSize, fields };
 }

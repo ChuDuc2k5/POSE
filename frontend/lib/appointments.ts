@@ -19,8 +19,8 @@ export type AppointmentStatus = keyof typeof appointmentStatusLabels;
 export type AppointmentChannel = keyof typeof appointmentChannelLabels;
 export type Appointment = {
   id: string;
-  lead_id: string;
-  sales_id: string;
+  lead_id: string | null;
+  sales_id: string | null;
   property_id: string | null;
   title: string;
   starts_at: string;
@@ -38,9 +38,9 @@ export type Appointment = {
   /** AI/User: booked by the customer through the AI chat; Sales/Admin: created in M09. */
   source: 'AI' | 'User' | 'Sales' | 'Admin';
   customer: { id: string; name: string; phone: string | null; email: string | null };
-  sales_name: string;
-  lead_status: Lead['status'];
-  lead_archived: boolean;
+  sales_name: string | null;
+  lead_status: Lead['status'] | null;
+  lead_archived: boolean | null;
   property: { id: string; name: string; code: string; location: string } | null;
   can_manage: boolean;
 };
@@ -56,7 +56,7 @@ export type AppointmentHistory = {
 };
 export type AppointmentDetail = {
   item: Appointment;
-  lead: Lead;
+  lead: Lead | null;
   history: AppointmentHistory[];
   role: 'Admin' | 'Sales';
 };

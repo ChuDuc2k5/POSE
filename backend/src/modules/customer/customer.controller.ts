@@ -4,7 +4,6 @@ import { Public } from '../../auth/auth.guard.js';
 import { dispatch } from '../../common/http.js';
 import * as favorites from './customer-favorites.handlers.js';
 import * as inquiries from './customer-inquiries.handlers.js';
-import * as confirmation from './customer-inquiries-id-confirm.handlers.js';
 import * as favoriteStatus from './customer-favorites-status.handlers.js';
 import * as favorite from './customer-favorites-id.handlers.js';
 import * as guest from './guest-inquiries.handlers.js';
@@ -13,11 +12,6 @@ import * as inbox from './admin-inquiries.handlers.js';
 // Handlers enforce session, role and origin checks to preserve existing error responses.
 @Controller()
 export class CustomerController {
-  @Post('guest/inquiries')
-  @Public()
-  guestSubmit(@Req() request: Request, @Res() response: Response) {
-    return dispatch(request, response, guest.POST);
-  }
   @Get('guest/inquiries')
   @Public()
   guestList(@Req() request: Request, @Res() response: Response) {
@@ -42,16 +36,6 @@ export class CustomerController {
   @Public()
   listInquiries(@Req() request: Request, @Res() response: Response) {
     return dispatch(request, response, inquiries.GET);
-  }
-  @Post('customer/inquiries')
-  @Public()
-  submitInquiry(@Req() request: Request, @Res() response: Response) {
-    return dispatch(request, response, inquiries.POST);
-  }
-  @Post('customer/inquiries/:id/confirm')
-  @Public()
-  confirmInquiry(@Req() request: Request, @Res() response: Response) {
-    return dispatch(request, response, confirmation.POST);
   }
   @Get('customer/favorites/status')
   @Public()

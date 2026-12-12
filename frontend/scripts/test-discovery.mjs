@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { io } from 'socket.io-client';
 import { startStack } from './test-stack.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -22,8 +22,7 @@ let currentRole = 'User',
   products,
   favorites,
   inquiries,
-  snapshots,
-  leadCount = 0;
+  snapshots;
 const profiles = {
   1: {
     name: 'Minh Anh',
@@ -137,7 +136,6 @@ function seed() {
   favorites = [];
   inquiries = [];
   snapshots = new Map();
-  leadCount = 0;
   verified = false;
   currentRole = 'User';
   active = true;
@@ -258,33 +256,20 @@ const provider = createServer(async (req, res) => {
     row.read_at ||= new Date().toISOString();
     return reply(200, { id: row.id, read: true });
   }
-  if (url.pathname.endsWith('/rpc/pose_submit_browser_inquiry')) {
-    if (token !== 'fixture-service-key') return reply(403, { code: '42501', message: 'SERVER_REQUIRED' });
-    const old = inquiries.find(
-      (row) => row.browser_session_hash === input.p_session_hash && row.request_key === input.p_key,
-    );
-    if (old) {
-      if (JSON.stringify(old.payload) !== JSON.stringify(input.p_data))
-        return reply(409, { code: '40001', message: 'IDEMPOTENCY_CONFLICT' });
-      return reply(200, { id: old.id, status: old.status, phone_verified: false, replayed: true });
-    }
-    if (input.p_data.property_id && !products.some((p) => p.id === input.p_data.property_id && visible(p)))
-      return reply(404, { code: 'P0002', message: 'NOT_FOUND' });
+  if (url.pathname.endsWith('/rpc/pose_ai_create_appointment')) {
+    if (!signed || role !== 'User') return reply(403, { code: '42501', message: 'CUSTOMER_REQUIRED' });
+    const item = products.find((p) => p.id === input.p_property && visible(p));
+    if (!item) return reply(404, { code: 'P0002', message: 'PROPERTY_NOT_FOUND' });
+    const old = inquiries.find((row) => row.request_key === input.p_request_key && row.source === 'AIBooking');
+    if (old) return reply(200, { appointment_id: old.id, start: input.p_start, replayed: true });
     const row = {
-      ...input.p_data,
-      id: randomUUID(),
-      user_id: null,
-      browser_session_hash: input.p_session_hash,
-      request_key: input.p_key,
-      payload: input.p_data,
-      phone_verified: false,
-      status: 'Received',
-      property_name: products.find((p) => p.id === input.p_data.property_id)?.name || null,
-      created_at: new Date().toISOString(),
-      read_at: null,
+      id: randomUUID(), user_id: uid(n), request_key: input.p_request_key,
+      source: 'AIBooking', property_id: item.id, property_name: item.name,
+      name: profiles[n].name, phone: profiles[n].phone, status: 'Received',
+      created_at: new Date().toISOString(), read_at: null,
     };
     inquiries.unshift(row);
-    return reply(200, { id: row.id, status: row.status, phone_verified: false, replayed: false });
+    return reply(200, { appointment_id: row.id, start: input.p_start, replayed: false });
   }
   if (url.pathname.endsWith('/rpc/pose_read_browser_inquiries')) {
     if (token !== 'fixture-service-key') return reply(403, { code: '42501', message: 'SERVER_REQUIRED' });
@@ -334,43 +319,7 @@ const provider = createServer(async (req, res) => {
         total: rows.length,
       });
     }
-    if (url.pathname.endsWith('/pose_confirm_inquiry')) {
-      const row = inquiries.find((row) => mine(row) && row.id === input.p_id);
-      if (!row) return reply(404, { code: 'P0002', message: 'NOT_FOUND' });
-      if (verified && row.status === 'PendingVerification') {
-        row.status = 'Received';
-        row.phone_verified = true;
-        leadCount ||= 1;
-      }
-      return reply(200, { id: row.id, status: row.status, phone_verified: row.phone_verified });
-    }
-    if (url.pathname.endsWith('/pose_submit_inquiry')) {
-      const data = input.p_data,
-        old = inquiries.find((row) => mine(row) && row.request_key === input.p_key);
-      if (old) {
-        if (JSON.stringify(old.payload) !== JSON.stringify(data))
-          return reply(409, { code: '40001', message: 'IDEMPOTENCY_CONFLICT' });
-        return reply(200, { id: old.id, status: old.status, phone_verified: old.phone_verified, replayed: true });
-      }
-      if (data.property_id && !products.some((p) => p.id === data.property_id && visible(p)))
-        return reply(404, { code: 'P0002', message: 'NOT_FOUND' });
-      const row = {
-        ...data,
-        id: randomUUID(),
-        user_id: uid(n),
-        request_key: input.p_key,
-        payload: data,
-        email: user(n).email,
-        property_name: products.find((p) => p.id === data.property_id)?.name || null,
-        phone_verified: verified,
-        status: 'Received',
-        read_at: null,
-        created_at: new Date().toISOString(),
-      };
-      inquiries.unshift(row);
-      if (verified) leadCount ||= 1;
-      return reply(200, { id: row.id, status: row.status, phone_verified: row.phone_verified, replayed: false });
-    }
+
   }
   if (url.pathname.startsWith('/rest/v1/')) {
     const table = url.pathname.split('/').pop();
@@ -607,79 +556,17 @@ try {
     (await (await call(`/api/customer/favorites/status?ids=${firstId}`)).json()).ids[0] === firstId,
     'Card favorite status matches current user',
   );
-  check((await call('/api/customer/inquiries', 'POST', payload, null)).status === 401, 'Guest inquiry denied');
-  check(
-    (await call('/api/customer/inquiries', 'POST', payload, cookie, 'https://evil.example')).status === 403,
-    'Cross-origin inquiry denied',
-  );
-  for (const extra of ['user_id', 'phone_verified', 'lead_id', 'email'])
-    check(
-      (await call('/api/customer/inquiries', 'POST', { ...payload, [extra]: 'forged' })).status === 400,
-      `Reject forged ${extra}`,
-    );
-  check(
-    (await call('/api/customer/inquiries', 'POST', { ...payload, country: '' })).status === 400,
-    'Country must be confirmed explicitly',
-  );
-  check(
-    (await call('/api/customer/inquiries', 'POST', { ...payload, consent: { ...payload.consent, contact: false } }))
-      .status === 400,
-    'Processing consent required',
-  );
-  check(
-    (await call('/api/customer/inquiries', 'POST', { ...payload, channel: 'Phone' })).status === 400,
-    'Phone channel requires independent call consent',
-  );
-  check(
-    (await call('/api/customer/inquiries', 'POST', { ...payload, consent: { ...payload.consent, recording: 'true' } }))
-      .status === 400,
-    'Consent values must be booleans',
-  );
-  check(
-    (await call('/api/customer/inquiries', 'POST', { ...payload, property_id: hiddenId })).status === 404,
-    'Inquiry cannot target hidden property',
-  );
-  const submitted = await call('/api/customer/inquiries', 'POST', payload),
-    inquiry = await submitted.json();
-  check(
-    submitted.status === 201 && inquiry.status === 'Received' && !inquiry.phone_verified && leadCount === 0,
-    'Unverified number is accepted without an eligible Lead',
-  );
-  check(
-    inquiries[0].phone === '+84912345678' &&
-      inquiries[0].name === 'Minh Anh' &&
-      !inquiries[0].consent.call &&
-      !inquiries[0].consent.recording,
-    'Phone normalized and declined purposes preserved',
-  );
-  check(
-    (await call('/api/customer/inquiries', 'POST', payload)).status === 200 && inquiries.length === 1,
-    'Retry returns same inquiry',
-  );
-  check(
-    (await call('/api/customer/inquiries', 'POST', { ...payload, message: 'Nội dung khác cùng mã' })).status === 409,
-    'Idempotency key cannot change payload',
-  );
+  const historyId = randomUUID();
+  inquiries.push({ ...payload, id: historyId, user_id: uid(1), status: 'Received',
+    created_at: new Date().toISOString(), phone_verified: false, read_at: null });
+  check((await call('/api/customer/inquiries', 'POST', payload)).status === 404, 'Website intake is retired');
+  check((await call('/api/customer/inquiries', 'POST', payload, null)).status === 404, 'Guest cannot use retired customer intake');
+  check((await call('/api/customer/inquiries')).ok, 'Customer inquiry history is available');
+  check((await (await call('/api/customer/inquiries')).json()).items[0].id === historyId, 'Owner sees legacy inquiry');
   check(
     (await (await call('/api/customer/inquiries', 'GET', undefined, other)).json()).total === 0,
-    'Other customer cannot read inquiries',
+    'Other customer cannot read legacy inquiries',
   );
-  check(
-    (await call(`/api/customer/inquiries/${inquiry.id}/confirm`, 'POST', undefined, other)).status === 404,
-    'Other customer cannot confirm inquiry',
-  );
-  verified = true;
-  const promoted = await (await call(`/api/customer/inquiries/${inquiry.id}/confirm`, 'POST')).json();
-  check(
-    promoted.status === 'Received' && !promoted.phone_verified && leadCount === 0 && inquiries.length === 1,
-    'Existing accepted inquiry does not fabricate phone evidence',
-  );
-  await call('/api/customer/inquiries', 'POST', {
-    ...payload,
-    request_key: randomUUID(),
-    message: 'Nhu cầu mới của cùng khách hàng.',
-  });
-  check(leadCount === 1, 'Additional request reuses open Lead');
   products[0].publication = 'Hidden';
   products[0].version++;
   check(
@@ -731,7 +618,12 @@ try {
   const bedrooms = await (await call('/api/catalog/search?bedrooms=3')).json();
   check(bedrooms.total === 1 && bedrooms.items[0].bedrooms === 4, 'Bedroom minimum includes larger homes');
   const adminCookie = 'pose-access=fixture-admin';
-  check((await call('/consultation', 'GET', undefined, null)).status === 200, 'Guest consultation page renders');
+  const retiredForm = await call('/consultation', 'GET', undefined, null);
+  check(retiredForm.status === 307 && retiredForm.headers.get('location').endsWith('/tro-ly-ai'),
+    'Old form link leads to the AI assistant');
+  check((await call('/customer/inquiries/new')).status === 307, 'Old customer form link redirects');
+  check(!(await (await call('/properties/' + firstId)).text()).includes('Tiếp tục gửi yêu cầu'),
+    'Property detail has no inquiry form');
   check((await call('/guest/inquiries', 'GET', undefined, null)).status === 200, 'Guest tracking page renders');
   const returnRefresh = await call('/auth/refresh?next=/consultation');
   check(
@@ -745,23 +637,17 @@ try {
   );
   check((await call('/api/admin/inquiries')).status === 403, 'Customer denied staff inbox');
   check((await call('/api/admin/inquiries', 'GET', undefined, null)).status === 401, 'Guest denied staff inbox');
-  const guestPayload = { ...payload, email: 'guest@example.test', request_key: randomUUID() };
-  check(
-    (await call('/api/guest/inquiries', 'POST', guestPayload, null, 'https://evil.example')).status === 403,
-    'Guest intake checks Origin',
-  );
-  check(
-    (await call('/api/guest/inquiries', 'POST', { ...guestPayload, email: '' }, null)).status === 400,
-    'Guest email required for Email channel',
-  );
-  check(
-    (await call('/api/guest/inquiries', 'POST', { ...guestPayload, phone_verified: true }, null)).status === 400,
-    'Guest cannot forge verification',
-  );
-  check(
-    (await call('/api/guest/inquiries', 'POST', guestPayload)).status === 403,
-    'Logged-in customer cannot impersonate Guest',
-  );
+  check((await call('/api/guest/inquiries', 'POST', payload, null)).status === 404, 'Guest intake is retired');
+  const guestToken = randomBytes(32).toString('base64url');
+  const guestReceipt = randomUUID();
+  inquiries.push({ ...payload, id: guestReceipt, user_id: null, status: 'Received',
+    browser_session_hash: createHash('sha256').update(guestToken).digest('hex'),
+    created_at: new Date().toISOString(), phone_verified: false, read_at: null });
+  const guestHistory = await (await call('/api/guest/inquiries', 'GET', undefined, 'pose-guest-inquiries=' + guestToken)).json();
+  check(guestHistory.total === 1 && guestHistory.items[0].id === guestReceipt, 'Guest still sees legacy receipt');
+  check(!JSON.stringify(guestHistory).includes('browser_session_hash'), 'Guest tracking does not expose token hashes');
+  check((await (await call('/api/guest/inquiries', 'GET', undefined, null)).json()).total === 0,
+    'Different browser cannot read legacy Guest receipt');
   const socket = io(origin, {
     autoConnect: false,
     addTrailingSlash: false,
@@ -783,37 +669,14 @@ try {
         resolve(value);
       });
     });
-    const receiptResponse = await call('/api/guest/inquiries', 'POST', guestPayload, null);
-    const receipt = await receiptResponse.json();
-    check(
-      receiptResponse.status === 201 && receipt.status === 'Received' && !receipt.phone_verified,
-      'Guest request accepted without OTP',
-    );
+    const booked = await call('/api/ai/appointments', 'POST', {
+      property_id: firstId, start: new Date(Date.now() + 3 * 86400000).toISOString(), request_key: randomUUID(),
+    });
+    check(booked.ok, 'AI appointment accepted');
+    const receipt = { id: (await booked.json()).appointment_id };
     const notification = await event;
-    check(
-      notification.refresh === true && !JSON.stringify(notification).includes('guest@example.test'),
-      'Admin receives realtime invalidation without contact data',
-    );
-    const setCookie = receiptResponse.headers.getSetCookie().find((value) => value.startsWith('pose-guest-inquiries='));
-    check(
-      setCookie && setCookie.includes('HttpOnly') && setCookie.includes('SameSite=lax'),
-      'Guest receipt cookie is HttpOnly and SameSite',
-    );
-    const guestCookie = setCookie.split(';')[0];
-    const mine = await (await call('/api/guest/inquiries', 'GET', undefined, guestCookie)).json();
-    check(mine.total === 1 && mine.items[0].id === receipt.id, 'Guest sees own receipt');
-    check(!JSON.stringify(mine).includes('browser_session_hash'), 'Guest tracking does not expose token hashes');
-    check(
-      (await (await call('/api/guest/inquiries', 'GET', undefined, null)).json()).total === 0,
-      'Different browser cannot read Guest receipt',
-    );
-    const replay = await call('/api/guest/inquiries', 'POST', guestPayload, guestCookie);
-    check(replay.status === 200 && (await replay.json()).id === receipt.id, 'Guest retry is idempotent');
-    check(
-      (await call('/api/guest/inquiries', 'POST', { ...guestPayload, message: 'Thay đổi nội dung' }, guestCookie))
-        .status === 409,
-      'Guest retry key cannot change content',
-    );
+    check(notification.refresh === true && !JSON.stringify(notification).includes(profiles[1].phone),
+      'Booking notifies the existing Admin inbox without sending contact data');
     check(
       (await call('/api/admin/inquiries', 'GET', undefined, adminCookie)).status === 200,
       'Admin inbox reads persisted requests',

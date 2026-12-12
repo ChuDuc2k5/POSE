@@ -31,7 +31,7 @@ const benefits = [
   {
     icon: Clock3,
     title: 'Chủ động kết nối',
-    text: 'Gửi yêu cầu bất cứ lúc nào và theo dõi phản hồi trong tài khoản của bạn.',
+    text: 'Hỏi Trợ lý AI về căn đang xem và chọn lịch đi xem khi phù hợp.',
   },
 ];
 

@@ -8,7 +8,6 @@ import { SiteHeader } from './site-header';
 import type { Role } from '@/lib/roles';
 import { CustomerNav } from './customer-nav';
 import { FavoriteButton, useFavoriteStatus } from './property-card';
-import { InquiryForm } from './inquiry-form';
 import {
   availabilityLabel,
   availabilityLabels as catalogAvailabilityLabels,
@@ -176,15 +175,11 @@ export function PropertyDetail({
               <CalendarClock size={16} /> Cập nhật{' '}
               {new Date(item.updated_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
             </p>
-            <a href="#tu-van" className="button primary">
-              Tôi muốn được tư vấn
-            </a>
-            <small>
-              Tình trạng mở bán thể hiện thông tin quản lý sản phẩm. Yêu cầu tư vấn sẽ được đội ngũ tiếp nhận.
-            </small>
+            <Link href={'/tro-ly-ai?' + new URLSearchParams({ property_id: item.id })} className="button primary">
+              Hỏi Trợ lý AI về căn này
+            </Link>
           </aside>
         </div>
-        <InquiryForm propertyId={item.id} propertyName={item.name} guest={role === null} />
       </main>
     </>
   );
