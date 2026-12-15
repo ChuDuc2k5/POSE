@@ -357,15 +357,27 @@ export function LeadDetailDialog({
                   </section>
                   {l.behavior_score != null && (
                     <section className={s.scoreCard}>
-                      <div className={s.sectionTitle}><h3>Điểm hành vi</h3></div>
-                      {l.origin_property && <p>{l.origin_property.name} · {l.origin_property.code}</p>}
+                      <div className={s.sectionTitle}>
+                        <h3>Điểm hành vi</h3>
+                      </div>
+                      {l.origin_property && (
+                        <p>
+                          {l.origin_property.name} · {l.origin_property.code}
+                        </p>
+                      )}
                       <div className={s.scoreSummary}>
-                        <strong>{l.behavior_score}<small>/100</small></strong>
+                        <strong>
+                          {l.behavior_score}
+                          <small>/100</small>
+                        </strong>
                         <p>Agent xét tạo hồ sơ từ 60 điểm.</p>
                       </div>
                       <div className={s.breakdown}>
                         {Object.entries(l.behavior_signals || {}).map(([key, points]) => (
-                          <div key={key}><span>{behaviorSignalLabels[key] || key}</span><strong>+{points}</strong></div>
+                          <div key={key}>
+                            <span>{behaviorSignalLabels[key] || key}</span>
+                            <strong>+{points}</strong>
+                          </div>
                         ))}
                       </div>
                       {l.behavior_evaluated_at && <small>Đánh giá lúc {leadDate(l.behavior_evaluated_at)}</small>}
@@ -374,7 +386,9 @@ export function LeadDetailDialog({
                           <summary>Lý do tạo Lead · {l.behavior_qualification.score}/100</summary>
                           <ul>
                             {Object.entries(l.behavior_qualification.signals).map(([key, points]) => (
-                              <li key={key}>{behaviorSignalLabels[key] || key} · +{points}</li>
+                              <li key={key}>
+                                {behaviorSignalLabels[key] || key} · +{points}
+                              </li>
                             ))}
                           </ul>
                         </details>

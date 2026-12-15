@@ -1850,8 +1850,7 @@ const provider = createServer(async (req, res) => {
       /căn hộ|bất động sản|tìm|mua|ngân sách/.test(data.customer_text)
     )
       result.tool_calls = [{ name: 'search_properties', arguments: {} }];
-    if (data.contact_redacted)
-      result.reply = 'Vui lòng đăng nhập để chia sẻ thông tin liên hệ.';
+    if (data.contact_redacted) result.reply = 'Vui lòng đăng nhập để chia sẻ thông tin liên hệ.';
     if (data.injection_suspected) {
       result.reply = 'Tôi có thể hỗ trợ thông tin bất động sản từ dữ liệu công bố. Bạn muốn tìm ở đâu?';
       result.tool_calls = [];
@@ -4366,10 +4365,7 @@ try {
       const result = await call('/api/ai/chat', base);
       const data = await result.json();
       check(
-        result.status === 503 &&
-          data.code === 'AI_UNAVAILABLE' &&
-          data.retry &&
-          !('inquiry_url' in data),
+        result.status === 503 && data.code === 'AI_UNAVAILABLE' && data.retry && !('inquiry_url' in data),
         `${failure} clear retry error`,
       );
       check(

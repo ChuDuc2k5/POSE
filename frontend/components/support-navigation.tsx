@@ -26,11 +26,7 @@ export function SupportNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const { open, close, toggle, hover } = useHoverMenu();
   const pathname = usePathname();
   return (
-    <div
-      className="support-menu"
-      aria-current={pathname === '/tro-ly-ai' ? 'page' : undefined}
-      {...hover}
-    >
+    <div className="support-menu" aria-current={pathname === '/tro-ly-ai' ? 'page' : undefined} {...hover}>
       <button type="button" className="support-menu-trigger" aria-expanded={open} aria-haspopup="true" onClick={toggle}>
         Hỗ trợ <ChevronDown size={15} aria-hidden="true" className={open ? 'is-open' : ''} />
       </button>

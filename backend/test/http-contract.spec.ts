@@ -152,12 +152,13 @@ describe('NestJS HTTP session and validation contracts', () => {
       .expect(400);
     expect(catalog.body.field_errors.form).toBeDefined();
     role = 'User';
+    // The consultation form was removed; customers reach a consultant through the AI chat or a listing.
     await request(app.getHttpServer())
       .post('/api/customer/inquiries')
       .set('Origin', 'https://web.example')
       .set('Cookie', 'pose-access=valid')
       .send({ user_id: user.id })
-      .expect(400);
+      .expect(404);
     await request(app.getHttpServer()).get('/api/workspace/other').expect(404);
     await request(app.getHttpServer()).get('/api/workspace/admin').set('Cookie', 'pose-access=valid').expect(403);
     role = 'Admin';

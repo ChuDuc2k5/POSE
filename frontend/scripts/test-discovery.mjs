@@ -263,10 +263,17 @@ const provider = createServer(async (req, res) => {
     const old = inquiries.find((row) => row.request_key === input.p_request_key && row.source === 'AIBooking');
     if (old) return reply(200, { appointment_id: old.id, start: input.p_start, replayed: true });
     const row = {
-      id: randomUUID(), user_id: uid(n), request_key: input.p_request_key,
-      source: 'AIBooking', property_id: item.id, property_name: item.name,
-      name: profiles[n].name, phone: profiles[n].phone, status: 'Received',
-      created_at: new Date().toISOString(), read_at: null,
+      id: randomUUID(),
+      user_id: uid(n),
+      request_key: input.p_request_key,
+      source: 'AIBooking',
+      property_id: item.id,
+      property_name: item.name,
+      name: profiles[n].name,
+      phone: profiles[n].phone,
+      status: 'Received',
+      created_at: new Date().toISOString(),
+      read_at: null,
     };
     inquiries.unshift(row);
     return reply(200, { appointment_id: row.id, start: input.p_start, replayed: false });
@@ -319,7 +326,6 @@ const provider = createServer(async (req, res) => {
         total: rows.length,
       });
     }
-
   }
   if (url.pathname.startsWith('/rest/v1/')) {
     const table = url.pathname.split('/').pop();
@@ -557,10 +563,20 @@ try {
     'Card favorite status matches current user',
   );
   const historyId = randomUUID();
-  inquiries.push({ ...payload, id: historyId, user_id: uid(1), status: 'Received',
-    created_at: new Date().toISOString(), phone_verified: false, read_at: null });
+  inquiries.push({
+    ...payload,
+    id: historyId,
+    user_id: uid(1),
+    status: 'Received',
+    created_at: new Date().toISOString(),
+    phone_verified: false,
+    read_at: null,
+  });
   check((await call('/api/customer/inquiries', 'POST', payload)).status === 404, 'Website intake is retired');
-  check((await call('/api/customer/inquiries', 'POST', payload, null)).status === 404, 'Guest cannot use retired customer intake');
+  check(
+    (await call('/api/customer/inquiries', 'POST', payload, null)).status === 404,
+    'Guest cannot use retired customer intake',
+  );
   check((await call('/api/customer/inquiries')).ok, 'Customer inquiry history is available');
   check((await (await call('/api/customer/inquiries')).json()).items[0].id === historyId, 'Owner sees legacy inquiry');
   check(
@@ -619,11 +635,15 @@ try {
   check(bedrooms.total === 1 && bedrooms.items[0].bedrooms === 4, 'Bedroom minimum includes larger homes');
   const adminCookie = 'pose-access=fixture-admin';
   const retiredForm = await call('/consultation', 'GET', undefined, null);
-  check(retiredForm.status === 307 && retiredForm.headers.get('location').endsWith('/tro-ly-ai'),
-    'Old form link leads to the AI assistant');
+  check(
+    retiredForm.status === 307 && retiredForm.headers.get('location').endsWith('/tro-ly-ai'),
+    'Old form link leads to the AI assistant',
+  );
   check((await call('/customer/inquiries/new')).status === 307, 'Old customer form link redirects');
-  check(!(await (await call('/properties/' + firstId)).text()).includes('Tiếp tục gửi yêu cầu'),
-    'Property detail has no inquiry form');
+  check(
+    !(await (await call('/properties/' + firstId)).text()).includes('Tiếp tục gửi yêu cầu'),
+    'Property detail has no inquiry form',
+  );
   check((await call('/guest/inquiries', 'GET', undefined, null)).status === 200, 'Guest tracking page renders');
   const returnRefresh = await call('/auth/refresh?next=/consultation');
   check(
@@ -640,14 +660,25 @@ try {
   check((await call('/api/guest/inquiries', 'POST', payload, null)).status === 404, 'Guest intake is retired');
   const guestToken = randomBytes(32).toString('base64url');
   const guestReceipt = randomUUID();
-  inquiries.push({ ...payload, id: guestReceipt, user_id: null, status: 'Received',
+  inquiries.push({
+    ...payload,
+    id: guestReceipt,
+    user_id: null,
+    status: 'Received',
     browser_session_hash: createHash('sha256').update(guestToken).digest('hex'),
-    created_at: new Date().toISOString(), phone_verified: false, read_at: null });
-  const guestHistory = await (await call('/api/guest/inquiries', 'GET', undefined, 'pose-guest-inquiries=' + guestToken)).json();
+    created_at: new Date().toISOString(),
+    phone_verified: false,
+    read_at: null,
+  });
+  const guestHistory = await (
+    await call('/api/guest/inquiries', 'GET', undefined, 'pose-guest-inquiries=' + guestToken)
+  ).json();
   check(guestHistory.total === 1 && guestHistory.items[0].id === guestReceipt, 'Guest still sees legacy receipt');
   check(!JSON.stringify(guestHistory).includes('browser_session_hash'), 'Guest tracking does not expose token hashes');
-  check((await (await call('/api/guest/inquiries', 'GET', undefined, null)).json()).total === 0,
-    'Different browser cannot read legacy Guest receipt');
+  check(
+    (await (await call('/api/guest/inquiries', 'GET', undefined, null)).json()).total === 0,
+    'Different browser cannot read legacy Guest receipt',
+  );
   const socket = io(origin, {
     autoConnect: false,
     addTrailingSlash: false,
@@ -670,13 +701,17 @@ try {
       });
     });
     const booked = await call('/api/ai/appointments', 'POST', {
-      property_id: firstId, start: new Date(Date.now() + 3 * 86400000).toISOString(), request_key: randomUUID(),
+      property_id: firstId,
+      start: new Date(Date.now() + 3 * 86400000).toISOString(),
+      request_key: randomUUID(),
     });
     check(booked.ok, 'AI appointment accepted');
     const receipt = { id: (await booked.json()).appointment_id };
     const notification = await event;
-    check(notification.refresh === true && !JSON.stringify(notification).includes(profiles[1].phone),
-      'Booking notifies the existing Admin inbox without sending contact data');
+    check(
+      notification.refresh === true && !JSON.stringify(notification).includes(profiles[1].phone),
+      'Booking notifies the existing Admin inbox without sending contact data',
+    );
     check(
       (await call('/api/admin/inquiries', 'GET', undefined, adminCookie)).status === 200,
       'Admin inbox reads persisted requests',

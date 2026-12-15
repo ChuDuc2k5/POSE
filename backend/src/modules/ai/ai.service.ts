@@ -158,7 +158,6 @@ export const unavailable = () =>
         'Trợ lý AI tạm thời không khả dụng. Bạn có thể thử lại, xem danh sách bất động sản hoặc gửi yêu cầu tư vấn.',
       retry: true,
       search_url: '/properties',
-
     },
     503,
   );
@@ -625,7 +624,6 @@ export class AiService {
           blocked: false,
           proposals: [],
           pending_actions: [],
-
         });
       }
       const codeReference = referencedListingCodes(source, sanitizedHistory);
@@ -683,7 +681,6 @@ export class AiService {
           clarify,
           proposals: [],
           pending_actions: [],
-
         });
       }
       const financeIntentNote = financeNoteForQuestion(source) || null;
@@ -778,7 +775,6 @@ export class AiService {
           clarify: { needed: false, question: null, options: areas.slice(0, 3).map((area) => String(area.label)) },
           proposals: [],
           pending_actions: [],
-
         });
       }
       const extremePriceRequest = /(?:đắt|cao|rẻ|thấp)\s+nhất/iu.test(source);
@@ -824,7 +820,6 @@ export class AiService {
           clarify: clarification,
           proposals: [],
           pending_actions: [],
-
         });
       }
       if (budgetedAreaAdvice && !referencedListingCodes(source, sanitizedHistory).codes.length) {
@@ -905,7 +900,6 @@ export class AiService {
           clarify: { needed: false, question: null, options: overview.options },
           proposals: [],
           pending_actions: [],
-
         });
       }
       if (overviewKind && !input.property_id && !referencedListingCodes(source, sanitizedHistory).codes.length) {
@@ -938,7 +932,6 @@ export class AiService {
           clarify: { needed: true, question: null, options: overview.options },
           proposals: [],
           pending_actions: [],
-
         });
       }
       // A question about a listing being viewed or just discussed ("đã gồm phí môi giới chưa?") is a buyer's question.
@@ -976,7 +969,6 @@ export class AiService {
           clarify: { needed: false, question: null, options: [] },
           proposals: [],
           pending_actions: [],
-
         });
       }
       // Comparisons and similar-listing requests keep the detail-page focus; their extra cards
@@ -1654,7 +1646,6 @@ export class AiService {
           blocked: false,
           proposals: [],
           pending_actions: [],
-
         });
       }
       const pureReference =
@@ -3380,13 +3371,20 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
           .filter((item) => codeReference.codes.some((code) => item.code?.toLowerCase() === code.toLowerCase()))
           .map((item) => item.id);
         const normalizeName = (value: string) =>
-          value.normalize('NFC').toLocaleLowerCase('vi').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+          value
+            .normalize('NFC')
+            .toLocaleLowerCase('vi')
+            .replace(/[^\p{L}\p{N}]+/gu, ' ')
+            .trim();
         const named = ` ${normalizeName(source)} `;
-        const nameTargets = evidenceItems.filter((item) => {
-          const name = normalizeName(item.name);
-          return name.length >= 6 && named.includes(` ${name} `);
-        }).map((item) => item.id);
-        const isReference = viewedListingReference.test(source) || /(?:căn|nhà|lô|số|thứ)\s*(?:số\s*)?\d+|\[\d+\]/iu.test(source);
+        const nameTargets = evidenceItems
+          .filter((item) => {
+            const name = normalizeName(item.name);
+            return name.length >= 6 && named.includes(` ${name} `);
+          })
+          .map((item) => item.id);
+        const isReference =
+          viewedListingReference.test(source) || /(?:căn|nhà|lô|số|thứ)\s*(?:số\s*)?\d+|\[\d+\]/iu.test(source);
         const candidates = codeReference.codes.length
           ? codeTargets
           : nameTargets.length
@@ -3399,8 +3397,7 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
                   ? interestIds
                   : [];
         const unique = [...new Set(candidates)];
-        if (unique.length === 1 && codeReference.codes.length <= 1)
-          leadChatProperty = unique[0];
+        if (unique.length === 1 && codeReference.codes.length <= 1) leadChatProperty = unique[0];
       }
       const acceptedFields =
         guest || !input.store_transcript || (scoring?.property_id && scoring.property_id !== leadChatProperty)
@@ -3432,9 +3429,7 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         const propertiesToScore = scoring.property_id
           ? [scoring.property_id]
           : [...interestIds, ...(scoring.interest_ids || []), ...commitSources.map((p) => p.id)];
-        const interest = safeEvidence(
-          await retrieveIds(propertiesToScore),
-        );
+        const interest = safeEvidence(await retrieveIds(propertiesToScore));
         const preserve: Dimension[] = [];
         if (!changed.some((k) => k.startsWith('budget_'))) preserve.push('budget');
         if (!changed.some((k) => ['locations', 'property_types'].includes(k))) preserve.push('area_type');
@@ -3817,7 +3812,6 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
           {
             code: 'SIGN_IN_REQUIRED',
             message: 'Vui lòng đăng nhập để yêu cầu gặp chuyên viên.',
-
           },
           401,
         );
@@ -3870,7 +3864,6 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
           {
             code: 'NEEDS_REVIEW',
             message: 'Thông tin khách hàng cần được chuyên viên kiểm tra.',
-
           },
           409,
         );

@@ -406,7 +406,9 @@ export function HomeConsultation() {
     <div className={styles.consultationForm} id="dang-ky-tu-van">
       <h3>Trao đổi với Trợ lý AI</h3>
       <p className={styles.formNote}>Hỏi về bất động sản, giá và lịch xem nhà.</p>
-      <Link href="/tro-ly-ai" className={styles.primaryButton}>Mở Trợ lý AI</Link>
+      <Link href="/tro-ly-ai" className={styles.primaryButton}>
+        Mở Trợ lý AI
+      </Link>
     </div>
   );
 }

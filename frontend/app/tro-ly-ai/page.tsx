@@ -16,11 +16,12 @@ export default async function AiChatPageRoute({
   searchParams: Promise<{ property_id?: string | string[] }>;
 }) {
   const id = (await searchParams).property_id;
-  const property = typeof id === 'string' && uuidPattern.test(id)
-    ? await backendFetch(`/api/catalog/properties/${id}`)
-        .then((response) => response.ok ? response.json() : null)
-        .catch(() => null)
-    : null;
+  const property =
+    typeof id === 'string' && uuidPattern.test(id)
+      ? await backendFetch(`/api/catalog/properties/${id}`)
+          .then((response) => (response.ok ? response.json() : null))
+          .catch(() => null)
+      : null;
   const session = await publicPageSession('/tro-ly-ai');
   const role = session?.role ?? null;
   return (

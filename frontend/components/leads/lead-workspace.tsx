@@ -337,7 +337,11 @@ export function LeadWorkspace() {
                 </label>
                 <select value={source} onChange={(e) => filter(setSource, e.target.value)} aria-label="Lọc nguồn Lead">
                   <option value="">Tất cả nguồn</option>
-                  {Object.entries(leadSourceLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                  {Object.entries(leadSourceLabels).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={assignment}

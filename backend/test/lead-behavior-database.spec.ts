@@ -56,9 +56,13 @@ async function historicalView(property: string) {
 
 async function leads() {
   return (
-    await db.query<{ id: string; property_id: string; behavior_score: number; lead_score: number | null; status: string }>(
-      'select id,property_id,behavior_score,lead_score,status from public.leads order by property_id',
-    )
+    await db.query<{
+      id: string;
+      property_id: string;
+      behavior_score: number;
+      lead_score: number | null;
+      status: string;
+    }>('select id,property_id,behavior_score,lead_score,status from public.leads order by property_id')
   ).rows;
 }
 
@@ -70,11 +74,17 @@ beforeAll(async () => {
 }, 30000);
 beforeEach(async () => {
   await db.exec('begin');
-  await db.query("insert into auth.users(id,email,phone,phone_confirmed_at,email_confirmed_at) values($1,'client@example.test',$2,now(),now())", [user, phone]);
+  await db.query(
+    "insert into auth.users(id,email,phone,phone_confirmed_at,email_confirmed_at) values($1,'client@example.test',$2,now(),now())",
+    [user, phone],
+  );
   await db.query("insert into public.account_profiles values($1,'Khách test',$2)", [user, phone]);
   await db.query("insert into public.users values($1,'Sales test','Sales','active')", [sales]);
-  await db.query("insert into public.property_products values($1,'X','Căn X','Quận 1','Published','Available'),($2,'Y','Căn Y','Quận 1','Published','Available')", [first, second]);
-  await db.query("insert into public.ai_chat_sessions(id,user_id) values($1,$2)", [session, user]);
+  await db.query(
+    "insert into public.property_products values($1,'X','Căn X','Quận 1','Published','Available'),($2,'Y','Căn Y','Quận 1','Published','Available')",
+    [first, second],
+  );
+  await db.query('insert into public.ai_chat_sessions(id,user_id) values($1,$2)', [session, user]);
 });
 afterEach(async () => {
   await db.exec('rollback; reset role');
@@ -93,7 +103,8 @@ describe('Proactive property leads on PostgreSQL', () => {
     await db.exec('reset role');
     await db.query('insert into public.customer_property_favorites values($1,$2)', [user, first]);
     const observed = await db.query<{ value: { score: number } }>(
-      'select pose_private.lead_behavior_score($1,$2,clock_timestamp()) value', [user, first],
+      'select pose_private.lead_behavior_score($1,$2,clock_timestamp()) value',
+      [user, first],
     );
     expect(observed.rows[0].value.score).toBe(50);
     await evaluate();
@@ -104,8 +115,9 @@ describe('Proactive property leads on PostgreSQL', () => {
     await evaluate();
     const [lead] = await leads();
     expect(lead).toMatchObject({ property_id: first, behavior_score: 70, lead_score: null, status: 'NEW' });
-    expect((await db.query('select lead_id from public.ai_chat_sessions where id=$1', [session])).rows)
-      .toEqual([{ lead_id: lead.id }]);
+    expect((await db.query('select lead_id from public.ai_chat_sessions where id=$1', [session])).rows).toEqual([
+      { lead_id: lead.id },
+    ]);
   });
 
   it('links a booking to a lead even when the contact number is unverified', async () => {
@@ -116,26 +128,35 @@ describe('Proactive property leads on PostgreSQL', () => {
     start.setUTCHours(5, 0, 0, 0);
     const args = [first, start.toISOString(), null, sales, null, session, randomUUID(), phone];
     const booked = await rpc<{ appointment_id: string }>('pose_ai_create_appointment', args);
-    expect(await rpc('pose_ai_create_appointment', args)).toMatchObject({ appointment_id: booked.appointment_id, replayed: true });
+    expect(await rpc('pose_ai_create_appointment', args)).toMatchObject({
+      appointment_id: booked.appointment_id,
+      replayed: true,
+    });
     await db.exec('reset role');
     const saved = () => db.query('select lead_id,status from public.appointments where id=$1', [booked.appointment_id]);
     expect((await saved()).rows).toEqual([{ lead_id: null, status: 'SCHEDULED' }]);
     await claim('authenticated', sales);
-    const visible = await db.query<{ visible: boolean }>('select pose_private.appointment_visible($1) visible', [booked.appointment_id]);
+    const visible = await db.query<{ visible: boolean }>('select pose_private.appointment_visible($1) visible', [
+      booked.appointment_id,
+    ]);
     expect(visible.rows[0].visible).toBe(true);
     await evaluate();
     const [lead] = await leads();
     expect(lead).toMatchObject({ property_id: first, behavior_score: 60, status: 'NEW' });
     expect((await saved()).rows).toEqual([{ lead_id: lead.id, status: 'SCHEDULED' }]);
-    expect((await db.query('select phone_verified_at from public.customers where auth_user_id=$1', [user])).rows)
-      .toEqual([{ phone_verified_at: null }]);
-    expect((await db.query("select source,lead_id from public.property_inquiries")).rows)
-      .toEqual([{ source: 'AIBooking', lead_id: lead.id }]);
+    expect(
+      (await db.query('select phone_verified_at from public.customers where auth_user_id=$1', [user])).rows,
+    ).toEqual([{ phone_verified_at: null }]);
+    expect((await db.query('select source,lead_id from public.property_inquiries')).rows).toEqual([
+      { source: 'AIBooking', lead_id: lead.id },
+    ]);
   });
 
   it('creates one lead from browsing and chat with a saved phone and no verification timestamps', async () => {
     await enable();
-    await db.query('update auth.users set phone=null,phone_confirmed_at=null,email_confirmed_at=null where id=$1', [user]);
+    await db.query('update auth.users set phone=null,phone_confirmed_at=null,email_confirmed_at=null where id=$1', [
+      user,
+    ]);
     await claim('authenticated');
     expect(await rpc('pose_record_property_view', [first])).toMatchObject({ recorded: true });
     await db.exec('reset role');
@@ -149,8 +170,9 @@ describe('Proactive property leads on PostgreSQL', () => {
     await evaluate();
     await evaluate();
     expect(await leads()).toMatchObject([{ property_id: first, behavior_score: 60, status: 'NEW' }]);
-    expect((await db.query('select phone,phone_verified_at from public.customers where auth_user_id=$1', [user])).rows)
-      .toEqual([{ phone, phone_verified_at: null }]);
+    expect(
+      (await db.query('select phone,phone_verified_at from public.customers where auth_user_id=$1', [user])).rows,
+    ).toEqual([{ phone, phone_verified_at: null }]);
   });
 
   it('does not create a lead without a saved number or take a number owned by another customer', async () => {
@@ -168,7 +190,7 @@ describe('Proactive property leads on PostgreSQL', () => {
     await evaluate();
     expect(await leads()).toHaveLength(0);
     expect((await db.query('select id from public.customers where auth_user_id=$1', [user])).rows).toEqual([]);
-    await db.query("update public.account_profiles set contact_phone=$2 where user_id=$1", [user, phone]);
+    await db.query('update public.account_profiles set contact_phone=$2 where user_id=$1', [user, phone]);
     await db.query('update pose_private.lead_behavior_queue set run_after=clock_timestamp()');
     await evaluate();
     expect(await leads()).toHaveLength(0);
@@ -178,12 +200,21 @@ describe('Proactive property leads on PostgreSQL', () => {
   it('reuses a closed lead for the same property and allows a separate lead for a different property', async () => {
     await enable();
     const customer = randomUUID();
-    await db.query("insert into public.customers(id,auth_user_id,full_name,phone,phone_verified_at) values($1,$2,'Khách',$3,now())", [customer, user, phone]);
-    await db.query("insert into public.leads(customer_id,property_id,status,source) values($1,$2,'LOST','WebChat')", [customer, first]);
+    await db.query(
+      "insert into public.customers(id,auth_user_id,full_name,phone,phone_verified_at) values($1,$2,'Khách',$3,now())",
+      [customer, user, phone],
+    );
+    await db.query("insert into public.leads(customer_id,property_id,status,source) values($1,$2,'LOST','WebChat')", [
+      customer,
+      first,
+    ]);
     const closed = (await leads())[0];
     for (const property of [first, second]) {
       await db.query("select pose_private.lead_behavior_record($1,$2,'booking')", [user, property]);
-      await db.query("insert into public.appointments(customer_id,property_id,source,status,appointment_time) values($1,$2,'AI','SCHEDULED',now())", [customer, property]);
+      await db.query(
+        "insert into public.appointments(customer_id,property_id,source,status,appointment_time) values($1,$2,'AI','SCHEDULED',now())",
+        [customer, property],
+      );
     }
     await evaluate();
     await evaluate();
@@ -191,11 +222,17 @@ describe('Proactive property leads on PostgreSQL', () => {
       { id: closed.id, property_id: first, status: 'LOST', behavior_score: 60 },
       { property_id: second, status: 'NEW', behavior_score: 60 },
     ]);
-    expect((await db.query('select action from public.lead_events order by action')).rows)
-      .toEqual([{ action: 'lead_behavior_created' }, { action: 'lead_behavior_renewed' }]);
+    expect((await db.query('select action from public.lead_events order by action')).rows).toEqual([
+      { action: 'lead_behavior_created' },
+      { action: 'lead_behavior_renewed' },
+    ]);
     await db.exec('savepoint duplicate_property_lead');
-    await expect(db.query("insert into public.leads(customer_id,property_id,source) values($1,$2,'AIBehavior')",
-      [customer, first])).rejects.toMatchObject({ code: '23505' });
+    await expect(
+      db.query("insert into public.leads(customer_id,property_id,source) values($1,$2,'AIBehavior')", [
+        customer,
+        first,
+      ]),
+    ).rejects.toMatchObject({ code: '23505' });
     await db.exec('rollback to savepoint duplicate_property_lead');
     expect(await leads()).toHaveLength(2);
   });
@@ -209,8 +246,9 @@ describe('Proactive property leads on PostgreSQL', () => {
     await rpc('pose_ai_request_handoff', [session, 'Khách muốn tư vấn', null, null, randomUUID()]);
     await db.exec('reset role');
     expect((await db.query('select lead_id from public.lead_tasks')).rows).toEqual([{ lead_id: null }]);
-    expect((await db.query("select source,lead_id from public.property_inquiries")).rows)
-      .toEqual([{ source: 'CustomerWeb', lead_id: null }]);
+    expect((await db.query('select source,lead_id from public.property_inquiries')).rows).toEqual([
+      { source: 'CustomerWeb', lead_id: null },
+    ]);
     expect((await db.query('select 1 from pose_private.lead_behavior_signals')).rows).toHaveLength(0);
     expect(await leads()).toHaveLength(0);
     const permissions = await db.query<{ worker: boolean; website: boolean; guest: boolean }>(`
@@ -225,14 +263,25 @@ describe('Proactive property leads on PostgreSQL', () => {
     await enable();
     const customer = randomUUID();
     const legacyId = randomUUID();
-    await db.query("insert into public.customers(id,auth_user_id,full_name,phone,phone_verified_at) values($1,$2,'Khách',$3,now())", [customer, user, phone]);
-    await db.query("insert into public.leads(id,customer_id,status,source,lead_score) values($1,$2,'CONTACTED','Inquiry',55)", [legacyId, customer]);
-    await db.query("insert into public.appointments(customer_id,lead_id,property_id,source,status,appointment_time) values($1,$2,$3,'AI','SCHEDULED',now())", [customer, legacyId, first]);
+    await db.query(
+      "insert into public.customers(id,auth_user_id,full_name,phone,phone_verified_at) values($1,$2,'Khách',$3,now())",
+      [customer, user, phone],
+    );
+    await db.query(
+      "insert into public.leads(id,customer_id,status,source,lead_score) values($1,$2,'CONTACTED','Inquiry',55)",
+      [legacyId, customer],
+    );
+    await db.query(
+      "insert into public.appointments(customer_id,lead_id,property_id,source,status,appointment_time) values($1,$2,$3,'AI','SCHEDULED',now())",
+      [customer, legacyId, first],
+    );
     await evaluate();
     expect(await leads()).toMatchObject([
       { id: legacyId, property_id: first, status: 'CONTACTED', behavior_score: 60, lead_score: 55 },
     ]);
-    expect((await db.query('select source from public.leads where id=$1', [legacyId])).rows).toEqual([{ source: 'Inquiry' }]);
+    expect((await db.query('select source from public.leads where id=$1', [legacyId])).rows).toEqual([
+      { source: 'Inquiry' },
+    ]);
   });
 
   it('retries a failed evaluation without losing the saved appointment', async () => {
@@ -240,15 +289,24 @@ describe('Proactive property leads on PostgreSQL', () => {
     await claim('authenticated');
     const start = new Date(Date.now() + 3 * 86400000);
     start.setUTCHours(5, 0, 0, 0);
-    const booked = await rpc<{ appointment_id: string }>('pose_ai_create_appointment',
-      [first, start.toISOString(), null, sales, null, session, randomUUID(), phone]);
+    const booked = await rpc<{ appointment_id: string }>('pose_ai_create_appointment', [
+      first,
+      start.toISOString(),
+      null,
+      sales,
+      null,
+      session,
+      randomUUID(),
+      phone,
+    ]);
     await db.exec('reset role');
     await db.exec("alter table public.leads add constraint simulate_insert_failure check (source<>'AIBehavior')");
     await claim('service_role');
     expect(await rpc('pose_system_evaluate_lead_behavior')).toMatchObject({ processed: 0, failed: 1 });
     await db.exec('reset role');
-    expect((await db.query('select id,lead_id from public.appointments')).rows)
-      .toEqual([{ id: booked.appointment_id, lead_id: null }]);
+    expect((await db.query('select id,lead_id from public.appointments')).rows).toEqual([
+      { id: booked.appointment_id, lead_id: null },
+    ]);
     await db.exec('alter table public.leads drop constraint simulate_insert_failure');
     await db.exec('update pose_private.lead_behavior_queue set run_after=clock_timestamp()');
     await evaluate();
@@ -281,15 +339,19 @@ describe('Proactive property leads on PostgreSQL', () => {
     const customer = randomUUID();
     const lead = randomUUID();
     const appointment = randomUUID();
-    await db.query("insert into public.customers(id,auth_user_id,full_name,phone) values($1,$2,'Khách cũ',$3)", [customer, user, phone]);
+    await db.query("insert into public.customers(id,auth_user_id,full_name,phone) values($1,$2,'Khách cũ',$3)", [
+      customer,
+      user,
+      phone,
+    ]);
     await db.query("insert into public.leads(id,customer_id,source) values($1,$2,'Inquiry')", [lead, customer]);
     await db.query(
       "insert into public.appointments(id,lead_id,sales_id,source,appointment_time) values($1,$2,$3,'Sales',now())",
       [appointment, lead, sales],
     );
-    const list = await db.query(
-      "select pose_private.appointment_list('{}'::jsonb,1,10) as result",
-    );
-    expect(list.rows).toMatchObject([{ result: { total: 1, items: [{ id: appointment, customer: { id: customer } }] } }]);
+    const list = await db.query("select pose_private.appointment_list('{}'::jsonb,1,10) as result");
+    expect(list.rows).toMatchObject([
+      { result: { total: 1, items: [{ id: appointment, customer: { id: customer } }] } },
+    ]);
   });
 });
