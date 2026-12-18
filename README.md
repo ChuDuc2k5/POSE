@@ -132,3 +132,41 @@ Worker NestJS xử lý hàng đợi Supabase mỗi 10 giây và không cần Red
 Tắt quyền phân tích trên tài khoản sẽ xóa tín hiệu đang dùng để tính điểm.
 M04 lưu điểm, lý do đủ ngưỡng lúc tạo và lần đánh giá gần nhất. Điểm tiềm năng
 theo BR-04 vẫn hiển thị riêng. Hồ sơ cũ thiếu BĐS được giữ nguyên.
+
+### AI agent đánh giá hành vi và email gợi ý
+
+Áp dụng `supabase/migrations/20261217090000_ai_behavior_review_marketing_email.sql`
+sau hai migration Lead theo hành vi ở trên.
+
+Từ 40 điểm, Agent AI (`backend/src/modules/leads/lead-review.ts`) đọc tín hiệu 14 ngày
+của căn đang xét và các căn khách đã tương tác, rồi quyết định tạo Lead hay chưa, ghi
+mức tiềm năng, lý do cho Sales và hồ sơ nhu cầu (loại căn, khu vực, khoảng giá, số phòng
+ngủ). Agent không nhận tên, số điện thoại hay email của khách. Đặt lịch vẫn tạo Lead ngay.
+Khách bị từ chối chỉ được xét lại khi điểm tăng. Nếu mô hình không phản hồi trong 10 phút,
+quy tắc 60 điểm áp dụng. Lead vẫn tự giao cho Sales phụ trách căn như trước. Đặt
+`LEAD_AI_REVIEW_ENABLED=false` để chỉ dùng quy tắc 60 điểm.
+
+Khách bật **Nhận email gợi ý bất động sản** trong **Cài đặt quyền riêng tư** (cần bật
+cá nhân hóa tư vấn và có email đã xác minh). Áp dụng thêm
+`supabase/migrations/20261218090000_ai_marketing_selection.sql`: Agent AI chọn căn gửi.
+
+1. SQL lọc tối đa 15 căn ứng viên: đang mở bán, khách chưa xem, chưa từng được gửi, cùng
+   mua/thuê và giống ít nhất 2/4 tiêu chí (cùng loại, cùng phần đầu địa chỉ, giá ±30%,
+   phòng ngủ ±1) với một căn khách đã quan tâm. Căn giống căn khách đã hỏi giá hoặc đặt
+   lịch xếp trên căn chỉ xem lướt.
+2. Agent (`backend/src/modules/marketing/marketing.selector.ts`) nhận các căn khách đã
+   quan tâm cùng mức quan tâm và danh sách ứng viên, chọn 0–5 căn (gửi ngay: 0–1), viết
+   một câu “Vì sao gợi ý” cho từng căn và cập nhật hồ sơ nhu cầu. Agent không nhận tên,
+   số điện thoại hay email; chỉ được chọn căn trong danh sách đã đưa.
+3. Lựa chọn chưa được Agent trả lời sau 10 phút dùng quy tắc: chỉ căn có độ liên quan cao.
+
+`MarketingEmailWorker` gửi qua Gmail SMTP khi có căn mới mở bán hoặc giảm giá liên quan
+(tối đa 1 email mỗi 72 giờ) và bản tin mỗi 168 giờ. Mỗi căn chỉ được giới thiệu một lần.
+Tắt cá nhân hóa hoặc hủy nhận sẽ hủy các email đang chờ. Mỗi email có liên kết
+`/unsubscribe` và header `List-Unsubscribe` một chạm. Đặt `MARKETING_AI_SELECTION_ENABLED=false`
+để chỉ dùng quy tắc.
+
+Cấu hình trong `backend/.env`: `MARKETING_EMAIL_ENABLED=true`, `GMAIL_SMTP_USER`,
+`GMAIL_SMTP_APP_PASSWORD` (App Password 16 ký tự, cần bật xác minh 2 bước cho tài khoản
+Gmail), tùy chọn `MARKETING_PUBLIC_URL`. Khi chưa cấu hình, worker không chạy và không
+có email nào được xếp hàng.

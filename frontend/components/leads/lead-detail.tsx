@@ -29,6 +29,7 @@ import {
   leadSourceLabels,
   behaviorSignalLabels,
   leadStatusLabels,
+  temperatureLabels,
   need,
   routingLabels,
   timelineLabels,
@@ -361,7 +362,7 @@ export function LeadDetailDialog({
                       {l.origin_property && <p>{l.origin_property.name} · {l.origin_property.code}</p>}
                       <div className={s.scoreSummary}>
                         <strong>{l.behavior_score}<small>/100</small></strong>
-                        <p>Agent xét tạo hồ sơ từ 60 điểm.</p>
+                        <p>Agent AI đánh giá từ 40 điểm; đặt lịch tạo hồ sơ ngay.</p>
                       </div>
                       <div className={s.breakdown}>
                         {Object.entries(l.behavior_signals || {}).map(([key, points]) => (
@@ -372,6 +373,15 @@ export function LeadDetailDialog({
                       {l.behavior_qualification && (
                         <details className={s.evidence}>
                           <summary>Lý do tạo Lead · {l.behavior_qualification.score}/100</summary>
+                          {l.behavior_qualification.ai?.reason && (
+                            <p>
+                              {l.behavior_qualification.ai.model ? 'Agent AI' : 'Quy tắc dự phòng'}
+                              {l.behavior_qualification.ai.temperature
+                                ? ` · ${temperatureLabels[l.behavior_qualification.ai.temperature]}`
+                                : ''}
+                              : {l.behavior_qualification.ai.reason}
+                            </p>
+                          )}
                           <ul>
                             {Object.entries(l.behavior_qualification.signals).map(([key, points]) => (
                               <li key={key}>{behaviorSignalLabels[key] || key} · +{points}</li>
