@@ -8,6 +8,7 @@ const migrations = [
   '../../supabase/migrations/20261211090000_proactive_leads_require_contact_phone.sql',
   '../../supabase/migrations/20261217090000_ai_behavior_review_marketing_email.sql',
   '../../supabase/migrations/20261218090000_ai_marketing_selection.sql',
+  '../../supabase/migrations/20261218100000_marketing_outbox_at_most_once.sql',
 ].map(read);
 const user = '1b000000-0000-4000-8000-000000000001';
 const other = '1b000000-0000-4000-8000-000000000003';
@@ -414,6 +415,62 @@ describe('Marketing email chosen by the AI agent', () => {
     expect(await system('pose_system_marketing_unsubscribe', [token])).toBe(true);
     expect(await selections()).toMatchObject([{ status: 'Cancelled' }]);
     expect((await claimSelections()).items).toHaveLength(0);
+  });
+
+  it('does not reclaim stale sending emails, while pending and definite failures still retry', async () => {
+    await interestedCustomer();
+    const stale = (
+      await db.query<{ id: string }>(
+        `insert into pose_private.marketing_email_outbox(user_id,kind,reason,property_ids,status,claimed_at,attempts)
+       values($1,'Instant','New',array[$2::uuid],'Sending',now()-interval '11 minutes',1) returning id`,
+        [user, first],
+      )
+    ).rows[0].id;
+    const pending = (
+      await db.query<{ id: string }>(
+        `insert into pose_private.marketing_email_outbox(user_id,kind,reason,property_ids)
+       values($1,'Instant','New',array[$2::uuid]) returning id`,
+        [user, second],
+      )
+    ).rows[0].id;
+
+    expect((await system<{ items: { id: string }[] }>('pose_system_marketing_claim')).items).toMatchObject([
+      { id: pending },
+    ]);
+    expect(
+      (await db.query('select status,last_error from pose_private.marketing_email_outbox where id=$1', [stale])).rows,
+    ).toEqual([{ status: 'Failed', last_error: 'DELIVERY_UNKNOWN' }]);
+
+    await system('pose_system_marketing_complete', [pending, false, 'SMTP_FAILED']);
+    expect(
+      (
+        await db.query('select status,attempts,last_error from pose_private.marketing_email_outbox where id=$1', [
+          pending,
+        ])
+      ).rows,
+    ).toEqual([{ status: 'Pending', attempts: 1, last_error: 'SMTP_FAILED' }]);
+    expect((await system<{ items: { id: string }[] }>('pose_system_marketing_claim')).items).toMatchObject([
+      { id: pending },
+    ]);
+    await system('pose_system_marketing_complete', [pending, false, 'SMTP_FAILED']);
+    expect(
+      (
+        await db.query('select status,attempts,last_error from pose_private.marketing_email_outbox where id=$1', [
+          pending,
+        ])
+      ).rows,
+    ).toEqual([{ status: 'Pending', attempts: 2, last_error: 'SMTP_FAILED' }]);
+    expect((await system<{ items: { id: string }[] }>('pose_system_marketing_claim')).items).toMatchObject([
+      { id: pending },
+    ]);
+    await system('pose_system_marketing_complete', [pending, false, 'SMTP_FAILED']);
+    expect(
+      (
+        await db.query('select status,attempts,last_error from pose_private.marketing_email_outbox where id=$1', [
+          pending,
+        ])
+      ).rows,
+    ).toEqual([{ status: 'Failed', attempts: 3, last_error: 'SMTP_FAILED' }]);
   });
 
   it('turning behaviour analysis off removes the profile and the email opt-in', async () => {
