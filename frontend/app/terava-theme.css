@@ -1,0 +1,1628 @@
+/* ============================================================================
+   TERAVA Real Estate — ARQVA Swiss Architectural Publication Design System
+   Style: Warm Limestone (#F1EEE8) · Architectural Stone (#E2DDD3 / #CFC8BC)
+          Charcoal Ink (#1B1B19) · Signature Terracotta (#9E2F20)
+          Tight Swiss Sans (Geist) + Uppercase Monospace (JetBrains Mono)
+          Razor-Sharp 0px Architectural Geometry & 1px Hairline Grids (#C9C4BA)
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Layer 1: Exact ARQVA Framer Tokens */
+  --terava-charcoal: #1b1b19;
+  --terava-deep: #121210;
+  --terava-limestone: #f1eee8;
+  --terava-alabaster: #faf8f4;
+  --terava-stone: #e2ddd3;
+  --terava-sand: #cfc8bc;
+  --terava-hairline: #c9c4ba;
+  --terava-stone-muted: #b8b3a9;
+  --terava-muted-ink: #6e6b64;
+  --terava-terracotta: #9e2f20;
+  --terava-terracotta-dark: #7d2418;
+  --terava-terracotta-soft: #f3e4e1;
+  --terava-terracotta-line: #dcbab4;
+
+  /* Backwards-compatible Semantic Aliases */
+  --terava-obsidian: #1b1b19;
+  --terava-obsidian-surface: #252522;
+  --terava-obsidian-hover: #2f2f2b;
+  --terava-bone: #f1eee8;
+  --terava-bone-muted: #b8b3a9;
+  --terava-bone-line: rgba(241, 238, 232, 0.18);
+  --terava-bone-line-subtle: rgba(241, 238, 232, 0.12);
+  --terava-bone-line-strong: rgba(241, 238, 232, 0.45);
+  --terava-ink: #1b1b19;
+
+  --terava-navy: #1b1b19;
+  --terava-navy-secondary: #2b2b28;
+  --terava-navy-deep: #121210;
+  --terava-brass: #9e2f20;
+  --terava-brass-light: #b84232;
+  --terava-brass-ink: #9e2f20;
+  --terava-brass-soft: #f3e4e1;
+  --terava-brass-line: #dcbab4;
+  --terava-gold: #9e2f20;
+  --terava-gold-light: #c44a39;
+  --terava-gold-ink: #9e2f20;
+  --terava-gold-soft: #f3e4e1;
+  --terava-gold-line: #dcbab4;
+
+  --terava-bg: #f1eee8;
+  --terava-surface: #faf8f4;
+  --terava-surface-subtle: #e9e5dc;
+  --terava-surface-muted: #e2ddd3;
+  --terava-text-primary: #1b1b19;
+  --terava-text-body: #32312d;
+  --terava-text-secondary: #6e6b64;
+  --terava-border: #c9c4ba;
+  --terava-border-strong: #a8a399;
+
+  /* Semantic Feedback (WCAG AA+ on Warm Limestone) */
+  --terava-success: #1f5c43;
+  --terava-success-soft: #e3eee8;
+  --terava-success-line: #a9cab9;
+  --terava-warning: #8c5614;
+  --terava-warning-soft: #f5ebd9;
+  --terava-warning-line: #dfc59a;
+  --terava-danger: #9e2f20;
+  --terava-danger-soft: #f3e4e1;
+  --terava-danger-line: #dcbab4;
+
+  /* Elevation — Flat Architectural Print Discipline */
+  --terava-shadow-xs: 0 1px 0 rgba(27, 27, 25, 0.05);
+  --terava-shadow-sm: 0 2px 8px rgba(27, 27, 25, 0.06);
+  --terava-shadow-md: 0 8px 24px rgba(27, 27, 25, 0.09);
+  --terava-shadow-lg: 0 18px 44px rgba(27, 27, 25, 0.14);
+  --terava-focus: 0 0 0 2px #f1eee8, 0 0 0 4px #9e2f20;
+
+  /* Radius Scale — Refined Modern Architectural Geometry */
+  --terava-radius-xs: 4px;
+  --terava-radius-sm: 6px;
+  --terava-radius-md: 8px;
+  --terava-radius-lg: 12px;
+  --terava-radius-xl: 14px;
+  --terava-radius-pill: 999px;
+
+  /* Motion */
+  --terava-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --terava-duration-fast: 160ms;
+  --terava-duration-base: 260ms;
+
+  /* Layer 2: Unified Alias Bridge (--nx-* & --pose-*) */
+  --nx-primary: var(--terava-charcoal);
+  --nx-primary-hover: var(--terava-terracotta);
+  --nx-primary-soft: var(--terava-terracotta-soft);
+  --nx-primary-tint: var(--terava-stone);
+  --nx-primary-line: var(--terava-terracotta-line);
+  --nx-primary-gradient: var(--terava-charcoal);
+
+  --nx-accent: var(--terava-terracotta);
+  --nx-accent-hover: var(--terava-terracotta-dark);
+  --nx-accent-soft: var(--terava-terracotta-soft);
+  --nx-accent-line: var(--terava-terracotta-line);
+  --nx-accent-gradient: var(--terava-charcoal);
+
+  --nx-sky: var(--terava-terracotta);
+  --nx-sky-soft: var(--terava-terracotta-soft);
+  --nx-navy: var(--terava-charcoal);
+  --nx-navy-light: var(--terava-obsidian-surface);
+
+  --nx-ink: var(--terava-text-primary);
+  --nx-text: var(--terava-text-body);
+  --nx-muted: var(--terava-text-secondary);
+  --nx-subtle: var(--terava-text-secondary);
+  --nx-page: var(--terava-bg);
+  --nx-surface: var(--terava-surface);
+  --nx-surface-soft: var(--terava-stone);
+  --nx-line: var(--terava-border);
+  --nx-line-strong: var(--terava-border-strong);
+  --nx-on-primary: var(--terava-limestone);
+  --nx-on-dark: var(--terava-limestone);
+  --nx-on-dark-muted: var(--terava-stone-muted);
+
+  --nx-success: var(--terava-success);
+  --nx-success-soft: var(--terava-success-soft);
+  --nx-success-line: var(--terava-success-line);
+  --nx-mint: var(--terava-success-soft);
+  --nx-warning: var(--terava-warning);
+  --nx-warning-soft: var(--terava-warning-soft);
+  --nx-warning-line: var(--terava-warning-line);
+  --nx-danger: var(--terava-danger);
+  --nx-danger-soft: var(--terava-danger-soft);
+  --nx-danger-line: var(--terava-danger-line);
+
+  --nx-shadow-xs: var(--terava-shadow-xs);
+  --nx-shadow-sm: var(--terava-shadow-sm);
+  --nx-shadow: var(--terava-shadow-md);
+  --nx-shadow-lg: var(--terava-shadow-lg);
+  --nx-focus: var(--terava-focus);
+  --nx-radius-sm: 6px;
+  --nx-radius-md: 8px;
+  --nx-radius-lg: 12px;
+
+  --pose-navy: var(--terava-charcoal);
+  --pose-teal: var(--terava-terracotta);
+  --pose-text: var(--terava-text-body);
+  --pose-muted: var(--terava-text-secondary);
+  --pose-cream: var(--terava-bg);
+  --pose-line: var(--terava-border);
+}
+
+/* ============================================================================
+   Base Document & Swiss Architectural Typography
+   ============================================================================ */
+html,
+body {
+  background: var(--terava-bg);
+  color: var(--terava-text-primary);
+  font-family: var(--font-ui), system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  color: var(--terava-limestone);
+  background: var(--terava-terracotta);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--terava-text-primary);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+table,
+.catalog-stats strong,
+.calls-phone,
+.ai-dash-kpi strong,
+.property-price {
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--terava-terracotta);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  color: var(--terava-text-primary);
+  background-color: var(--terava-surface);
+  border-color: var(--terava-border-strong);
+  border-radius: 8px;
+  transition:
+    border-color var(--terava-duration-fast) var(--terava-ease),
+    box-shadow var(--terava-duration-fast) var(--terava-ease),
+    background-color var(--terava-duration-fast) var(--terava-ease);
+}
+
+select option {
+  background-color: var(--terava-surface);
+  color: var(--terava-charcoal);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--terava-charcoal);
+  box-shadow: 0 0 0 2px rgba(158, 47, 32, 0.18);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--terava-text-secondary);
+}
+
+/* ============================================================================
+   Unified Global Container Grid (1360px — identical on / and all inner pages)
+   ============================================================================ */
+.container {
+  width: calc(100% - 80px) !important;
+  max-width: 1360px !important;
+  margin-inline: auto;
+}
+
+@media (max-width: 1120px) {
+  .container {
+    width: calc(100% - 64px) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .container {
+    width: calc(100% - 40px) !important;
+  }
+}
+
+/* ============================================================================
+   Modern Refined Architectural Buttons (Unified Be Vietnam Pro)
+   ============================================================================ */
+.button {
+  border-radius: 8px;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  min-height: 40px;
+  padding: 9px 18px;
+  transition:
+    background-color var(--terava-duration-fast) var(--terava-ease),
+    border-color var(--terava-duration-fast) var(--terava-ease),
+    color var(--terava-duration-fast) var(--terava-ease),
+    box-shadow var(--terava-duration-fast) var(--terava-ease);
+}
+
+.button:hover:not(:disabled) {
+  transform: none;
+}
+
+.button.primary {
+  color: var(--terava-limestone);
+  background: var(--terava-charcoal);
+  border: 1px solid var(--terava-charcoal);
+  box-shadow: none;
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--terava-terracotta);
+  border-color: var(--terava-terracotta);
+  color: var(--terava-limestone);
+}
+
+.button.secondary {
+  color: var(--terava-charcoal);
+  background: transparent;
+  border: 1px solid var(--terava-border-strong);
+  box-shadow: none;
+}
+
+.button.secondary:hover:not(:disabled) {
+  color: var(--terava-limestone);
+  background: var(--terava-charcoal);
+  border-color: var(--terava-charcoal);
+}
+
+.button.white {
+  color: var(--terava-charcoal);
+  background: var(--terava-limestone);
+  border: 1px solid var(--terava-limestone);
+}
+
+.button.white:hover:not(:disabled) {
+  background: var(--terava-charcoal);
+  border-color: var(--terava-charcoal);
+  color: var(--terava-limestone);
+}
+
+.eyebrow {
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--terava-terracotta);
+  text-transform: uppercase;
+}
+
+.eyebrow>span {
+  background: var(--terava-terracotta);
+}
+
+/* ============================================================================
+   Site Header — ARQVA Warm Limestone (#F1EEE8) 3-Column 1360px Bar
+   ============================================================================ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(241, 238, 232, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--terava-hairline);
+  box-shadow: none;
+}
+
+.header-inner {
+  width: calc(100% - 80px);
+  max-width: 1360px;
+  height: 72px;
+  margin-inline: auto;
+  padding-inline: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+}
+
+.header-inner nav {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.header-inner nav>a:not(.button) {
+  padding: 6px 2px;
+  min-height: 40px;
+  border-radius: 0;
+  color: var(--terava-charcoal);
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--terava-duration-fast) var(--terava-ease),
+    border-color var(--terava-duration-fast) var(--terava-ease);
+}
+
+.header-inner nav>a:not(.button):hover {
+  color: var(--terava-terracotta);
+  background: transparent;
+}
+
+.header-inner nav>a[aria-current] {
+  color: var(--terava-terracotta);
+  font-weight: 500;
+  background: transparent;
+  border-bottom-color: var(--terava-terracotta);
+}
+
+.header-account {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-drawer-account {
+  display: none;
+}
+
+.header-signin-link {
+  min-height: 36px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--terava-charcoal);
+  text-decoration: none;
+  transition: color var(--terava-duration-fast) var(--terava-ease);
+}
+
+.header-signin-link:hover {
+  color: var(--terava-terracotta);
+}
+
+.header-account>a.button.primary,
+.header-inner nav>a.button.primary {
+  background: var(--terava-charcoal);
+  border-color: var(--terava-charcoal);
+  color: var(--terava-limestone);
+  border-radius: 8px;
+  padding: 8px 16px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.header-account>a.button.primary:hover,
+.header-inner nav>a.button.primary:hover {
+  background: var(--terava-terracotta);
+  border-color: var(--terava-terracotta);
+  color: var(--terava-limestone);
+}
+
+.site-header .menu-toggle {
+  display: none;
+  color: var(--terava-charcoal);
+  background: transparent;
+  border: 1px solid var(--terava-hairline);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.property-menu-trigger,
+.support-menu-trigger {
+  font-family: var(--font-ui), system-ui, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  color: var(--terava-charcoal) !important;
+  padding: 6px 2px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  transition: color var(--terava-duration-fast) var(--terava-ease);
+}
+
+.property-menu-trigger:hover,
+.support-menu-trigger:hover,
+.property-menu-trigger[aria-expanded='true'],
+.support-menu-trigger[aria-expanded='true'],
+.header-inner nav .property-menu[aria-current='page'] .property-menu-trigger {
+  background: transparent !important;
+  color: var(--terava-terracotta) !important;
+}
+
+.property-menu-panel,
+.support-menu-panel,
+.account-menu {
+  border: 1px solid rgba(27, 27, 25, 0.12);
+  border-radius: 12px;
+  padding: 6px;
+  background: var(--terava-alabaster);
+  color: var(--terava-charcoal);
+  box-shadow: 0 12px 32px rgba(27, 27, 25, 0.12);
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-ui), system-ui, sans-serif;
+}
+
+.property-menu-panel a,
+.support-menu-panel a,
+.account-menu>a,
+.account-menu button {
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--terava-charcoal);
+}
+
+.property-menu-panel a strong,
+.support-menu-panel a strong {
+  color: var(--terava-charcoal);
+  font-weight: 600;
+}
+
+.property-menu-panel a small,
+.support-menu-panel a small {
+  color: var(--terava-muted-ink);
+}
+
+.property-menu-panel a svg,
+.support-menu-panel a svg,
+.account-menu>a svg {
+  color: var(--terava-terracotta);
+}
+
+.property-menu-panel a:hover,
+.support-menu-panel a:hover,
+.account-menu>a:hover,
+.account-menu>a:focus-visible,
+.account-menu button:hover {
+  background: var(--terava-stone);
+  color: var(--terava-terracotta);
+}
+
+.account-menu .account-logout {
+  color: var(--terava-terracotta);
+  border-top-color: var(--terava-hairline);
+}
+
+.account-menu .account-logout:hover {
+  background: var(--terava-terracotta-soft);
+  color: var(--terava-terracotta);
+}
+
+.account-trigger {
+  min-height: 36px;
+  padding: 4px 12px 4px 5px;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(250, 248, 244, 0.9);
+  color: var(--terava-charcoal);
+  border: 1px solid rgba(27, 27, 25, 0.14);
+  box-shadow: 0 1px 3px rgba(27, 27, 25, 0.04);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  font-weight: 500;
+  transition:
+    background-color var(--terava-duration-fast) var(--terava-ease),
+    border-color var(--terava-duration-fast) var(--terava-ease),
+    box-shadow var(--terava-duration-fast) var(--terava-ease);
+}
+
+.account-trigger:hover {
+  background: var(--terava-alabaster);
+  border-color: rgba(27, 27, 25, 0.34);
+  color: var(--terava-charcoal);
+  box-shadow: 0 4px 12px rgba(27, 27, 25, 0.07);
+}
+
+.account-avatar-small {
+  width: 26px;
+  height: 26px;
+  background: var(--terava-charcoal);
+  color: var(--terava-limestone);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color var(--terava-duration-fast) var(--terava-ease);
+}
+
+.account-trigger:hover .account-avatar-small {
+  background: var(--terava-terracotta);
+  color: var(--terava-limestone);
+}
+
+.account-menu .account-role {
+  background: var(--terava-charcoal);
+  border-radius: 8px;
+  color: var(--terava-limestone);
+}
+
+.account-menu .account-role small {
+  color: var(--terava-stone-muted);
+}
+
+.account-avatar-large {
+  background: var(--terava-terracotta);
+  color: var(--terava-limestone);
+  border-radius: 50%;
+}
+
+.header-role {
+  color: var(--terava-terracotta);
+  background: var(--terava-terracotta-soft);
+  border: 1px solid var(--terava-terracotta-line);
+  border-radius: 999px;
+}
+
+@media (max-width: 1120px) {
+  .header-inner {
+    width: calc(100% - 64px);
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 40px);
+    height: 64px;
+    padding-inline: 0;
+    gap: 14px;
+  }
+
+  .site-header .menu-toggle {
+    display: grid;
+    place-items: center;
+    order: 3;
+  }
+
+  .header-account {
+    margin-left: auto;
+  }
+
+  .header-inner nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -20px;
+    right: -20px;
+    padding: 18px 20px 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    background: var(--terava-limestone);
+    border-bottom: 1px solid var(--terava-hairline);
+    box-shadow: var(--terava-shadow-md);
+  }
+
+  .header-inner nav.nav-open {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-account {
+    display: none;
+  }
+
+  .header-drawer-account {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    margin-top: 10px;
+    border-top: 1px solid var(--terava-hairline);
+  }
+
+  .header-drawer-account>a {
+    padding: 12px 16px;
+    text-align: center;
+    border-radius: 0px;
+    font-weight: 500;
+    color: var(--terava-charcoal);
+    border: 1px solid var(--terava-hairline);
+  }
+}
+
+/* ============================================================================
+   Authentication Split Surface — Charcoal Left + Warm Limestone Right
+   ============================================================================ */
+.auth-story,
+.access-story {
+  background: var(--terava-charcoal);
+  color: var(--terava-limestone);
+  border: 1px solid var(--terava-charcoal);
+  border-right: 2px solid var(--terava-terracotta);
+  border-radius: 0px;
+}
+
+.access-story::before {
+  background: none;
+  opacity: 0;
+}
+
+.access-story-copy h2 {
+  color: var(--terava-limestone);
+  letter-spacing: -0.04em;
+}
+
+.access-story-copy h2 em,
+.hero-copy h1 em {
+  font-style: normal;
+  color: #e67c6e;
+}
+
+.access-story-copy>p,
+.access-story-footer small,
+.journey-flow small,
+.access-journey>p,
+.journey-heading>span:first-child,
+.access-story-footer p {
+  color: var(--terava-stone-muted);
+}
+
+.access-kicker {
+  font-family: var(--font-code), monospace;
+  color: var(--terava-limestone);
+  letter-spacing: 0.12em;
+}
+
+.access-kicker>span,
+.access-journey>p>span {
+  background: var(--terava-terracotta);
+}
+
+.access-journey {
+  background: rgba(241, 238, 232, 0.04);
+  border: 1px solid rgba(241, 238, 232, 0.16);
+  border-radius: 0px;
+}
+
+.journey-icon {
+  background: var(--terava-deep);
+  border-color: rgba(241, 238, 232, 0.2);
+  color: var(--terava-limestone);
+  border-radius: 0px;
+}
+
+.journey-icon.active {
+  color: var(--terava-limestone);
+  background: var(--terava-terracotta);
+  border-color: var(--terava-terracotta);
+}
+
+.journey-wave i {
+  background: var(--terava-terracotta);
+}
+
+.access-panel {
+  background: var(--terava-limestone);
+}
+
+.access-form-card,
+.access-card {
+  background: var(--terava-alabaster);
+  border: 1px solid var(--terava-hairline);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.access-form-icon,
+.profile-avatar,
+.profile-panel-icon {
+  color: var(--terava-terracotta);
+  background: var(--terava-terracotta-soft);
+  border: 1px solid var(--terava-terracotta-line);
+  border-radius: 0px;
+}
+
+.profile-cover {
+  background: var(--terava-charcoal);
+  border-bottom: 2px solid var(--terava-terracotta);
+}
+
+.profile-status.verified {
+  color: var(--terava-success);
+  background: var(--terava-success-soft);
+  border: 1px solid var(--terava-success-line);
+}
+
+/* ============================================================================
+   Admin Shell — ARQVA Charcoal Sidebar (#1B1B19) + Limestone Workspace (#F1EEE8)
+   ============================================================================ */
+.catalog-workspace {
+  background: var(--terava-bg);
+  color: var(--terava-text-primary);
+  font-family: var(--font-ui), sans-serif;
+}
+
+.catalog-sidebar,
+.admin-sidebar {
+  background: var(--terava-charcoal);
+  color: var(--terava-limestone);
+  border-right: 1px solid rgba(241, 238, 232, 0.12);
+  padding: 24px 16px 18px;
+}
+
+.catalog-sidebar-label {
+  font-family: var(--font-code), monospace;
+  color: var(--terava-stone-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  margin: 18px 10px 10px;
+}
+
+.catalog-sidebar nav {
+  gap: 2px;
+}
+
+.catalog-sidebar nav :is(button, a) {
+  position: relative;
+  color: var(--terava-stone-muted);
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 10px 12px;
+  border-radius: 0px;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--terava-duration-fast) var(--terava-ease),
+    color var(--terava-duration-fast) var(--terava-ease);
+}
+
+.catalog-sidebar nav :is(button, a)>svg {
+  color: #8f8b82;
+  transition: color var(--terava-duration-fast) var(--terava-ease);
+}
+
+.catalog-sidebar nav :is(button, a):hover:not(.active):not([aria-current]) {
+  background: rgba(241, 238, 232, 0.06);
+  color: var(--terava-limestone);
+}
+
+.catalog-sidebar nav :is(button, a):hover:not(.active):not([aria-current])>svg {
+  color: var(--terava-limestone);
+}
+
+.catalog-sidebar nav :is(button, a).active,
+.catalog-sidebar nav :is(button, a)[aria-current] {
+  color: var(--terava-limestone);
+  background: rgba(241, 238, 232, 0.08);
+  border-color: rgba(241, 238, 232, 0.14);
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--terava-terracotta);
+}
+
+.catalog-sidebar nav :is(button, a).active>svg,
+.catalog-sidebar nav :is(button, a)[aria-current]>svg {
+  color: #e67c6e;
+}
+
+.catalog-sidebar .admin-workspace-switch {
+  margin-bottom: 8px;
+  border: 1px solid rgba(158, 47, 32, 0.55);
+  background: rgba(158, 47, 32, 0.18);
+  color: var(--terava-limestone);
+}
+
+.catalog-sidebar .admin-workspace-switch>svg {
+  color: #e67c6e;
+}
+
+.catalog-sidebar .admin-workspace-switch:hover {
+  background: var(--terava-terracotta);
+  color: var(--terava-limestone);
+}
+
+.catalog-sidebar-bottom {
+  margin-top: auto;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(241, 238, 232, 0.12);
+  gap: 4px;
+}
+
+.catalog-sidebar-bottom>a,
+.catalog-sidebar-bottom .button {
+  color: var(--terava-stone-muted);
+  background: transparent;
+  border-color: transparent;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 0px;
+  justify-content: flex-start;
+  min-height: 38px;
+  font-family: var(--font-ui), sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.catalog-sidebar-bottom>a:hover,
+.catalog-sidebar-bottom .button:hover {
+  color: var(--terava-limestone);
+  background: rgba(241, 238, 232, 0.06);
+  border-color: transparent;
+}
+
+.catalog-sidebar-bottom>a>svg:last-child {
+  margin-left: auto;
+  opacity: 0.45;
+}
+
+.catalog-topbar {
+  background: var(--terava-alabaster);
+  border-bottom: 1px solid var(--terava-hairline);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.catalog-admin-user>span {
+  color: var(--terava-limestone);
+  background: var(--terava-charcoal);
+  border: 1px solid var(--terava-charcoal);
+  border-radius: 0px;
+  font-weight: 600;
+}
+
+/* KPI Stat Cards with Sharp Architectural Top Rules */
+.catalog-stats article {
+  background: var(--terava-alabaster);
+  border: 1px solid var(--terava-hairline);
+  border-top: 2px solid var(--terava-charcoal);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.catalog-stats article:nth-child(2) {
+  border-top-color: var(--terava-terracotta);
+}
+
+.catalog-stats article:nth-child(3) {
+  border-top-color: var(--terava-muted-ink);
+}
+
+.catalog-stats article:nth-child(4) {
+  border-top-color: var(--terava-success);
+}
+
+.catalog-stat-icon {
+  color: var(--terava-charcoal);
+  background: var(--terava-stone);
+  border: 1px solid var(--terava-hairline);
+  border-radius: 0px;
+}
+
+.catalog-stats article:last-child .catalog-stat-icon {
+  color: var(--terava-success);
+  background: var(--terava-success-soft);
+  border-color: var(--terava-success-line);
+}
+
+.catalog-list-panel,
+.profile-identity,
+.profile-panel,
+.workflow-preview {
+  background: var(--terava-alabaster);
+  border: 1px solid var(--terava-hairline);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.catalog-section-tabs button[aria-pressed='true'] {
+  color: var(--terava-limestone);
+  border-color: var(--terava-charcoal);
+  background: var(--terava-charcoal);
+}
+
+/* ============================================================================
+   Semantic Badges, Status Tags & Alerts (0px Architectural Mono Tags)
+   ============================================================================ */
+.publication-Published,
+.availability-Available,
+.availability-pill.Available,
+.inquiry-status.Received {
+  color: var(--terava-success);
+  background: var(--terava-success-soft);
+  border: 1px solid var(--terava-success-line);
+  border-radius: 0px;
+}
+
+.publication-Hidden,
+.availability-Reserved,
+.availability-pill.Reserved,
+.inquiry-status {
+  color: var(--terava-warning);
+  background: var(--terava-warning-soft);
+  border: 1px solid var(--terava-warning-line);
+  border-radius: 0px;
+}
+
+.publication-Draft,
+.publication-Archived,
+.availability-Sold,
+.availability-Unavailable,
+.availability-pill.Sold,
+.availability-pill.Unavailable {
+  color: var(--terava-muted-ink);
+  background: var(--terava-stone);
+  border: 1px solid var(--terava-hairline);
+  border-radius: 0px;
+}
+
+.inquiry-status.NeedsReview,
+.campaigns-status,
+.calls-pill {
+  color: var(--terava-terracotta);
+  background: var(--terava-terracotta-soft);
+  border: 1px solid var(--terava-terracotta-line);
+  border-radius: 0px;
+}
+
+.form-alert {
+  border-radius: 0px;
+}
+
+.form-alert.success {
+  color: var(--terava-success);
+  background: var(--terava-success-soft);
+  border: 1px solid var(--terava-success-line);
+}
+
+.form-alert.error {
+  color: var(--terava-danger);
+  background: var(--terava-danger-soft);
+  border: 1px solid var(--terava-danger-line);
+}
+
+/* ============================================================================
+   Customer Portal & Discovery Surfaces (Sharp Warm Limestone)
+   ============================================================================ */
+.customer-welcome {
+  background: var(--terava-alabaster);
+  border: 1px solid var(--terava-hairline);
+  border-left: 3px solid var(--terava-terracotta);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.customer-profile-card,
+.customer-product-card,
+.customer-empty,
+.property-card,
+.property-filters,
+.property-content-panel,
+.inquiry-panel {
+  background: var(--terava-alabaster);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.customer-profile-card:hover,
+.customer-product-card:hover,
+.property-card:hover {
+  transform: none;
+  border-color: var(--terava-charcoal);
+  box-shadow: none;
+}
+
+.customer-product-top {
+  background: var(--terava-stone);
+  border-bottom: 1px solid var(--terava-hairline);
+  color: var(--terava-charcoal);
+}
+
+.customer-product-top span {
+  border-radius: 0px;
+  border-color: var(--terava-terracotta-line);
+  background: var(--terava-alabaster);
+  color: var(--terava-terracotta);
+}
+
+.customer-product-body strong {
+  color: var(--terava-charcoal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* High-Contrast Sharp Architectural Photo Badges */
+.discovery-card-image>.availability-pill {
+  background: rgba(27, 27, 25, 0.84) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(241, 238, 232, 0.2) !important;
+  color: var(--terava-limestone) !important;
+  border-radius: 6px !important;
+  padding: 4px 10px;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.discovery-card-image>.availability-pill.Available {
+  color: #a9e5c6 !important;
+  border-color: rgba(169, 229, 198, 0.35) !important;
+}
+
+.discovery-card-image>.availability-pill.Reserved {
+  color: #f3c88c !important;
+}
+
+.discovery-card-image>.transaction-pill {
+  background: rgba(27, 27, 25, 0.84) !important;
+  color: var(--terava-limestone) !important;
+  border-color: rgba(241, 238, 232, 0.2) !important;
+  border-radius: 6px !important;
+}
+
+.property-image-placeholder {
+  background: var(--terava-stone);
+  color: var(--terava-muted-ink);
+}
+
+.favorite-button {
+  border-radius: 8px;
+  background: rgba(27, 27, 25, 0.78);
+  color: var(--terava-limestone);
+  border-color: rgba(241, 238, 232, 0.2);
+}
+
+.favorite-button[aria-pressed='true'] {
+  color: var(--terava-limestone);
+  background: var(--terava-terracotta);
+  border-color: var(--terava-terracotta);
+}
+
+.cta-section {
+  background: var(--terava-terracotta);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.cta-section .eyebrow {
+  color: rgba(241, 238, 232, 0.82);
+}
+
+.cta-section h2,
+.cta-section h3 {
+  color: var(--terava-limestone);
+}
+
+.cta-section p {
+  color: rgba(241, 238, 232, 0.86);
+}
+
+.hero-art {
+  border-radius: 12px;
+  background: var(--terava-alabaster);
+  border: 1px solid var(--terava-hairline);
+}
+
+/* ============================================================================
+   Search Filters & Modals (Modern Single-Surface Bar — Zero Nested Box Noise)
+   ============================================================================ */
+.search-filter-bar {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(27, 27, 25, 0.04);
+  background: var(--terava-alabaster);
+  border: 1px solid rgba(27, 27, 25, 0.12);
+}
+
+.search-keyword {
+  border-radius: 8px;
+}
+
+.search-filter-trigger,
+.search-filter-reset {
+  border-radius: 8px;
+}
+
+.search-keyword button {
+  border-radius: 6px;
+  background: var(--terava-charcoal);
+  color: var(--terava-limestone);
+}
+
+.search-keyword button:hover {
+  background: var(--terava-terracotta);
+  color: var(--terava-limestone);
+}
+
+.search-popover-backdrop {
+  background: rgba(18, 18, 16, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.search-filter-panel {
+  border-radius: 14px;
+  box-shadow: var(--terava-shadow-lg);
+  background: var(--terava-alabaster);
+  border: 1px solid rgba(27, 27, 25, 0.14);
+}
+
+/* AI Chat & Fullscreen Assistant styles are defined directly in ai-agent.css */
+
+/* ============================================================================
+   Reusable Skeleton, Empty State, Error State & Toast Notification System
+   ============================================================================ */
+@keyframes terava-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.terava-skeleton-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--terava-alabaster);
+  border: 1px solid var(--terava-hairline);
+  border-radius: 0px;
+}
+
+.terava-skeleton-panel.is-compact {
+  padding: 14px;
+  gap: 9px;
+}
+
+.terava-skeleton-line {
+  display: block;
+  height: 13px;
+  border-radius: 0px;
+  background: var(--terava-stone);
+  animation: terava-shimmer 1.5s var(--terava-ease) infinite;
+}
+
+.terava-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 24px;
+  background: var(--terava-alabaster);
+  border: 1px dashed var(--terava-border-strong);
+  border-radius: 0px;
+}
+
+.terava-state-card.is-error {
+  border-style: solid;
+  border-color: var(--terava-danger-line);
+  background: var(--terava-danger-soft);
+}
+
+.terava-state-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0px;
+  background: var(--terava-stone);
+  border: 1px solid var(--terava-hairline);
+  color: var(--terava-charcoal);
+}
+
+.terava-state-icon.is-error {
+  background: var(--terava-alabaster);
+  border-color: var(--terava-danger-line);
+  color: var(--terava-danger);
+}
+
+.terava-state-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--terava-charcoal);
+}
+
+.terava-state-card p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13.5px;
+  color: var(--terava-muted-ink);
+}
+
+.terava-state-actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 10px;
+}
+
+/* Toast Notifications */
+.terava-toast-viewport {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.terava-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--terava-charcoal);
+  border: 1px solid rgba(241, 238, 232, 0.16);
+  border-left: 3px solid var(--terava-terracotta);
+  border-radius: 0px;
+  box-shadow: var(--terava-shadow-lg);
+  color: var(--terava-limestone);
+}
+
+.terava-toast.is-success {
+  border-left-color: #4ade80;
+}
+
+.terava-toast.is-error {
+  border-left-color: var(--terava-terracotta);
+}
+
+.terava-toast.is-info {
+  border-left-color: var(--terava-stone-muted);
+}
+
+.terava-toast-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--terava-limestone);
+}
+
+.terava-toast.is-success .terava-toast-icon {
+  color: #4ade80;
+}
+
+.terava-toast.is-error .terava-toast-icon {
+  color: #f87171;
+}
+
+.terava-toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.terava-toast-body strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--terava-limestone);
+}
+
+.terava-toast-body p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--terava-stone-muted);
+  line-height: 1.45;
+}
+
+.terava-toast-close {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0px;
+  background: transparent;
+  color: var(--terava-stone-muted);
+}
+
+.terava-toast-close:hover {
+  background: rgba(241, 238, 232, 0.12);
+  color: var(--terava-limestone);
+}
+
+/* ============================================================================
+   Scrollbars & Reduced Motion Accessibility
+   ============================================================================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--terava-border-strong);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--terava-muted-ink);
+  background-clip: padding-box;
+}
+
+.admin-sidebar::-webkit-scrollbar,
+[data-crm-sidebar]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-sidebar:hover::-webkit-scrollbar-thumb,
+[data-crm-sidebar]:hover::-webkit-scrollbar-thumb,
+.admin-sidebar:focus-within::-webkit-scrollbar-thumb,
+[data-crm-sidebar]:focus-within::-webkit-scrollbar-thumb {
+  background-color: rgba(241, 238, 232, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ============================================================================
+   Final Polish Layer — Unified Soft Geometry & Calm Typography
+   One radius scale (6 / 8 / 12 / 16 / pill) and one typeface (Be Vietnam Pro)
+   applied consistently to cards, panels, badges, states and admin surfaces.
+   ============================================================================ */
+
+/* --- Eyebrow / kicker labels: small caps, gentler tracking --- */
+.eyebrow,
+.access-kicker,
+.catalog-sidebar-label {
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* --- Header nav: underline indicator instead of hard box --- */
+.header-inner nav > a:not(.button) {
+  border-radius: 6px;
+  border-bottom-width: 1.5px;
+}
+
+.header-drawer-account > a {
+  border-radius: 10px;
+}
+
+/* --- Cards & panels (12px) --- */
+.access-form-card,
+.access-card,
+.access-journey,
+.catalog-stats article,
+.catalog-list-panel,
+.profile-identity,
+.profile-panel,
+.workflow-preview,
+.customer-welcome,
+.customer-profile-card,
+.customer-product-card,
+.customer-empty,
+.property-card,
+.property-filters,
+.property-content-panel,
+.inquiry-panel,
+.terava-skeleton-panel,
+.terava-state-card,
+.art-note {
+  border-radius: 12px;
+}
+
+.access-story,
+.auth-story {
+  border-radius: 16px;
+}
+
+.catalog-stats article {
+  border-top-width: 1px;
+  border-color: rgba(27, 27, 25, 0.1);
+  box-shadow: 0 1px 3px rgba(27, 27, 25, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.catalog-stats article::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--terava-charcoal);
+}
+
+.catalog-stats article:nth-child(2)::before {
+  background: var(--terava-terracotta);
+}
+
+.catalog-stats article:nth-child(3)::before {
+  background: var(--terava-muted-ink);
+}
+
+.catalog-stats article:nth-child(4)::before {
+  background: var(--terava-success);
+}
+
+.catalog-list-panel,
+.profile-identity,
+.profile-panel,
+.customer-product-card,
+.property-content-panel,
+.inquiry-panel {
+  border-color: rgba(27, 27, 25, 0.1);
+}
+
+/* --- Icon tiles (10px) --- */
+.journey-icon,
+.access-form-icon,
+.profile-panel-icon,
+.catalog-stat-icon,
+.terava-state-icon {
+  border-radius: 10px;
+}
+
+.profile-avatar,
+.catalog-admin-user > span {
+  border-radius: 50%;
+}
+
+/* --- Admin / CRM sidebar items (8px) --- */
+.catalog-sidebar nav :is(button, a),
+.catalog-sidebar-bottom > a,
+.catalog-sidebar-bottom .button {
+  border-radius: 8px;
+}
+
+/* --- Badges, pills & tags (6px) --- */
+.publication-Published,
+.availability-Available,
+.availability-pill,
+.availability-pill.Available,
+.inquiry-status,
+.inquiry-status.Received,
+.inquiry-status.NeedsReview,
+.publication-Hidden,
+.availability-Reserved,
+.availability-pill.Reserved,
+.publication-Draft,
+.publication-Archived,
+.availability-Sold,
+.availability-Unavailable,
+.availability-pill.Sold,
+.availability-pill.Unavailable,
+.campaigns-status,
+.calls-pill,
+.customer-product-top span {
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-weight: 600;
+}
+
+/* --- Alerts & toasts --- */
+.form-alert {
+  border-radius: 10px;
+}
+
+.terava-toast {
+  border-radius: 12px;
+  border-left-width: 1px;
+  border-left-color: rgba(241, 238, 232, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+.terava-toast::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--terava-terracotta);
+}
+
+.terava-toast.is-success::before {
+  background: #4ade80;
+}
+
+.terava-toast.is-info::before {
+  background: var(--terava-stone-muted);
+}
+
+.terava-toast-close {
+  border-radius: 6px;
+}
+
+/* --- Loading skeletons: soft rounded shimmer --- */
+.terava-skeleton-line {
+  border-radius: 6px;
+}
+
+.route-skeleton i {
+  border-radius: 8px;
+}
+
+.route-skeleton-card {
+  border-radius: 12px;
+}
+
+/* --- Empty state: calmer, inviting --- */
+.terava-state-card {
+  border-style: dashed;
+  border-color: rgba(27, 27, 25, 0.18);
+}
+
+/* --- Header dropdown panels --- */
+.header-inner nav .property-menu-panel {
+  border-radius: 12px;
+}
+
+/* --- Focus & touch targets (accessibility) --- */
+.button:focus-visible,
+.account-trigger:focus-visible,
+.customer-tabs a:focus-visible,
+.search-filter-trigger:focus-visible,
+.favorite-button:focus-visible {
+  outline: 2px solid var(--terava-terracotta);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .button,
+  .search-filter-trigger,
+  .customer-tabs a {
+    min-height: 44px;
+  }
+}

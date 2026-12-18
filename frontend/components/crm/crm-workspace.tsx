@@ -169,7 +169,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         aria-label="Menu Lead và Sales"
       >
         <div className={s.sidebarBrand}>
-          <Brand light={false} href="/" />
+          <Brand light href="/" />
           <button type="button" className={s.closeMenu} onClick={close} aria-label="Đóng menu">
             <X size={19} />
           </button>

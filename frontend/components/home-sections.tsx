@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Building2, ChevronDown, Headphones, MapPin, Menu, Search, Wallet, X } from 'lucide-react';
+import { ArrowRight, Building2, ChevronDown, Headphones, MapPin, Menu, Search, Sparkles, Wallet, X } from 'lucide-react';
 import { availabilityLabel, priceLabel, propertyTypeLabels } from '@/lib/catalog';
 import type { SearchResult } from '@/lib/discovery';
 import { Brand } from './brand';
@@ -41,7 +41,7 @@ function LegacyHomeNavigation() {
             Trang chủ
           </a>
           <a href="#du-an">Dự án</a>
-          <a href="#ve-nexcall">Về TERAVA</a>
+          <a href="#ve-terava">Về TERAVA</a>
           <a href="#tu-van">Liên hệ</a>
           <a href="#tu-van" className={styles.supportLink}>
             <Headphones size={16} /> Tư vấn cùng TERAVA
@@ -96,14 +96,14 @@ export function HomeNavigation({ role, name }: { role: Role | null; name?: strin
           aria-label="Điều hướng chính"
           className={`${styles.navLinks} ${open ? styles.navOpen : ''}`}
         >
-          <a href="/" aria-current={pathname === '/' ? 'page' : undefined} onClick={close}>
+          <Link href="/" aria-current={pathname === '/' ? 'page' : undefined} onClick={close}>
             Trang chủ
-          </a>
+          </Link>
           <PropertyNavigation />
           <SupportNavigation onNavigate={close} />
-          <a href="/#ve-nexcall" onClick={close}>
+          <Link href="/#ve-terava" onClick={close}>
             Về TERAVA
-          </a>
+          </Link>
           <div className={styles.drawerAccount}>
             {role ? (
               <AccountDropdown role={role} name={name} />
@@ -129,6 +129,7 @@ export function HomeNavigation({ role, name }: { role: Role | null; name?: strin
               </Link>
               <Link href="/sign-up" className={styles.primaryButton}>
                 Đăng ký
+                <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </>
           )}
@@ -344,11 +345,11 @@ export function FeaturedProperties() {
   const inspiration = !items?.length;
   const cards: HomeProperty[] = inspiration
     ? examples.map((item) => ({
-        ...item,
-        id: item.type,
-        image: `/images/home/${item.image}.webp`,
-        href: `/properties?type=${item.type}`,
-      }))
+      ...item,
+      id: item.type,
+      image: `/images/home/${item.image}.webp`,
+      href: `/properties?type=${item.type}`,
+    }))
     : items;
   return (
     <>
@@ -405,9 +406,13 @@ export function HomeConsultation() {
   return (
     <div className={styles.consultationForm} id="dang-ky-tu-van">
       <h3>Trao đổi với Trợ lý AI</h3>
-      <p className={styles.formNote}>Hỏi về bất động sản, giá và lịch xem nhà.</p>
+      <p className={styles.formNote}>
+        Hỏi ngay về bất động sản đang quan tâm, so sánh mức giá, pháp lý và đặt lịch đi xem nhà cùng chuyên viên TERAVA.
+      </p>
       <Link href="/tro-ly-ai" className={styles.primaryButton}>
+        <Sparkles size={16} aria-hidden="true" />
         Mở Trợ lý AI
+        <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </div>
   );

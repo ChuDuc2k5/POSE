@@ -1,6 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { TeravaMark } from './brand';
+import { EmptyState, ErrorState, SkeletonBlock } from './ui/state-views';
+import { pushToast } from './ui/toast';
 type Lead = {
   id: string;
   full_name: string;
@@ -78,6 +81,7 @@ export function AiWorkspace({ admin = false }: { admin?: boolean }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
       setNotice('Đã cập nhật phân loại và lưu lý do.');
+      pushToast({ tone: 'success', title: 'Đã cập nhật phân loại Lead', description: 'Lý do điều chỉnh đã được lưu lại.' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Chưa thể lưu.');
@@ -89,10 +93,15 @@ export function AiWorkspace({ admin = false }: { admin?: boolean }) {
         <TeravaMark size={32} />
         <h2>{admin ? 'AI Agent · nhật ký kiểm soát' : 'Bàn giao từ trợ lý AI'}</h2>
       </header>
-      {loading && <p role="status">Đang tải…</p>}
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
+      {loading && <SkeletonBlock lines={4} label="Đang tải nhật ký AI…" />}
+      {error && <ErrorState message={error} onRetry={() => void load()} />}
+      {notice && (
+        <p role="status" className="form-alert success">
+          {notice}
+        </p>
+      )}
       <button className="button secondary" onClick={() => void load()}>
+        <RefreshCw size={15} strokeWidth={1.75} aria-hidden="true" />
         Tải lại
       </button>
       {admin
@@ -148,7 +157,16 @@ export function AiWorkspace({ admin = false }: { admin?: boolean }) {
               )}
             </article>
           ))}
-      {!loading && !(admin ? logs : tasks).length && <p>Chưa có mục nào trong phạm vi của bạn.</p>}
+      {!loading && !(admin ? logs : tasks).length && (
+        <EmptyState
+          title="Chưa có dữ liệu trong phạm vi"
+          description={
+            admin
+              ? 'Hiện chưa có bản ghi kiểm soát AI nào được ghi nhận.'
+              : 'Chưa có yêu cầu bàn giao mới nào từ Trợ lý AI.'
+          }
+        />
+      )}
     </section>
   );
 }

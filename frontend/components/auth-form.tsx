@@ -39,9 +39,9 @@ export function AuthForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
     oauthError ||
-      (verificationFailed
-        ? 'Liên kết xác minh không hợp lệ, đã dùng hoặc đã hết hạn. Bạn có thể gửi lại liên kết bên dưới.'
-        : ''),
+    (verificationFailed
+      ? 'Liên kết xác minh không hợp lệ, đã dùng hoặc đã hết hạn. Bạn có thể gửi lại liên kết bên dưới.'
+      : ''),
   );
   const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
@@ -117,7 +117,7 @@ export function AuthForm({
   return (
     <main className={`access-page ${signup ? 'access-signup' : ''}`}>
       <aside className="access-story">
-        <Brand light iconVariant="lavender" />
+        <Brand light />
         <div className="access-story-copy">
           <span className="access-kicker">
             <span /> KẾT NỐI THÔNG MINH CÙNG AI

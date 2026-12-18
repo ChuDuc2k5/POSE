@@ -1,95 +1,177 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
-// Vector paths follow the TERAVA identity board supplied by the project owner.
-// Keep the geometric wordmark as paths so no installed font is required.
+const require = createRequire(import.meta.url);
+const sharp = require('sharp');
+
+/**
+ * TERAVA Real Estate — ARQVA-Inspired Swiss Architectural Brand Asset Generator.
+ * - Wordmark: Tight-tracked Swiss geometric sans "TERAVA" (-0.055em).
+ * - Monogram: Razor-sharp modernist geometric "T" with Terracotta (#9E2F20) architectural datum accent.
+ * Palette: Charcoal #1B1B19 · Warm Limestone #F1EEE8 · Terracotta #9E2F20 · Hairline #C9C4BA.
+ */
 const directory = new URL('../public/brand/', import.meta.url);
 await mkdir(directory, { recursive: true });
 
-const gradients = `<defs>
-  <linearGradient id="navy" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#101b2b"/><stop offset="1" stop-color="#3b465c"/></linearGradient>
-  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#e9eaf5"/><stop offset="1" stop-color="#c9cde7"/></linearGradient>
-  <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8b1d3"/><stop offset="1" stop-color="#eaebf3"/></linearGradient>
-  <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#354154"/><stop offset="1" stop-color="#111c2a"/></linearGradient>
-  <linearGradient id="lavender" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3f1ff"/><stop offset="1" stop-color="#e6e7f5"/></linearGradient>
-  <mask id="gable"><rect width="410" height="360" fill="white"/><path d="M130 110 198 69v30l-53 33Z" fill="black"/></mask>
-</defs>`;
+await unlink(new URL('terava-icon-lavender.svg', directory)).catch(() => {});
 
-function mark(reversed = false) {
-  const fill = reversed ? '#f7f8fc' : 'url(#navy)';
-  return `<g fill="${fill}" mask="url(#gable)"><rect width="410" height="110" rx="23"/><path d="M198 69h18v291h-18Z"/></g>
-    <path d="m119 140 62-42v262h-70V156q0-10 8-16Z" fill="${fill}"/>
-    <path d="M216 28q0-5 4-2l60 40q4 3 4 8v130l-68-47Z" fill="url(#silver)"/>
-    <path d="m216 157 74 59q8 7 8 20v124h-82Z" fill="url(#silver)"/>
-    <path d="m228 180 62 43q8 6 8 15v122h-70Z" fill="url(#fold)"/>`;
-}
-
-const letters = {
-  T: 'M2 0h76q2 0 2 2v12q0 2-2 2H49v62q0 2-2 2H33q-2 0-2-2V16H2q-2 0-2-2V2q0-2 2-2Z',
-  E: 'M0 0h69v16H18v16h44v16H18v16h51v16H0Z',
-  R: 'M0 0h45c22 0 34 10 34 28 0 13-7 21-20 25l25 27H61L38 54H18v26H0Zm18 16v22h25c12 0 18-3 18-11s-6-11-18-11Z',
-  A: 'M0 80 37 0h16l37 80H69L45 28 21 80Z',
-  V: 'M0 0h21l24 52L69 0h21L53 80H37Z',
-};
-const taglineLetters = {
-  R: 'M0 26V0h10c16 0 16 13 0 13H0m10 0 12 13',
-  E: 'M22 0H0v26h22M0 13h18',
-  A: 'm0 26 11-26 11 26M4 17h14',
-  L: 'M0 0v26h22',
-  S: 'M22 2C14-2 0-1 0 7c0 6 6 6 11 6 7 0 11 3 11 7 0 8-16 9-22 4',
-  T: 'M0 0h24M12 0v26',
+const PALETTE = {
+  charcoal: '#1B1B19',
+  deep: '#121210',
+  limestone: '#F1EEE8',
+  stone: '#E2DDD3',
+  hairline: '#C9C4BA',
+  terracotta: '#9E2F20',
 };
 
-function wordmark() {
-  const name = [
-    ['T', 0],
-    ['E', 114],
-    ['R', 220],
-    ['A', 327],
-    ['V', 430],
-    ['A', 534],
-  ]
-    .map(([letter, x]) => `<path d="${letters[letter]}" transform="translate(${x})"/>`)
-    .join('');
-  const tagline = [
-    ['R', 0],
-    ['E', 43],
-    ['A', 86],
-    ['L', 129],
-    ['E', 215],
-    ['S', 258],
-    ['T', 301],
-    ['A', 344],
-    ['T', 387],
-    ['E', 430],
-  ]
-    .map(([letter, x]) => `<path d="${taglineLetters[letter]}" transform="translate(${x})"/>`)
-    .join('');
-  return `<g fill="#121e2e" fill-rule="evenodd">${name}</g><g transform="translate(103 116) scale(.92)" fill="none" stroke="#7c8498" stroke-width="2.3" stroke-linejoin="round">${tagline}</g>`;
-}
-
-function svg(width, height, content) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">${gradients}${content}</svg>\n`;
-}
-
-const assets = {
-  'terava-mark.svg': svg(410, 360, mark()),
-  'terava-wordmark.svg': svg(624, 145, wordmark()),
-  'terava-horizontal.svg': svg(
-    420,
-    110,
-    `<g transform="translate(0 6) scale(.27)">${mark()}</g><g transform="translate(136 25) scale(.45)">${wordmark()}</g>`,
-  ),
+/**
+ * Clean Swiss Neo-Grotesque geometric uppercase glyphs on 100-unit cap height.
+ */
+const SWISS_GLYPHS = {
+  T: { w: 72, d: 'M 0 0 H 72 V 14 H 44 V 100 H 28 V 14 H 0 Z' },
+  E: { w: 62, d: 'M 0 0 H 60 V 14 H 16 V 43 H 54 V 57 H 16 V 86 H 62 V 100 H 0 Z' },
+  R: {
+    w: 70,
+    d: 'M 0 0 H 39 C 56 0 66 10 66 26 C 66 39 58 48 45 51 L 68 100 H 50 L 30 54 H 16 V 100 H 0 Z M 16 14 V 41 H 37 C 46 41 50 36 50 27.5 C 50 19 46 14 37 14 Z',
+  },
+  A: {
+    w: 78,
+    d: 'M 30 0 H 48 L 78 100 H 61 L 54 74 H 24 L 17 100 H 0 Z M 28 60 H 50 L 39 18 Z',
+  },
+  V: { w: 76, d: 'M 0 0 H 17 L 38 78 L 59 0 H 76 L 47 100 H 29 Z' },
 };
-for (const variant of ['navy', 'white', 'lavender']) {
-  const fill = variant === 'navy' ? 'url(#tile)' : variant === 'lavender' ? 'url(#lavender)' : '#ffffff';
-  const border = variant === 'navy' ? '#3b475b' : '#e4e6f0';
-  assets[`terava-icon-${variant}.svg`] = svg(
-    128,
-    128,
-    `<rect x=".5" y=".5" width="127" height="127" rx="27.5" fill="${fill}" stroke="${border}"/><g transform="translate(24 29) scale(.195)">${mark(variant === 'navy')}</g>`,
-  );
+
+function renderSwissWordmark(text, color, tracking = 8) {
+  let x = 0;
+  const parts = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const g = SWISS_GLYPHS[ch];
+    if (i > 0) {
+      const prev = text[i - 1];
+      let kern = 0;
+      if (prev === 'A' && ch === 'V') kern = -12;
+      else if (prev === 'V' && ch === 'A') kern = -12;
+      else if (prev === 'T' && ch === 'E') kern = -3;
+      else if (prev === 'R' && ch === 'A') kern = -4;
+      x += tracking + kern;
+    }
+    parts.push(`<path d="${g.d}" transform="translate(${x.toFixed(1)}, 0)" fill-rule="evenodd"/>`);
+    x += g.w;
+  }
+  return { svg: `<g fill="${color}">${parts.join('')}</g>`, width: x };
 }
-for (const [name, source] of Object.entries(assets)) {
-  await writeFile(new URL(name, directory), source);
-  console.log(`Created ${name}: ${Buffer.byteLength(source)} bytes`);
+
+/**
+ * Swiss Modernist Architectural "T" Monogram (160x160 coordinate space).
+ * Crisp cantilevered beam + monolith vertical column + signature Terracotta (#9E2F20) datum block.
+ */
+function swissTMonogram(theme) {
+  const isDark = theme === 'dark' || theme === 'mono-white';
+  const primary = isDark ? PALETTE.limestone : PALETTE.charcoal;
+  const accent =
+    theme === 'mono-navy' ? PALETTE.charcoal : theme === 'mono-white' ? PALETTE.limestone : PALETTE.terracotta;
+
+  return `
+    <!-- Razor-sharp Swiss horizontal lintel beam -->
+    <rect x="22" y="24" width="116" height="22" fill="${primary}"/>
+    <!-- Solid architectural vertical monolith stem -->
+    <rect x="67" y="54" width="26" height="82" fill="${primary}"/>
+    <!-- Signature ARQVA Terracotta architectural datum square on right datum axis -->
+    <rect x="116" y="54" width="22" height="22" fill="${accent}"/>
+  `;
 }
+
+function buildHorizontal(theme) {
+  const isDark = theme === 'dark' || theme === 'mono-white';
+  const wordColor = isDark ? PALETTE.limestone : PALETTE.charcoal;
+  const wm = renderSwissWordmark('TERAVA', wordColor, 8);
+  const padX = 16;
+  const padY = 26;
+  const totalW = Math.ceil(wm.width + padX * 2);
+  const totalH = 152;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" fill="none">
+  <g transform="translate(${padX}, ${padY})">${wm.svg}</g>
+</svg>\n`;
+}
+
+function buildVertical(theme) {
+  const isDark = theme === 'dark' || theme === 'mono-white';
+  const wordColor = isDark ? PALETTE.limestone : PALETTE.charcoal;
+  const wm = renderSwissWordmark('TERAVA', wordColor, 10);
+  const width = 480;
+  const height = 340;
+  const wmScale = 0.62;
+  const wmX = (width - wm.width * wmScale) / 2;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <g transform="translate(160, 24)">${swissTMonogram(theme)}</g>
+  <g transform="translate(${wmX.toFixed(1)}, 222) scale(${wmScale})">${wm.svg}</g>
+</svg>\n`;
+}
+
+function buildWordmarkOnly(theme) {
+  return buildHorizontal(theme);
+}
+
+function buildMark(theme) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" fill="none">
+  ${swissTMonogram(theme)}
+</svg>\n`;
+}
+
+function buildTileIcon(variant) {
+  const isDarkTile = variant === 'navy';
+  const fill = isDarkTile ? PALETTE.charcoal : PALETTE.limestone;
+  const border = isDarkTile ? '#32322E' : PALETTE.hairline;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" fill="none">
+  <rect x="0" y="0" width="160" height="160" rx="2" fill="${fill}"/>
+  <rect x="2" y="2" width="156" height="156" rx="1" fill="none" stroke="${border}" stroke-width="2.5"/>
+  <g transform="translate(12, 12) scale(0.85)">${swissTMonogram(isDarkTile ? 'dark' : 'light')}</g>
+</svg>\n`;
+}
+
+const assets = [
+  { name: 'terava-horizontal', svg: buildHorizontal('light'), pngW: 1600 },
+  { name: 'terava-horizontal-light', svg: buildHorizontal('light'), pngW: 1600 },
+  { name: 'terava-horizontal-dark', svg: buildHorizontal('dark'), pngW: 1600 },
+  { name: 'terava-vertical-light', svg: buildVertical('light'), pngW: 960 },
+  { name: 'terava-vertical-dark', svg: buildVertical('dark'), pngW: 960 },
+  { name: 'terava-mark', svg: buildMark('light'), pngW: 512 },
+  { name: 'terava-mark-light', svg: buildMark('light'), pngW: 512 },
+  { name: 'terava-mark-dark', svg: buildMark('dark'), pngW: 512 },
+  { name: 'terava-monochrome-navy', svg: buildHorizontal('mono-navy'), pngW: 1600 },
+  { name: 'terava-monochrome-white', svg: buildHorizontal('mono-white'), pngW: 1600 },
+  { name: 'terava-mark-monochrome-navy', svg: buildMark('mono-navy'), pngW: 512 },
+  { name: 'terava-mark-monochrome-white', svg: buildMark('mono-white'), pngW: 512 },
+  { name: 'terava-icon-navy', svg: buildTileIcon('navy'), pngW: 512 },
+  { name: 'terava-icon-white', svg: buildTileIcon('white'), pngW: 512 },
+  { name: 'terava-wordmark', svg: buildWordmarkOnly('light'), pngW: 1200 },
+  { name: 'terava-wordmark-dark', svg: buildWordmarkOnly('dark'), pngW: 1200 },
+  { name: 'favicon', svg: buildTileIcon('navy'), pngW: 512 },
+];
+
+for (const asset of assets) {
+  await writeFile(new URL(`${asset.name}.svg`, directory), asset.svg, 'utf8');
+  await sharp(Buffer.from(asset.svg), { density: 240 })
+    .resize({ width: asset.pngW })
+    .png({ compressionLevel: 9 })
+    .toFile(fileURLToPath(new URL(`${asset.name}.png`, directory)));
+}
+
+const favSvg = buildTileIcon('navy');
+for (const [filename, size] of [
+  ['favicon-16x16.png', 16],
+  ['favicon-32x32.png', 32],
+  ['favicon-64x64.png', 64],
+  ['apple-touch-icon.png', 180],
+]) {
+  await sharp(Buffer.from(favSvg), { density: 300 })
+    .resize({ width: size, height: size })
+    .png({ compressionLevel: 9 })
+    .toFile(fileURLToPath(new URL(filename, directory)));
+}
+
+console.log(`Generated ${assets.length} ARQVA-style Swiss brand SVG+PNG assets and 4 favicon PNGs`);

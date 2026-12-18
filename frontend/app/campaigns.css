@@ -11,17 +11,19 @@
   background: var(--nx-primary-gradient);
 }
 .campaigns-panel {
-  padding: 25px;
-  font-size: 13px;
-  line-height: 1.7;
+  padding: 26px 28px;
+  font-size: 14px;
+  line-height: 1.65;
 }
 .campaigns-panel h2 {
-  font-size: 20px;
+  font-size: 21px;
+  font-weight: 750;
   margin: 0 0 12px;
 }
 .campaigns-panel h3 {
   margin: 24px 0 12px;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
 }
 .campaigns-panel p {
   color: var(--nx-muted);
@@ -79,18 +81,19 @@
   overflow-wrap: anywhere;
 }
 .campaigns-list-item p {
-  font-size: 11px;
+  font-size: 13px;
   margin: 6px 0 0;
 }
 .campaigns-status {
   display: inline-flex;
   white-space: nowrap;
-  padding: 6px 12px;
-  border: 1px solid var(--nx-line);
-  background: var(--nx-primary-soft);
-  color: var(--nx-primary);
-  border-radius: 20px;
+  padding: 6px 13px;
+  border: 1px solid var(--nx-accent-line);
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+  border-radius: 999px;
   font-size: 12px;
+  font-weight: 700;
 }
 .campaigns-status.status-FAILED {
   color: var(--nx-danger);
@@ -182,19 +185,19 @@
   overflow-wrap: anywhere;
 }
 .campaigns-confirm {
-  width: 500px;
+  width: 520px;
   max-width: calc(100% - 32px);
   max-height: calc(100svh - 32px);
   margin: auto;
   border: 1px solid var(--nx-line);
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--nx-surface);
   color: var(--nx-ink);
-  padding: 26px;
+  padding: 28px;
+  box-shadow: var(--nx-shadow-lg);
 }
 .campaigns-confirm::backdrop {
-  background: var(--nx-page);
-  opacity: 0.85;
+  background: rgba(10, 11, 10, 0.62);
 }
 .campaigns-confirm form {
   width: 100%;
