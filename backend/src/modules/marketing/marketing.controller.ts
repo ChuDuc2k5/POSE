@@ -46,7 +46,11 @@ async function preference(request: WebRequest, write: boolean) {
     }
     const result = await authClient(session.access).rpc('pose_marketing_email_preference', { p_enabled: enabled });
     if (result.error?.message?.includes('BEHAVIOR_REQUIRED'))
-      return catalogError('BEHAVIOR_REQUIRED', 'Bật “Cá nhân hóa tư vấn bất động sản” trước khi nhận email gợi ý.', 400);
+      return catalogError(
+        'BEHAVIOR_REQUIRED',
+        'Bật “Cá nhân hóa tư vấn bất động sản” trước khi nhận email gợi ý.',
+        400,
+      );
     if (result.error?.message?.includes('EMAIL_REQUIRED'))
       return catalogError('EMAIL_REQUIRED', 'Tài khoản cần có email đã xác minh để nhận email gợi ý.', 400);
     return result.error ? catalogDatabaseError(result.error) : catalogJson(result.data);

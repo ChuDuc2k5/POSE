@@ -54,8 +54,8 @@ export function LeadBehaviorSettings() {
         <div>
           <h2 id="lead-behavior-settings">{settingLabel}</h2>
           <p>
-            Cho phép TERAVA dùng lượt xem, mục yêu thích, câu hỏi về căn và lịch đặt trong 14 ngày để đánh giá mức
-            quan tâm và chuyển nhu cầu cho chuyên viên phụ trách căn. Tắt mục này sẽ xóa dữ liệu đã ghi nhận và dừng email
+            Cho phép TERAVA dùng lượt xem, mục yêu thích, câu hỏi về căn và lịch đặt trong 14 ngày để đánh giá mức quan
+            tâm và chuyển nhu cầu cho chuyên viên phụ trách căn. Tắt mục này sẽ xóa dữ liệu đã ghi nhận và dừng email
             gợi ý.
           </p>
         </div>

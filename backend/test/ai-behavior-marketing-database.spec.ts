@@ -72,19 +72,27 @@ async function enableBehavior(id = user) {
 // view 10 + favorite 15 + chat_price 20 = 45: above the review gate, below the rule.
 async function interested(property = first) {
   await db.query("select pose_private.lead_behavior_record($1,$2,'view')", [user, property]);
-  await db.query('insert into public.customer_property_favorites values($1,$2) on conflict do nothing', [user, property]);
+  await db.query('insert into public.customer_property_favorites values($1,$2) on conflict do nothing', [
+    user,
+    property,
+  ]);
   await db.query("select pose_private.lead_behavior_record($1,$2,'favorite')", [user, property]);
   await system('pose_system_record_lead_chat', [session, user, property, 'chat_price']);
 }
 
 const leads = async () =>
-  (await db.query<{ property_id: string; behavior_qualification: { ai?: Record<string, unknown> } }>(
-    'select property_id,behavior_qualification from public.leads order by property_id',
-  )).rows;
+  (
+    await db.query<{ property_id: string; behavior_qualification: { ai?: Record<string, unknown> } }>(
+      'select property_id,behavior_qualification from public.leads order by property_id',
+    )
+  ).rows;
 const review = async (property = first) =>
-  (await db.query<{ status: string; score: number }>(
-    'select status,score from pose_private.lead_behavior_reviews where user_id=$1 and property_id=$2', [user, property],
-  )).rows[0];
+  (
+    await db.query<{ status: string; score: number }>(
+      'select status,score from pose_private.lead_behavior_reviews where user_id=$1 and property_id=$2',
+      [user, property],
+    )
+  ).rows[0];
 
 beforeAll(async () => {
   db = new PGlite();
@@ -96,13 +104,21 @@ beforeAll(async () => {
 }, 30000);
 beforeEach(async () => {
   await db.exec('begin');
-  for (const [id, email] of [[user, 'client@example.test'], [other, 'other@example.test']])
-    await db.query('insert into auth.users(id,email,phone,phone_confirmed_at,email_confirmed_at) values($1,$2,$3,now(),now())',
-      [id, email, id === user ? phone : '+84911111111']);
+  for (const [id, email] of [
+    [user, 'client@example.test'],
+    [other, 'other@example.test'],
+  ])
+    await db.query(
+      'insert into auth.users(id,email,phone,phone_confirmed_at,email_confirmed_at) values($1,$2,$3,now(),now())',
+      [id, email, id === user ? phone : '+84911111111'],
+    );
   await db.query("insert into public.account_profiles values($1,'Khách test',$2)", [user, phone]);
-  await db.query(`insert into public.property_products(id,code,name,location,publication,availability,property_type,transaction_type,price,area,bedrooms)
+  await db.query(
+    `insert into public.property_products(id,code,name,location,publication,availability,property_type,transaction_type,price,area,bedrooms)
     values($1,'X','Căn X','Quận 1, TP.HCM','Published','Available','Apartment','Sale',3500000000,70,2),
-          ($2,'Y','Căn Y','Quận 1, TP.HCM','Published','Available','Apartment','Sale',3200000000,65,2)`, [first, second]);
+          ($2,'Y','Căn Y','Quận 1, TP.HCM','Published','Available','Apartment','Sale',3200000000,65,2)`,
+    [first, second],
+  );
   await db.query('insert into public.ai_chat_sessions(id,user_id) values($1,$2)', [session, user]);
   await db.exec('delete from pose_private.marketing_property_events');
 });
@@ -127,16 +143,25 @@ describe('AI review before creating a behaviour lead', () => {
     expect(text).not.toContain(phone);
     expect(text).not.toContain('client@example.test');
     expect(text).not.toContain('Khách test');
-    expect(claimed.items[0]).toMatchObject({ property_id: first, score: 45, property: { code: 'X', price: 3500000000 } });
+    expect(claimed.items[0]).toMatchObject({
+      property_id: first,
+      score: 45,
+      property: { code: 'X', price: 3500000000 },
+    });
     expect((await system<{ items: unknown[] }>('pose_system_lead_reviews_claim')).items).toHaveLength(0);
 
     expect(await system('pose_system_lead_review_decide', [user, first, true, decision, profile])).toBe(true);
     await evaluate();
     const [lead] = await leads();
     expect(lead.property_id).toBe(first);
-    expect(lead.behavior_qualification.ai).toMatchObject({ create: true, reason: decision.reason, temperature: 'WARM' });
-    expect((await db.query('select source from pose_private.customer_interest_profiles where user_id=$1', [user])).rows)
-      .toEqual([{ source: 'AI' }]);
+    expect(lead.behavior_qualification.ai).toMatchObject({
+      create: true,
+      reason: decision.reason,
+      temperature: 'WARM',
+    });
+    expect(
+      (await db.query('select source from pose_private.customer_interest_profiles where user_id=$1', [user])).rows,
+    ).toEqual([{ source: 'AI' }]);
   });
 
   it('respects a decline until new evidence raises the score', async () => {
@@ -168,24 +193,34 @@ describe('AI review before creating a behaviour lead', () => {
 
   it('creates a booking lead without waiting for the agent and rejects invalid decisions', async () => {
     await enableBehavior();
-    const customer = (await db.query<{ id: string }>(
-      "insert into public.customers(auth_user_id,full_name,phone,phone_verified_at) values($1,'Khách',$2,now()) returning id",
-      [user, phone],
-    )).rows[0].id;
-    await db.query("insert into public.appointments(customer_id,property_id,source,status,appointment_time) values($1,$2,'AI','SCHEDULED',now())",
-      [customer, first]);
+    const customer = (
+      await db.query<{ id: string }>(
+        "insert into public.customers(auth_user_id,full_name,phone,phone_verified_at) values($1,'Khách',$2,now()) returning id",
+        [user, phone],
+      )
+    ).rows[0].id;
+    await db.query(
+      "insert into public.appointments(customer_id,property_id,source,status,appointment_time) values($1,$2,'AI','SCHEDULED',now())",
+      [customer, first],
+    );
     await db.query("select pose_private.lead_behavior_record($1,$2,'booking')", [user, first]);
     await evaluate();
     expect(await leads()).toHaveLength(1);
     expect(await review()).toBeUndefined();
-    await rejects(async () => {
-      await claim('service_role');
-      return rpc('pose_system_lead_review_decide', [user, first, true, { ...decision, temperature: 'X' }, null]);
-    }, { code: '22023' });
-    await rejects(async () => {
-      await claim('authenticated');
-      return rpc('pose_system_lead_reviews_claim');
-    }, { code: '42501' });
+    await rejects(
+      async () => {
+        await claim('service_role');
+        return rpc('pose_system_lead_review_decide', [user, first, true, { ...decision, temperature: 'X' }, null]);
+      },
+      { code: '22023' },
+    );
+    await rejects(
+      async () => {
+        await claim('authenticated');
+        return rpc('pose_system_lead_reviews_claim');
+      },
+      { code: '42501' },
+    );
   });
 });
 
@@ -203,25 +238,53 @@ describe('Marketing email chosen by the AI agent', () => {
     await interested();
     await enableMarketing();
   }
-  async function listing(id: string, code: string, location: string, type: string, price: number, bedrooms: number, transaction = 'Sale') {
-    await db.query(`insert into public.property_products(id,code,name,location,publication,availability,property_type,transaction_type,price,area,bedrooms)
-      values($1,$2,'Căn '||$2,$3,'Published','Available',$4,$7,$5,70,$6)`, [id, code, location, type, price, bedrooms, transaction]);
+  async function listing(
+    id: string,
+    code: string,
+    location: string,
+    type: string,
+    price: number,
+    bedrooms: number,
+    transaction = 'Sale',
+  ) {
+    await db.query(
+      `insert into public.property_products(id,code,name,location,publication,availability,property_type,transaction_type,price,area,bedrooms)
+      values($1,$2,'Căn '||$2,$3,'Published','Available',$4,$7,$5,70,$6)`,
+      [id, code, location, type, price, bedrooms, transaction],
+    );
   }
   const outbox = async () =>
-    (await db.query<{ kind: string; reason: string; property_ids: string[]; status: string; pick_reasons: Record<string, string> }>(
-      'select kind,reason,property_ids,status,pick_reasons from pose_private.marketing_email_outbox order by created_at',
-    )).rows;
+    (
+      await db.query<{
+        kind: string;
+        reason: string;
+        property_ids: string[];
+        status: string;
+        pick_reasons: Record<string, string>;
+      }>(
+        'select kind,reason,property_ids,status,pick_reasons from pose_private.marketing_email_outbox order by created_at',
+      )
+    ).rows;
   const selections = async () =>
-    (await db.query<{ kind: string; status: string; candidate_ids: string[]; decided_by: string | null }>(
-      'select kind,status,candidate_ids,decided_by from pose_private.marketing_selections order by created_at',
-    )).rows;
+    (
+      await db.query<{ kind: string; status: string; candidate_ids: string[]; decided_by: string | null }>(
+        'select kind,status,candidate_ids,decided_by from pose_private.marketing_selections order by created_at',
+      )
+    ).rows;
   const plan = (cooldown = '72 hours', digest = '7 days') =>
     system<{ instant: number; digest: number; ruled: number }>('pose_system_marketing_plan', [cooldown, digest, 20]);
   const claimSelections = () =>
-    system<{ items: { id: string; kind: string; max_picks: number; interests: Record<string, unknown>[]; candidates: { code: string }[] }[] }>(
-      'pose_system_marketing_selections_claim',
-    );
-  const dueDigest = () => db.exec("update pose_private.marketing_email_permissions set enabled_at=now()-interval '8 days'");
+    system<{
+      items: {
+        id: string;
+        kind: string;
+        max_picks: number;
+        interests: Record<string, unknown>[];
+        candidates: { code: string }[];
+      }[];
+    }>('pose_system_marketing_selections_claim');
+  const dueDigest = () =>
+    db.exec("update pose_private.marketing_email_permissions set enabled_at=now()-interval '8 days'");
 
   it('requires behaviour analysis and a confirmed email before opting in', async () => {
     const optIn = async () => {
@@ -233,18 +296,28 @@ describe('Marketing email chosen by the AI agent', () => {
     await db.query('update auth.users set email_confirmed_at=null where id=$1', [user]);
     await rejects(optIn, { message: 'EMAIL_REQUIRED' });
     await db.query('update auth.users set email_confirmed_at=now() where id=$1', [user]);
-    expect(await enableMarketing()).toMatchObject({ enabled: true, behavior_enabled: true, email: 'client@example.test' });
+    expect(await enableMarketing()).toMatchObject({
+      enabled: true,
+      behavior_enabled: true,
+      email: 'client@example.test',
+    });
   });
 
   it('scores candidates against each seed with an exact area and the same transaction type', async () => {
     await interestedCustomer();
     await listing(third, 'Z', 'Quận 10, TP.HCM', 'Apartment', 3500000000, 2);
     await listing(fourth, 'W', 'Quận 1, TP.HCM', 'Apartment', 3500000000, 2, 'Rent');
-    const rows = (await db.query<{ property_id: string; relevance: number }>(
-      'select * from pose_private.marketing_candidates($1)', [user],
-    )).rows;
+    const rows = (
+      await db.query<{ property_id: string; relevance: number }>(
+        'select * from pose_private.marketing_candidates($1)',
+        [user],
+      )
+    ).rows;
     // Y: 4 matches x weight 3; Z: area "Quận 10" is not "Quận 1"; W: rent is excluded; X: already seen.
-    expect(rows).toEqual([{ property_id: second, relevance: 12 }, { property_id: third, relevance: 9 }]);
+    expect(rows).toEqual([
+      { property_id: second, relevance: 12 },
+      { property_id: third, relevance: 9 },
+    ]);
   });
 
   it('asks the agent about a new related listing and sends only what it picks, with its reason', async () => {
@@ -257,14 +330,21 @@ describe('Marketing email chosen by the AI agent', () => {
 
     const [item] = (await claimSelections()).items;
     expect(item).toMatchObject({ kind: 'Instant', max_picks: 1, candidates: [{ code: 'Z' }] });
-    expect(item.interests[0]).toMatchObject({ code: 'X', actions: expect.arrayContaining(['chat_price', 'favorite', 'view']) });
+    expect(item.interests[0]).toMatchObject({
+      code: 'X',
+      actions: expect.arrayContaining(['chat_price', 'favorite', 'view']),
+    });
     const text = JSON.stringify(item);
     for (const secret of [phone, 'client@example.test', 'Khách test', user]) expect(text).not.toContain(secret);
 
     const why = 'Cùng khu Quận 1 và tầm giá với căn X bạn đã hỏi giá.';
-    expect(await system('pose_system_marketing_select', [item.id, [{ code: 'Z', reason: why }], profile]))
-      .toEqual({ queued: true, stale: false });
-    expect(await outbox()).toMatchObject([{ kind: 'Instant', reason: 'New', property_ids: [third], pick_reasons: { [third]: why } }]);
+    expect(await system('pose_system_marketing_select', [item.id, [{ code: 'Z', reason: why }], profile])).toEqual({
+      queued: true,
+      stale: false,
+    });
+    expect(await outbox()).toMatchObject([
+      { kind: 'Instant', reason: 'New', property_ids: [third], pick_reasons: { [third]: why } },
+    ]);
     expect(await system('pose_system_marketing_select', [item.id, [], null])).toEqual({ queued: false, stale: true });
 
     // A cheaper related listing inside the cooldown does not start another instant selection.
@@ -272,8 +352,11 @@ describe('Marketing email chosen by the AI agent', () => {
     expect(await plan()).toMatchObject({ instant: 0 });
 
     const sending = await system<{ items: Record<string, unknown>[] }>('pose_system_marketing_claim');
-    expect(sending.items[0]).toMatchObject({ email: 'client@example.test', summary: profile.summary,
-      properties: [{ id: third, pick_reason: why }] });
+    expect(sending.items[0]).toMatchObject({
+      email: 'client@example.test',
+      summary: profile.summary,
+      properties: [{ id: third, pick_reason: why }],
+    });
   });
 
   it('lets the agent decline, ignores picks it was not offered, and caps instant picks at one', async () => {
@@ -284,7 +367,10 @@ describe('Marketing email chosen by the AI agent', () => {
     expect(await plan()).toEqual({ instant: 0, digest: 1, ruled: 0 });
     let [item] = (await claimSelections()).items;
     expect(item.candidates.map((c) => c.code)).toEqual(['Y', 'Z']);
-    expect(await system('pose_system_marketing_select', [item.id, [], profile])).toEqual({ queued: false, stale: false });
+    expect(await system('pose_system_marketing_select', [item.id, [], profile])).toEqual({
+      queued: false,
+      stale: false,
+    });
     expect(await outbox()).toEqual([]);
     expect(await plan()).toMatchObject({ digest: 0 });
 
@@ -292,7 +378,14 @@ describe('Marketing email chosen by the AI agent', () => {
     expect(await plan()).toMatchObject({ digest: 1 });
     [item] = (await claimSelections()).items;
     const reason = 'Phù hợp nhu cầu căn hộ Quận 1.';
-    await system('pose_system_marketing_select', [item.id, [{ code: 'X', reason }, { code: 'Z', reason }], null]);
+    await system('pose_system_marketing_select', [
+      item.id,
+      [
+        { code: 'X', reason },
+        { code: 'Z', reason },
+      ],
+      null,
+    ]);
     expect(await outbox()).toMatchObject([{ kind: 'Digest', property_ids: [third] }]);
   });
 
@@ -312,9 +405,12 @@ describe('Marketing email chosen by the AI agent', () => {
     await dueDigest();
     await db.exec('delete from pose_private.marketing_property_events');
     await plan();
-    const token = (await db.query<{ unsubscribe_token: string }>(
-      'select unsubscribe_token from pose_private.marketing_email_permissions where user_id=$1', [user],
-    )).rows[0].unsubscribe_token;
+    const token = (
+      await db.query<{ unsubscribe_token: string }>(
+        'select unsubscribe_token from pose_private.marketing_email_permissions where user_id=$1',
+        [user],
+      )
+    ).rows[0].unsubscribe_token;
     expect(await system('pose_system_marketing_unsubscribe', [token])).toBe(true);
     expect(await selections()).toMatchObject([{ status: 'Cancelled' }]);
     expect((await claimSelections()).items).toHaveLength(0);

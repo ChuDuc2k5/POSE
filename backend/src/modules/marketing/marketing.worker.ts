@@ -14,8 +14,11 @@ export function marketingConfig() {
   const user = process.env.GMAIL_SMTP_USER?.trim();
   const pass = process.env.GMAIL_SMTP_APP_PASSWORD?.replace(/\s+/g, '');
   const enabled =
-    process.env.MARKETING_EMAIL_ENABLED === 'true' && !!user && !!pass &&
-    !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SECRET_KEY;
+    process.env.MARKETING_EMAIL_ENABLED === 'true' &&
+    !!user &&
+    !!pass &&
+    !!process.env.SUPABASE_URL &&
+    !!process.env.SUPABASE_SECRET_KEY;
   return {
     enabled,
     user,
@@ -121,8 +124,11 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
       sent = true;
     } catch (error) {
       // Only the SMTP response code is kept: no address or message content.
-      failure = String((error as { responseCode?: number; code?: string }).responseCode ||
-        (error as { code?: string }).code || 'SEND_FAILED');
+      failure = String(
+        (error as { responseCode?: number; code?: string }).responseCode ||
+          (error as { code?: string }).code ||
+          'SEND_FAILED',
+      );
     }
     const done = await systemClient()
       .rpc('pose_system_marketing_complete', { p_id: item.id, p_sent: sent, p_error: failure })
