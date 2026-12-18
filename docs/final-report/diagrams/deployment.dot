@@ -1,0 +1,17 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+client [shape=box3d,label="«device» Trình duyệt
+Máy tính / điện thoại"];
+subgraph cluster_v {label="«executionEnvironment» Vercel";fontname="Arial";fontsize=20;front [shape=component,label="Next.js frontend
+terava.vercel.app"];}
+subgraph cluster_b {label="«node» Máy chủ ứng dụng";fontname="Arial";fontsize=20;back [shape=component,label="NestJS backend
+HTTP / SSE"];}
+subgraph cluster_s {label="«node» Supabase";fontname="Arial";fontsize=20;pg [shape=cylinder,label="Auth · PostgreSQL + pgvector
+Storage · RLS / RPC"];}
+provider [shape=box3d,label="«node» Dịch vụ mô hình
+API tương thích OpenAI"];
+redis [shape=cylinder,label="Redis / BullMQ
+Tùy cấu hình tác vụ nền"];
+client -> front [label="HTTPS"];front -> back [label="API proxy"];back -> pg [label="API / RPC"];back -> provider [label="HTTPS / API"];back -> redis [style=dashed,label="khi bật queue"];
+
+}

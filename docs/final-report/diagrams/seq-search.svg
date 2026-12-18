@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="950" viewBox="0 0 1100 950"><defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#334155"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<rect x="5.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="100.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">Người dùng</text>
+<line x1="100.0" x2="100.0" y1="75" y2="935" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<rect x="305.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="400.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">Catalog UI</text>
+<line x1="400.0" x2="400.0" y1="75" y2="935" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<rect x="605.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="700.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">Catalog handler</text>
+<line x1="700.0" x2="700.0" y1="75" y2="935" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<rect x="905.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="1000.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">PostgreSQL / RPC</text>
+<line x1="1000.0" x2="1000.0" y1="75" y2="935" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<line x1="100.0" x2="400.0" y1="145" y2="145" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="250.0" y="104" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">1. Nhập tiêu chí và</text>
+<text x="250.0" y="129" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">trang</text>
+<line x1="400.0" x2="700.0" y1="245" y2="245" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="550.0" y="204" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">2. GET bộ lọc + snapshot</text>
+<text x="550.0" y="229" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">nếu có</text>
+<path d="M700.0,345 h35 v20 h-35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="748.0" y="304" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">3. Kiểm tra kiểu / miền</text>
+<text x="748.0" y="329" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">giá trị</text>
+<line x1="700.0" x2="1000.0" y1="445" y2="445" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="850.0" y="404" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">4.</text>
+<text x="850.0" y="429" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">pose_search_properties</text>
+<path d="M1000.0,545 h-35 v20 h35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="952.0" y="504" text-anchor="end" font-family="Arial" font-size="24" fill="#111827">5. Lọc dữ liệu công bố;</text>
+<text x="952.0" y="529" text-anchor="end" font-family="Arial" font-size="24" fill="#111827">kiểm tra snapshot</text>
+<line x1="1000.0" x2="700.0" y1="645" y2="645" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="850.0" y="604" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">6. items / total /</text>
+<text x="850.0" y="629" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">snapshot</text>
+<line x1="700.0" x2="400.0" y1="745" y2="745" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="550.0" y="704" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">7. JSON hoặc lỗi</text>
+<text x="550.0" y="729" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">snapshot / đầu vào</text>
+<line x1="400.0" x2="100.0" y1="845" y2="845" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="250.0" y="804" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">8. Danh sách / rỗng /</text>
+<text x="250.0" y="829" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">thử lại</text>
+</svg>

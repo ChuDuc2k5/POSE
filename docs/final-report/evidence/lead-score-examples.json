@@ -1,0 +1,178 @@
+{
+  "kind": "synthetic examples executed with actual function, not customer experiment",
+  "source": "backend/src/modules/ai/lead-scoring.ts",
+  "cases": [
+    {
+      "name": "Hot",
+      "input": {
+        "intent": true,
+        "budget": {
+          "value": "match",
+          "evidence": "Ngan sach phu hop"
+        },
+        "area_type": {
+          "value": "both",
+          "evidence": "Khu vuc va loai phu hop"
+        },
+        "timeline": {
+          "value": "lt3m",
+          "evidence": "Mua trong ba thang"
+        },
+        "contact": {
+          "value": "ready",
+          "evidence": "Da xac minh va san sang"
+        },
+        "next_step": {
+          "value": "appointment",
+          "evidence": "Muon dat lich xem"
+        }
+      },
+      "result": {
+        "score": 100,
+        "classification": "Hot",
+        "breakdown": {
+          "budget": {
+            "points": 30,
+            "value": "match",
+            "evidence": "Ngan sach phu hop"
+          },
+          "area_type": {
+            "points": 25,
+            "value": "both",
+            "evidence": "Khu vuc va loai phu hop"
+          },
+          "timeline": {
+            "points": 20,
+            "value": "lt3m",
+            "evidence": "Mua trong ba thang"
+          },
+          "contact": {
+            "points": 15,
+            "value": "ready",
+            "evidence": "Da xac minh va san sang"
+          },
+          "next_step": {
+            "points": 10,
+            "value": "appointment",
+            "evidence": "Muon dat lich xem"
+          }
+        },
+        "unknown": [],
+        "rule_version": "BR-04.v1",
+        "intent": true
+      }
+    },
+    {
+      "name": "Warm",
+      "input": {
+        "intent": true,
+        "budget": {
+          "value": "match",
+          "evidence": "Ngan sach"
+        },
+        "area_type": {
+          "value": "one",
+          "evidence": "Khu vuc"
+        },
+        "timeline": {
+          "value": "3to6m",
+          "evidence": "3 den 6 thang"
+        },
+        "contact": {
+          "value": "verified",
+          "evidence": "Da xac minh"
+        },
+        "next_step": {
+          "value": "consult",
+          "evidence": "Muon tu van"
+        }
+      },
+      "result": {
+        "score": 65,
+        "classification": "Warm",
+        "breakdown": {
+          "budget": {
+            "points": 30,
+            "value": "match",
+            "evidence": "Ngan sach"
+          },
+          "area_type": {
+            "points": 12,
+            "value": "one",
+            "evidence": "Khu vuc"
+          },
+          "timeline": {
+            "points": 10,
+            "value": "3to6m",
+            "evidence": "3 den 6 thang"
+          },
+          "contact": {
+            "points": 8,
+            "value": "verified",
+            "evidence": "Da xac minh"
+          },
+          "next_step": {
+            "points": 5,
+            "value": "consult",
+            "evidence": "Muon tu van"
+          }
+        },
+        "unknown": [],
+        "rule_version": "BR-04.v1",
+        "intent": true
+      }
+    },
+    {
+      "name": "Unrated",
+      "input": {
+        "intent": true,
+        "budget": {
+          "value": "match",
+          "evidence": "Ngan sach"
+        },
+        "area_type": {
+          "value": "both",
+          "evidence": "Khu vuc va loai"
+        }
+      },
+      "result": {
+        "score": 55,
+        "classification": "Unrated",
+        "breakdown": {
+          "budget": {
+            "points": 30,
+            "value": "match",
+            "evidence": "Ngan sach"
+          },
+          "area_type": {
+            "points": 25,
+            "value": "both",
+            "evidence": "Khu vuc va loai"
+          },
+          "timeline": {
+            "points": 0,
+            "value": null,
+            "evidence": null
+          },
+          "contact": {
+            "points": 0,
+            "value": null,
+            "evidence": null
+          },
+          "next_step": {
+            "points": 0,
+            "value": null,
+            "evidence": null
+          }
+        },
+        "unknown": [
+          "timeline",
+          "contact",
+          "next_step"
+        ],
+        "rule_version": "BR-04.v1",
+        "intent": true
+      }
+    }
+  ]
+}

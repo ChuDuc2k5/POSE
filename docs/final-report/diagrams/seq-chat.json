@@ -1,0 +1,61 @@
+{
+  "title": "Hội thoại chatbot AI",
+  "participants": [
+    "Người dùng",
+    "Chat UI",
+    "AiService",
+    "LLM / Retrieval"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Gửi câu hỏi và property_id nếu có"
+    ],
+    [
+      1,
+      2,
+      "POST chat / yêu cầu SSE"
+    ],
+    [
+      2,
+      2,
+      "Xác thực phiên; làm sạch ngữ cảnh"
+    ],
+    [
+      2,
+      3,
+      "Phân tích / tìm danh mục hoặc RAG"
+    ],
+    [
+      3,
+      2,
+      "Tiêu chí, nguồn và thông tin sản phẩm"
+    ],
+    [
+      2,
+      3,
+      "complete hoặc runAgent theo ý định"
+    ],
+    [
+      3,
+      2,
+      "Phản hồi / công cụ / đề nghị"
+    ],
+    [
+      2,
+      2,
+      "Đọc lại giá / khả dụng; guard"
+    ],
+    [
+      2,
+      1,
+      "Phản hồi, thẻ nguồn, đề nghị"
+    ],
+    [
+      1,
+      0,
+      "Hiển thị kết quả và lựa chọn tiếp"
+    ]
+  ]
+}

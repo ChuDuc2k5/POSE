@@ -1,0 +1,56 @@
+{
+  "title": "Quản lý lịch hẹn",
+  "participants": [
+    "Sales / Admin",
+    "Appointment handler",
+    "pose_appointment_mutate",
+    "PostgreSQL"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Tạo / đổi / hủy / ghi kết quả"
+    ],
+    [
+      1,
+      1,
+      "Phiên, Origin, thời gian và lý do"
+    ],
+    [
+      1,
+      2,
+      "RPC + version / request_key"
+    ],
+    [
+      2,
+      3,
+      "Khóa lịch theo Sales; kiểm tra Lead"
+    ],
+    [
+      2,
+      3,
+      "Kiểm tra chồng giờ và quyền sản phẩm"
+    ],
+    [
+      2,
+      3,
+      "Ghi appointment_time / ends_at"
+    ],
+    [
+      2,
+      3,
+      "Tăng version; ghi appointment_events"
+    ],
+    [
+      2,
+      1,
+      "Kết quả / lỗi đồng thời / chồng giờ"
+    ],
+    [
+      1,
+      0,
+      "Thành công hoặc 409 để xử lý"
+    ]
+  ]
+}

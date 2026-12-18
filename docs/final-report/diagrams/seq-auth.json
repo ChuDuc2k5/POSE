@@ -1,0 +1,56 @@
+{
+  "title": "Đăng nhập và xác thực",
+  "participants": [
+    "Người dùng",
+    "Chat / Web UI",
+    "Auth handler",
+    "Supabase Auth / RPC"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Nhập email và mật khẩu"
+    ],
+    [
+      1,
+      2,
+      "POST đăng nhập + Origin"
+    ],
+    [
+      2,
+      2,
+      "Kiểm tra đầu vào / giới hạn thử"
+    ],
+    [
+      2,
+      3,
+      "signInWithPassword"
+    ],
+    [
+      3,
+      2,
+      "Phiên hoặc lỗi xác thực"
+    ],
+    [
+      2,
+      3,
+      "pose_access_context"
+    ],
+    [
+      3,
+      2,
+      "role / active / session_valid"
+    ],
+    [
+      2,
+      1,
+      "Lưu cookie HttpOnly; trả kết quả"
+    ],
+    [
+      1,
+      0,
+      "Về trang chủ; menu theo vai trò"
+    ]
+  ]
+}

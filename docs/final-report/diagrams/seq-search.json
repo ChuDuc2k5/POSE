@@ -1,0 +1,51 @@
+{
+  "title": "Tìm kiếm bất động sản",
+  "participants": [
+    "Người dùng",
+    "Catalog UI",
+    "Catalog handler",
+    "PostgreSQL / RPC"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Nhập tiêu chí và trang"
+    ],
+    [
+      1,
+      2,
+      "GET bộ lọc + snapshot nếu có"
+    ],
+    [
+      2,
+      2,
+      "Kiểm tra kiểu / miền giá trị"
+    ],
+    [
+      2,
+      3,
+      "pose_search_properties"
+    ],
+    [
+      3,
+      3,
+      "Lọc dữ liệu công bố; kiểm tra snapshot"
+    ],
+    [
+      3,
+      2,
+      "items / total / snapshot"
+    ],
+    [
+      2,
+      1,
+      "JSON hoặc lỗi snapshot / đầu vào"
+    ],
+    [
+      1,
+      0,
+      "Danh sách / rỗng / thử lại"
+    ]
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Gửi yêu cầu tư vấn",
+  "participants": [
+    "Guest / User",
+    "Inquiry UI",
+    "Inquiry handler",
+    "PostgreSQL / RPC"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Nhập nhu cầu; chọn đồng ý"
+    ],
+    [
+      1,
+      2,
+      "POST + request_key"
+    ],
+    [
+      2,
+      2,
+      "Phiên browser hoặc tài khoản; kiểm tra dữ liệu"
+    ],
+    [
+      2,
+      3,
+      "RPC tiếp nhận theo chủ thể"
+    ],
+    [
+      3,
+      3,
+      "Chống lặp; lưu yêu cầu và consent"
+    ],
+    [
+      3,
+      2,
+      "Kết quả; replayed nếu gửi lặp"
+    ],
+    [
+      2,
+      1,
+      "201 mới / 200 gửi lại"
+    ],
+    [
+      1,
+      0,
+      "Hiển thị yêu cầu đã tiếp nhận"
+    ]
+  ]
+}

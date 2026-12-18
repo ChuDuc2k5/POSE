@@ -1,0 +1,15 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+a [shape=box,label="«actor»
+Admin"];
+subgraph cluster_a {label="Quản trị TERAVA";fontname="Arial";fontsize=21;
+b [shape=ellipse,label="Quản lý dự án / phân khu"];c [shape=ellipse,label="Quản lý BĐS và media"];
+d [shape=ellipse,label="Công bố / ẩn / lưu trữ tin"];e [shape=ellipse,label="Rà soát yêu cầu tư vấn"];
+f [shape=ellipse,label="Phân công Lead chưa có người xử lý"];g [shape=ellipse,label="Quản lý Lead và lịch hẹn"];
+h [shape=ellipse,label="Quản lý tài khoản nội bộ"];i [shape=ellipse,label="Xem báo cáo và log AI"];
+j [shape=ellipse,label="Sửa sai lịch hẹn có lý do"];
+}
+a -> {b c d e f g h i j} [dir=none];
+
+
+}

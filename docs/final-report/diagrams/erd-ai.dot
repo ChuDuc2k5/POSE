@@ -1,0 +1,15 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+node [shape=record,fontsize=19];
+s [label="{ai_chat_sessions|PK id|FK user_id · FK lead_id}"];
+m [label="{ai_chat_messages|PK id · FK session_id}"];
+p [label="{ai_pending_actions|PK id · FK session_id|FK user_id · UK idempotency_key}"];
+e [label="{ai_extracted_preferences|PK id · FK lead_id|FK source_session_id}"];
+d [label="{kb_documents|PK id|source_type · source_id}"];
+c [label="{kb_chunks|PK id · FK document_id|UK document_id, chunk_index}"];
+catalog [label="{property_products|PK id}"];
+e->catalog [style=invis];
+s->m[label="1 : 0..*"];s->p[label="1 : 0..*"];s->e[label="0..1 : 0..*"];d->c[label="1 : 0..*"];catalog->d[style=dashed,label="nguồn Property
+liên kết logic source_id"];
+
+}

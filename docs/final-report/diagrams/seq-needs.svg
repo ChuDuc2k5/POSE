@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1050" viewBox="0 0 1100 1050"><defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#334155"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<rect x="5.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="100.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">AiService</text>
+<line x1="100.0" x2="100.0" y1="75" y2="1035" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<rect x="305.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="400.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">LLM adapter</text>
+<line x1="400.0" x2="400.0" y1="75" y2="1035" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<rect x="605.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="700.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">Extraction /</text>
+<text x="700.0" y="61" text-anchor="middle" font-family="Arial" font-size="23">Score</text>
+<line x1="700.0" x2="700.0" y1="75" y2="1035" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<rect x="905.0" y="10" width="190" height="65" fill="#edf2f7" stroke="#334155"/>
+<text x="1000.0" y="36" text-anchor="middle" font-family="Arial" font-size="23">PostgreSQL / RPC</text>
+<line x1="1000.0" x2="1000.0" y1="75" y2="1035" stroke="#94a3b8" stroke-dasharray="7 5"/>
+<line x1="100.0" x2="400.0" y1="145" y2="145" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="250.0" y="104" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">1.</text>
+<text x="250.0" y="129" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">extractNeedsAfterReply</text>
+<path d="M400.0,245 h35 v20 h-35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="448.0" y="204" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">2. NeedsV1Schema: tối đa</text>
+<text x="448.0" y="229" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">8 mục</text>
+<line x1="400.0" x2="700.0" y1="345" y2="345" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="550.0" y="329" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">3. Giá trị và câu căn cứ</text>
+<path d="M700.0,445 h35 v20 h-35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="748.0" y="404" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">4. Kiểm tra kiểu, căn</text>
+<text x="748.0" y="429" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">cứ, phủ định</text>
+<path d="M700.0,545 h35 v20 h-35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="748.0" y="504" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">5. Giữ trường đã được</text>
+<text x="748.0" y="529" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">người dùng xác nhận</text>
+<path d="M700.0,645 h35 v20 h-35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="748.0" y="604" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">6. scoreNeeds theo</text>
+<text x="748.0" y="629" text-anchor="start" font-family="Arial" font-size="24" fill="#111827">BR-04.v1</text>
+<line x1="100.0" x2="1000.0" y1="745" y2="745" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="550.0" y="729" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">7. pose_system_ai_commit_chat</text>
+<path d="M1000.0,845 h-35 v20 h35" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="952.0" y="804" text-anchor="end" font-family="Arial" font-size="24" fill="#111827">8. Lưu theo phiên /</text>
+<text x="952.0" y="829" text-anchor="end" font-family="Arial" font-size="24" fill="#111827">quyền và trạng thái</text>
+<line x1="1000.0" x2="100.0" y1="945" y2="945" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="550.0" y="929" text-anchor="middle" font-family="Arial" font-size="24" fill="#111827">9. Phiên cập nhật / lỗi ghi</text>
+</svg>

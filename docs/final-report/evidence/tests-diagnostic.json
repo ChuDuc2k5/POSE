@@ -1,0 +1,166 @@
+{
+  "id": "diagnostic",
+  "date": "12/12/2026",
+  "files": 1,
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "pending": 0,
+  "results": [
+    {
+      "file": "import-revoland.spec.ts",
+      "tests": [
+        {
+          "title": "scrubs embedded contact data from titles and descriptions before building rows",
+          "status": "passed",
+          "duration_ms": 27.059300000000007
+        },
+        {
+          "title": "prepares an array using only the allowed flat columns",
+          "status": "passed",
+          "duration_ms": 1.9214999999999236
+        },
+        {
+          "title": "transposes sparse column indices and skips only deleted rows",
+          "status": "passed",
+          "duration_ms": 3.9337000000000444
+        },
+        {
+          "title": "maps House to House",
+          "status": "passed",
+          "duration_ms": 1.4940000000000282
+        },
+        {
+          "title": "maps Townhouse to House",
+          "status": "passed",
+          "duration_ms": 0.9856999999999516
+        },
+        {
+          "title": "maps Motel to House",
+          "status": "passed",
+          "duration_ms": 0.8404000000000451
+        },
+        {
+          "title": "maps Apartment to Apartment",
+          "status": "passed",
+          "duration_ms": 0.6886000000000649
+        },
+        {
+          "title": "maps MiniServiceApartment to Apartment",
+          "status": "passed",
+          "duration_ms": 0.6956000000000131
+        },
+        {
+          "title": "maps LandPlot to Land",
+          "status": "passed",
+          "duration_ms": 0.9669999999999845
+        },
+        {
+          "title": "maps Factory to Shop",
+          "status": "passed",
+          "duration_ms": 0.6334000000000515
+        },
+        {
+          "title": "maps Warehouse to Shop",
+          "status": "passed",
+          "duration_ms": 0.4076000000000022
+        },
+        {
+          "title": "maps Other to House",
+          "status": "passed",
+          "duration_ms": 0.3587999999999738
+        },
+        {
+          "title": "maps SocialHousing to Apartment",
+          "status": "passed",
+          "duration_ms": 0.45850000000007185
+        },
+        {
+          "title": "maps ProjectLand to Land",
+          "status": "passed",
+          "duration_ms": 0.37550000000010186
+        },
+        {
+          "title": "maps Office to Office",
+          "status": "passed",
+          "duration_ms": 0.3120999999999867
+        },
+        {
+          "title": "appends orientation and furnished text",
+          "status": "passed",
+          "duration_ms": 0.5919000000000096
+        },
+        {
+          "title": "deduplicates existing rule a",
+          "status": "passed",
+          "duration_ms": 1.1165000000000873
+        },
+        {
+          "title": "deduplicates existing rule b",
+          "status": "passed",
+          "duration_ms": 0.29340000000001965
+        },
+        {
+          "title": "deduplicates existing rule c",
+          "status": "passed",
+          "duration_ms": 1.419399999999996
+        },
+        {
+          "title": "keeps different units of one project that share price, area and ward",
+          "status": "passed",
+          "duration_ms": 1.2081999999999198
+        },
+        {
+          "title": "deduplicates earlier records in the input under rule d",
+          "status": "passed",
+          "duration_ms": 0.49289999999996326
+        },
+        {
+          "title": "uses the correct sale/rent price and supports extended numeric values",
+          "status": "passed",
+          "duration_ms": 1.0727999999999156
+        },
+        {
+          "title": "falls back through positive areas and publishes only with area and price",
+          "status": "passed",
+          "duration_ms": 2.27679999999998
+        },
+        {
+          "title": "never accesses forbidden columns or carries their names or values into output",
+          "status": "passed",
+          "duration_ms": 3.2907000000000153
+        },
+        {
+          "title": "preserves description text and appends only true, known amenities and positive details",
+          "status": "passed",
+          "duration_ms": 3202.5948
+        },
+        {
+          "title": "keeps duplicate titles as distinct stable source identities with review notes",
+          "status": "passed",
+          "duration_ms": 1.8494000000000597
+        },
+        {
+          "title": "maps provenance, dates, location fallbacks and image limits",
+          "status": "passed",
+          "duration_ms": 11.41570000000047
+        },
+        {
+          "title": "uses the shared WebP upload, metadata, version and history flow with a fake transport",
+          "status": "passed",
+          "duration_ms": 31.03319999999985
+        },
+        {
+          "title": "reports failed downloads without metadata or history writes",
+          "status": "passed",
+          "duration_ms": 3.686700000000201
+        },
+        {
+          "title": "reports failed downloads without metadata or history writes",
+          "status": "passed",
+          "duration_ms": 0.9616000000005442
+        }
+      ]
+    }
+  ]
+}

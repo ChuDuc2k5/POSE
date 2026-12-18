@@ -1,0 +1,61 @@
+{
+  "title": "Agent gọi công cụ",
+  "participants": [
+    "AiService",
+    "runAgent",
+    "LLM",
+    "Handler / RPC"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Thông điệp + execute / createPending"
+    ],
+    [
+      1,
+      2,
+      "agentStep: tools, không chạy song song"
+    ],
+    [
+      2,
+      1,
+      "tool_calls hoặc phản hồi cuối"
+    ],
+    [
+      1,
+      1,
+      "Tên trong allowlist; parse schema"
+    ],
+    [
+      1,
+      3,
+      "Công cụ đọc: execute ngay"
+    ],
+    [
+      3,
+      1,
+      "Kết quả đọc trong phạm vi quyền"
+    ],
+    [
+      1,
+      3,
+      "Công cụ ghi: createPending"
+    ],
+    [
+      3,
+      1,
+      "awaiting_confirmation / requires_sign_in"
+    ],
+    [
+      1,
+      2,
+      "Kết quả công cụ; vòng lặp ≤ 4 bước"
+    ],
+    [
+      1,
+      0,
+      "Phản hồi / pending / blocked"
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+ui [shape=component,label="Next.js / React
+Public · Customer · Sales · Admin"];
+proxy [shape=component,label="Proxy API / phiên phía server"];
+auth [shape=component,label="NestJS: Auth / Access"];
+crm [shape=component,label="Catalog · Customer · Leads
+Sales · Appointments · Reports"];
+ai [shape=component,label="AiService
+Query · Agent · Guard"];
+rag [shape=component,label="RetrievalService
+Embedding · RRF · Rerank"];
+idx [shape=component,label="KnowledgeIndexer
+Chunking · Hash · Sweep"];
+db [shape=cylinder,label="Supabase
+Auth · PostgreSQL / RLS · Storage"];
+llm [shape=component,label="API mô hình
+OpenAI / máy chủ cục bộ"];
+ui -> proxy [label="HTTPS / JSON / SSE"]; proxy -> {auth crm ai}; auth -> db;crm -> db;
+ai -> rag;ai -> llm; rag -> db;rag -> llm [label="embedding / rerank"];
+idx -> db;idx -> llm [label="embedding"];
+
+}

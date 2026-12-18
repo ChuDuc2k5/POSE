@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-12",
+  "docx_sha256": "47436de5528a0d118f3c0865f5a71741103f714bd88a81814b6a241b571df230",
+  "pdf_sha256": "0cedcac179fff77894c1885732be077fcbd17c19e660e118b53287d4093c5738",
+  "pages": 120,
+  "tables": 79,
+  "inline_images": 39,
+  "native_toc_fields": 3,
+  "internal_hyperlinks": 194,
+  "caption_sequences": {
+    "Bảng1": [
+      1
+    ],
+    "Bảng2": [
+      1,
+      2
+    ],
+    "Bảng3": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "Hình3": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "Hình4": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "Bảng4": [
+      1,
+      2
+    ],
+    "Hình5": [
+      1,
+      2
+    ],
+    "Bảng5": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Hình6": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "Bảng6": [
+      1
+    ],
+    "Bảng7": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "Hình7": [
+      1,
+      2
+    ],
+    "Bảng8": [
+      1
+    ],
+    "Bảng9": [
+      1
+    ],
+    "BảngB": [
+      1,
+      2
+    ],
+    "BảngC": [
+      1
+    ],
+    "HìnhD": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "BảngE": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "BảngF": [
+      1
+    ]
+  },
+  "references": 15,
+  "manual_key_sentences_preserved": true,
+  "input_original_content_unchanged": true,
+  "input_written_by_task": false,
+  "registered_title_preserved": true,
+  "secret_scan": "no supplied credentials, token patterns or broken paste fragments in manuscript",
+  "source_inventory_files": 497,
+  "source_inventory_lines": 33583,
+  "pdf_error_markers": [],
+  "extreme_text_positions": [],
+  "visual_review": {
+    "status": "completed",
+    "pages_reviewed": "1-120",
+    "method": "Rendered all PDF pages; inspected contact sheets, revisited diagrams, tables and changed pages after final Word export. Unchanged page JPEG hashes matched the reviewed baseline.",
+    "final_changed_pages_reviewed": [
+      5,
+      11,
+      12,
+      13,
+      14,
+      19,
+      32,
+      33,
+      34,
+      44,
+      45,
+      46,
+      49,
+      50,
+      51,
+      52,
+      55,
+      56,
+      57,
+      60,
+      67,
+      68,
+      69,
+      72,
+      73,
+      74,
+      78,
+      79,
+      81,
+      86,
+      103
+    ],
+    "findings": "No unresolved clipping, overlapping text, unexpected blank pages, broken field markers or source-code heading separated from its excerpt."
+  },
+  "word_fields_updated": true,
+  "word_export_pdf": true
+}
