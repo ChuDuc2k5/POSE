@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Brand } from '@/components/brand';
 import { LeadBehaviorSettings } from '@/components/lead-behavior-settings';
+import { MarketingEmailSettings } from '@/components/marketing-email-settings';
 import { requirePageSession } from '@/lib/page-session';
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default async function AccountPrivacyPage() {
           <h1>Cài đặt quyền riêng tư</h1>
         </div>
         <LeadBehaviorSettings />
+        <MarketingEmailSettings />
       </div>
     </main>
   );
