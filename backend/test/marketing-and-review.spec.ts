@@ -11,8 +11,17 @@ const item: MarketingItem = {
   unsubscribe_token: '11111111-1111-4111-8111-111111111111',
   summary: 'Quan tâm căn hộ ở Quận 1',
   properties: [
-    { id: 'p1', code: 'X', name: 'Căn <X>', location: 'Quận 1, TP.HCM', price: 3500000000, area: 70, bedrooms: 2,
-      property_type: 'Apartment', transaction_type: 'Sale' },
+    {
+      id: 'p1',
+      code: 'X',
+      name: 'Căn <X>',
+      location: 'Quận 1, TP.HCM',
+      price: 3500000000,
+      area: 70,
+      bedrooms: 2,
+      property_type: 'Apartment',
+      transaction_type: 'Sale',
+    },
   ],
 };
 
@@ -25,7 +34,9 @@ describe('marketing email template', () => {
     expect(mail.html).not.toContain('<b>An</b>');
     expect(mail.html).toContain('https://terava.test/properties/p1');
     expect(mail.unsubscribeUrl).toBe('https://terava.test/unsubscribe?token=11111111-1111-4111-8111-111111111111');
-    expect(mail.oneClickUrl).toBe('https://terava.test/api/marketing/unsubscribe?token=11111111-1111-4111-8111-111111111111');
+    expect(mail.oneClickUrl).toBe(
+      'https://terava.test/api/marketing/unsubscribe?token=11111111-1111-4111-8111-111111111111',
+    );
     expect(mail.text).toContain('3,5 tỷ');
   });
 
@@ -36,8 +47,15 @@ describe('marketing email template', () => {
   });
 
   it('writes a digest subject with the listing count', () => {
-    const digest = { ...item, kind: 'Digest' as const, reason: 'Digest' as const, properties: [...item.properties, ...item.properties] };
-    expect(buildMarketingEmail(digest, 'https://terava.test').subject).toBe('2 gợi ý bất động sản dành cho bạn tuần này');
+    const digest = {
+      ...item,
+      kind: 'Digest' as const,
+      reason: 'Digest' as const,
+      properties: [...item.properties, ...item.properties],
+    };
+    expect(buildMarketingEmail(digest, 'https://terava.test').subject).toBe(
+      '2 gợi ý bất động sản dành cho bạn tuần này',
+    );
   });
 });
 
@@ -72,8 +90,12 @@ describe('AI behaviour review output', () => {
 
   it('gives the model behaviour data without identity', () => {
     const messages = reviewMessages({
-      user_id: 'u1', property_id: 'p1', score: 45, signals: { view: 10, chat_price: 20 },
-      property: { code: 'X', price: 1 }, interactions: [],
+      user_id: 'u1',
+      property_id: 'p1',
+      score: 45,
+      signals: { view: 10, chat_price: 20 },
+      property: { code: 'X', price: 1 },
+      interactions: [],
     });
     expect(messages[1].content).toContain('hỏi giá trong chatbot');
     expect(messages[1].content).not.toContain('u1');
@@ -82,11 +104,19 @@ describe('AI behaviour review output', () => {
 
 describe('AI listing selection for email', () => {
   const interests = {
-    property_types: ['Apartment' as const], locations: ['Quận 1'], transaction_type: 'Sale' as const,
-    price_min: 3e9, price_max: 4e9, bedrooms: 2, summary: 'Căn hộ Quận 1',
+    property_types: ['Apartment' as const],
+    locations: ['Quận 1'],
+    transaction_type: 'Sale' as const,
+    price_min: 3e9,
+    price_max: 4e9,
+    bedrooms: 2,
+    summary: 'Căn hộ Quận 1',
   };
   const selectionItem = (kind: 'Instant' | 'Digest', max: number) => ({
-    id: 's1', kind, reason: kind === 'Instant' ? ('New' as const) : ('Digest' as const), max_picks: max,
+    id: 's1',
+    kind,
+    reason: kind === 'Instant' ? ('New' as const) : ('Digest' as const),
+    max_picks: max,
     interests: [{ code: 'X', name: 'Căn X', actions: ['chat_price', 'favorite'], days: 2 }],
     candidates: [{ code: 'Y' }, { code: 'Z' }],
   });
@@ -104,9 +134,15 @@ describe('AI listing selection for email', () => {
     });
     expect(chosen.picks.map((p) => p.code)).toEqual(['Z', 'Y']);
     expect(chosen.picks[0].reason).not.toContain('0912345678');
-    expect(sanitizeSelection(selectionItem('Instant', 1), {
-      picks: [{ code: 'Y', reason: 'Hợp nhu cầu' }, { code: 'Z', reason: 'Hợp nhu cầu' }], interests,
-    }).picks).toHaveLength(1);
+    expect(
+      sanitizeSelection(selectionItem('Instant', 1), {
+        picks: [
+          { code: 'Y', reason: 'Hợp nhu cầu' },
+          { code: 'Z', reason: 'Hợp nhu cầu' },
+        ],
+        interests,
+      }).picks,
+    ).toHaveLength(1);
   });
 
   it('describes interest strength to the model in words, without identity', () => {

@@ -40,7 +40,8 @@ export type ReviewItem = {
 
 export const cleanText = (value: string, max: number) =>
   maskEmail(stripPhones(value)).replace(/\s+/g, ' ').trim().slice(0, max);
-const money = (value: number | null) => (value != null && Number.isFinite(value) && value >= 0 ? Math.round(value) : null);
+const money = (value: number | null) =>
+  value != null && Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
 
 /** Bounds a model-written interest profile to what the database accepts. */
 export function sanitizeProfile(i: z.infer<typeof interestsSchema>) {
@@ -121,32 +122,43 @@ let reviewing = false;
 
 /** Claims pending reviews, asks the model, and stores its decision and interest profile. */
 export async function reviewLeadBehavior(limit = 5) {
-  if (reviewing || process.env.NODE_ENV === 'test' || process.env.LEAD_BEHAVIOR_ENABLED === 'false' ||
-    process.env.LEAD_AI_REVIEW_ENABLED === 'false' || !process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY ||
-    !process.env.AI_API_URL)
+  if (
+    reviewing ||
+    process.env.NODE_ENV === 'test' ||
+    process.env.LEAD_BEHAVIOR_ENABLED === 'false' ||
+    process.env.LEAD_AI_REVIEW_ENABLED === 'false' ||
+    !process.env.SUPABASE_URL ||
+    !process.env.SUPABASE_SECRET_KEY ||
+    !process.env.AI_API_URL
+  )
     return 0;
   reviewing = true;
   let decided = 0;
   try {
-    const claimed = await systemClient().rpc('pose_system_lead_reviews_claim', { p_limit: limit })
+    const claimed = await systemClient()
+      .rpc('pose_system_lead_reviews_claim', { p_limit: limit })
       .abortSignal(AbortSignal.timeout(10000));
     if (claimed.error) throw new Error(claimed.error.code || 'CLAIM_FAILED');
     for (const item of (claimed.data?.items || []) as ReviewItem[]) {
       let review: ReturnType<typeof sanitizeReview>;
       try {
-        review = sanitizeReview(await structured(leadReviewSchema, 'lead_behavior_review', reviewMessages(item), undefined, 450));
+        review = sanitizeReview(
+          await structured(leadReviewSchema, 'lead_behavior_review', reviewMessages(item), undefined, 450),
+        );
       } catch {
         // The review stays pending; the 60-point rule applies after ten minutes.
         logger.warn('Agent chưa đánh giá được hành vi; sẽ thử lại.');
         break;
       }
-      const saved = await systemClient().rpc('pose_system_lead_review_decide', {
-        p_user: item.user_id,
-        p_property: item.property_id,
-        p_create: review.create,
-        p_decision: review.decision,
-        p_profile: review.profile,
-      }).abortSignal(AbortSignal.timeout(10000));
+      const saved = await systemClient()
+        .rpc('pose_system_lead_review_decide', {
+          p_user: item.user_id,
+          p_property: item.property_id,
+          p_create: review.create,
+          p_decision: review.decision,
+          p_profile: review.profile,
+        })
+        .abortSignal(AbortSignal.timeout(10000));
       if (saved.error) logger.warn(`Không lưu được kết quả đánh giá (${saved.error.code}).`);
       else if (saved.data) decided += 1;
     }

@@ -31,14 +31,18 @@ const typeNames: Record<string, string> = {
 };
 
 export function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return value.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 }
 
 export function formatPrice(price: number | null, transaction: string | null) {
   if (price == null || !Number.isFinite(Number(price))) return 'Giá liên hệ';
   const value = Number(price);
   const format = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-  const text = value >= 1e9 ? `${format(value / 1e9)} tỷ` : value >= 1e6 ? `${format(value / 1e6)} triệu` : `${format(value)} đ`;
+  const text =
+    value >= 1e9 ? `${format(value / 1e9)} tỷ` : value >= 1e6 ? `${format(value / 1e6)} triệu` : `${format(value)} đ`;
   return transaction === 'Rent' ? `${text}/tháng` : text;
 }
 

@@ -12,11 +12,10 @@ export function MarketingEmailSettings() {
   useEffect(() => {
     const controller = new AbortController();
     const load = () =>
-      fetch('/api/account/marketing-email', { cache: 'no-store', signal: controller.signal })
-        .then(async (response) => {
-          if (!response.ok) throw new Error();
-          setState(await response.json());
-        });
+      fetch('/api/account/marketing-email', { cache: 'no-store', signal: controller.signal }).then(async (response) => {
+        if (!response.ok) throw new Error();
+        setState(await response.json());
+      });
     load().catch(() => {
       if (!controller.signal.aborted) setError('Chưa thể tải cài đặt.');
     });
@@ -61,8 +60,8 @@ export function MarketingEmailSettings() {
         <div>
           <h2 id="marketing-email-settings">Nhận email gợi ý bất động sản</h2>
           <p>
-            Dựa trên nhu cầu TERAVA ghi nhận từ hành vi của bạn, chúng tôi gửi email khi có căn mới hoặc căn giảm giá phù
-            hợp (tối đa 1 email mỗi 3 ngày), kèm bản tin gợi ý hằng tuần. Mỗi email đều có liên kết hủy nhận.
+            Dựa trên nhu cầu TERAVA ghi nhận từ hành vi của bạn, chúng tôi gửi email khi có căn mới hoặc căn giảm giá
+            phù hợp (tối đa 1 email mỗi 3 ngày), kèm bản tin gợi ý hằng tuần. Mỗi email đều có liên kết hủy nhận.
           </p>
         </div>
       </div>
