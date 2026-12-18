@@ -3,10 +3,28 @@
 .statusFilter select { min-height: 42px; padding: 10px 14px; border: 1px solid var(--nx-line); border-radius: 8px; background: var(--nx-surface); color: var(--nx-ink); font-size: 12px; }
 .contact { display: flex; flex-direction: column; gap: 5px; overflow-wrap: anywhere; }
 .territories { display: flex; flex-wrap: wrap; gap: 5px; min-width: 160px; }
-.territories span { border-radius: 999px; padding: 3px 8px; background: var(--nx-primary-soft); color: var(--nx-primary); font-size: 10px; white-space: nowrap; }
-.territories small { color: var(--nx-muted); font-size: 11px; }
-.contact strong { font-size: 12px; font-weight: 500; }
-.contact small { color: var(--nx-muted); font-size: 11px; }
+.territories span {
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--nx-accent-soft);
+  border: 1px solid var(--nx-accent-line);
+  color: var(--nx-accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.territories small {
+  color: var(--nx-muted);
+  font-size: 12px;
+}
+.contact strong {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.contact small {
+  color: var(--nx-muted);
+  font-size: 12px;
+}
 .dialog { max-width: 660px; width: calc(100% - 32px); }
 .help { margin: 0 0 22px; color: var(--nx-muted); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .formGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin: 0; padding: 0; border: 0; }

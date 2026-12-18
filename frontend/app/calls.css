@@ -32,17 +32,19 @@
 }
 .calls-phone {
   font-size: 17px;
-  font-weight: 600;
-  color: var(--nx-primary);
+  font-weight: 700;
+  color: var(--nx-ink);
+  font-variant-numeric: tabular-nums;
 }
 .calls-pill {
   display: inline-flex;
-  padding: 4px 10px;
-  border: 1px solid var(--nx-primary-line);
-  border-radius: 20px;
-  background: var(--nx-primary-soft);
-  color: var(--nx-primary);
+  padding: 5px 12px;
+  border: 1px solid var(--nx-accent-line);
+  border-radius: 999px;
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
   font-size: 12px;
+  font-weight: 700;
 }
 .calls-facts,
 .calls-cost dl {
@@ -53,7 +55,8 @@
 }
 .calls-facts dt,
 .calls-cost dt {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--nx-muted);
 }
 .calls-facts dd,
@@ -178,8 +181,8 @@
 }
 .calls-bubble-customer {
   align-self: flex-end;
-  background: var(--nx-primary-soft);
-  border-color: var(--nx-primary-line);
+  background: var(--nx-accent-soft);
+  border-color: var(--nx-accent-line);
 }
 .calls-bubble-ai {
   align-self: flex-start;

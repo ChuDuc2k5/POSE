@@ -58,7 +58,7 @@ export function AdminShell({ name, children }: { name: string; children: React.R
   return (
     <main className="catalog-workspace admin-shell">
       <aside className={`catalog-sidebar admin-sidebar${open ? ' is-open' : ''}`}>
-        <Brand light={false} href="/admin" />
+        <Brand light href="/admin" />
         <div className="catalog-sidebar-label">KHÔNG GIAN QUẢN TRỊ</div>
         <nav aria-label="Quản trị">
           <Link href="/sales" className="admin-workspace-switch" title="Chuyển sang không gian Sales" onClick={close}>

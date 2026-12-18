@@ -11,7 +11,7 @@ html {
   scroll-padding-top: 100px;
 }
 body {
-  font-family: var(--font-geist-sans), Arial, sans-serif !important;
+  font-family: var(--font-ui), Arial, sans-serif !important;
   color: var(--pose-text);
   background: var(--nx-surface);
 }
@@ -47,7 +47,7 @@ select {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.035em;
+  letter-spacing: -0.022em;
 }
 p {
   line-height: 1.75;
@@ -229,7 +229,7 @@ p {
 }
 .hero-art {
   height: 400px;
-  border-radius: 100px 14px 14px 14px;
+  border-radius: 0;
   background: var(--nx-primary-tint);
   position: relative;
   overflow: hidden;
@@ -266,11 +266,11 @@ p {
   display: flex;
   align-items: center;
   gap: 13px;
-  background: color-mix(in srgb, var(--nx-navy) 93%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--nx-surface);
-  box-shadow: 0 8px 24px #00000014;
-  border-radius: 10px;
+  background: var(--terava-surface, #faf8f4);
+  border: 1px solid var(--terava-line, #c9c4ba);
+  border-left: 2px solid var(--terava-terracotta, #9e2f20);
+  box-shadow: var(--terava-shadow-sm);
+  border-radius: 0;
   padding: 16px 18px;
   z-index: 4;
 }
@@ -1151,8 +1151,7 @@ p {
   box-shadow: 0 24px 80px #00000040;
 }
 .property-dialog::backdrop {
-  background: color-mix(in srgb, var(--nx-navy) 46%, transparent);
-  backdrop-filter: blur(3px);
+  background: rgba(10, 11, 10, 0.62);
 }
 .dialog-close {
   position: absolute;
@@ -2334,10 +2333,9 @@ p {
 .header-inner nav > a:hover,
 .property-menu-trigger:hover,
 .support-menu-trigger:hover {
-  color: var(--nx-primary);
-  background: var(--nx-primary-soft);
+  color: var(--nx-accent);
+  background: var(--nx-accent-soft);
   border-radius: 999px;
-  padding-inline: 10px;
 }
 .property-menu-trigger,
 .support-menu-trigger {
@@ -2355,9 +2353,9 @@ p {
   min-width: 270px;
   padding: 8px;
   border: 1px solid var(--nx-line);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 16px 40px #202b3920;
+  border-radius: 4px;
+  background: var(--nx-surface);
+  box-shadow: var(--nx-shadow-lg);
 }
 .property-menu-panel a,
 .support-menu-panel a {
@@ -2400,14 +2398,16 @@ p {
   z-index: 40;
 }
 .account-trigger {
-  min-height: 44px;
-  border: 0;
-  background: var(--nx-primary);
-  color: #fff;
-  font-weight: 600;
+  min-height: 38px;
+  border: 1px solid var(--terava-border-strong, #a8a399);
+  background: transparent;
+  color: var(--terava-charcoal, #1b1b19);
+  font-weight: 500;
 }
 .account-trigger:hover {
-  background: var(--nx-primary-hover);
+  background: var(--terava-charcoal, #1b1b19);
+  border-color: var(--terava-charcoal, #1b1b19);
+  color: var(--terava-limestone, #f1eee8);
 }
 .account-avatar-small {
   display: grid;
@@ -2539,30 +2539,34 @@ p {
   margin-top: 6px;
   border: 0;
   border-top: 1px solid var(--nx-line);
-  border-radius: 0 0 9px 9px;
+  border-radius: 0 0 4px 4px;
   background: transparent;
-  color: #b33f3f;
+  color: var(--nx-danger);
   text-align: left;
   cursor: pointer;
 }
 .account-menu .account-logout:hover {
-  background: #fbecec;
+  background: var(--nx-danger-soft);
 }
 /* Dropdown triggers match the plain nav links: same size, weight and colour. */
 .property-menu-trigger,
 .support-menu-trigger {
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  color: var(--nx-ink) !important;
-  padding: 10px 12px !important;
-  border-radius: 10px;
+  font-family: var(--font-ui), system-ui, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  color: var(--terava-charcoal, #1b1b19) !important;
+  padding: 6px 2px !important;
+  border-radius: 6px;
+  background: transparent;
 }
 .property-menu-trigger:hover,
 .support-menu-trigger:hover,
 .property-menu-trigger[aria-expanded='true'],
 .support-menu-trigger[aria-expanded='true'] {
-  background: var(--nx-primary-soft);
-  color: var(--nx-primary) !important;
+  background: transparent;
+  color: var(--terava-terracotta, #9e2f20) !important;
 }
 
 /* Route loading skeletons, used by the loading.tsx route files. */

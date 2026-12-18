@@ -2,28 +2,87 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  width: 190px;
+  width: auto;
   max-width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   line-height: 1;
   text-decoration: none;
-  outline-offset: 5px;
+  outline-offset: 4px;
+  transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.brand:focus-visible { outline: 3px solid #9badd4; border-radius: 8px; }
-.lockup { display: flex; align-items: center; gap: 11px; width: 100%; min-width: 0; }
-.horizontal { display: block; width: 100%; height: auto; object-fit: contain; }
-.onDark { width: 212px; }
-.mark { display: block; flex-shrink: 0; border-radius: 23%; object-fit: contain; }
-.standaloneMark { border-radius: 0; }
-.lightWordmark { display: block; min-width: 0; flex: 1; width: 0; height: auto; object-fit: contain; filter: brightness(0) invert(1); }
-.compact { display: none; }
-.compact .mark { border: 1px solid #e8e9ef; box-shadow: 0 2px 8px #1e263208; }
+.brand:focus-visible {
+  outline: 2px solid var(--terava-terracotta, #9e2f20);
+  border-radius: 0;
+}
 
-@media (max-width: 1120px) { .brand { width: 170px; } .onDark { width: 190px; } }
-@media (max-width: 800px) { .brand { width: 165px; } }
+.onDark {
+  color: var(--terava-limestone, #f1eee8);
+}
+
+.onDark:hover {
+  color: var(--terava-terracotta, #9e2f20);
+}
+
+.onLight {
+  color: var(--terava-charcoal, #1b1b19);
+}
+
+.onLight:hover {
+  color: var(--terava-terracotta, #9e2f20);
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Exact ARQVA tight-tracked Swiss geometric sans wordmark */
+.wordmark {
+  display: inline-block;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: currentColor;
+}
+
+.vertical {
+  width: 148px;
+}
+
+.verticalImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.mark {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.standaloneMark {
+  border-radius: 6px;
+}
+
+.compact {
+  display: none;
+}
+
 @media (max-width: 760px) {
-  .responsive { width: 44px; }
-  .responsive .lockup { display: none; }
-  .responsive .compact { display: block; }
+  .responsive .lockup {
+    display: none;
+  }
+  .responsive .compact {
+    display: inline-flex;
+    align-items: center;
+  }
 }

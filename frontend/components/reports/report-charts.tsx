@@ -5,14 +5,14 @@ import { leadStatusLabels, temperatureLabels } from '@/lib/leads';
 import { reportDate, type LeadReport } from '@/lib/reports';
 import s from './reports.module.css';
 const statusColors = {
-  NEW: '#8c87b9',
-  CONTACTED: '#6d94ac',
-  QUALIFIED: '#3a8a78',
-  FOLLOW_UP: '#bc9755',
-  CONVERTED: '#28745c',
-  LOST: '#a3a5a8',
+  NEW: '#1B1B19',
+  CONTACTED: '#5C5A54',
+  QUALIFIED: '#9E2F20',
+  FOLLOW_UP: '#B07433',
+  CONVERTED: '#1F5C43',
+  LOST: '#B2ACA0',
 };
-const temperatureColors = { HOT: '#c87c69', WARM: '#c7a05d', COLD: '#789ab1', UNRATED: '#bec3bc' };
+const temperatureColors = { HOT: '#9E2F20', WARM: '#B07433', COLD: '#2C5C6B', UNRATED: '#918D85' };
 const number = (v: number) => v.toLocaleString('vi-VN');
 export function ChartEmpty() {
   return (
@@ -55,7 +55,7 @@ export function TemperatureChart({ rows }: { rows: LeadReport['temperatures'] })
     <div className={s.temperatureChart}>
       <div
         className={s.donut}
-        style={{ background: total ? `conic-gradient(${stops.join(',')})` : '#eceee8' }}
+        style={{ background: total ? `conic-gradient(${stops.join(',')})` : '#E2DDD3' }}
         aria-hidden="true"
       >
         <div>
@@ -102,8 +102,8 @@ export function TrendChart({ data, bucket }: { data: LeadReport['trend']; bucket
           </title>
           <defs>
             <linearGradient id={id + 'fill'} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#8d87b6" stopOpacity=".22" />
-              <stop offset="1" stopColor="#8d87b6" stopOpacity=".02" />
+              <stop stopColor="#9E2F20" stopOpacity=".16" />
+              <stop offset="1" stopColor="#9E2F20" stopOpacity=".01" />
             </linearGradient>
           </defs>
           {[0, 1, 2, 3, 4].map((i) => (
@@ -113,7 +113,7 @@ export function TrendChart({ data, bucket }: { data: LeadReport['trend']; bucket
                 x2={width - right}
                 y1={y((i * max) / 4)}
                 y2={y((i * max) / 4)}
-                stroke="#e7eae3"
+                stroke="#C9C4BA"
                 strokeDasharray="4 5"
               />
               <text x={left - 12} y={y((i * max) / 4) + 4} textAnchor="end">
@@ -122,15 +122,15 @@ export function TrendChart({ data, bucket }: { data: LeadReport['trend']; bucket
             </g>
           ))}
           <path d={area} fill={`url(#${id}fill)`} />
-          <path d={path} fill="none" stroke="#746b9c" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d={path} fill="none" stroke="#1B1B19" strokeWidth="2.5" strokeLinejoin="round" />
           {data.map((d, i) => (
             <g key={d.date}>
               <circle
                 cx={x(i)}
                 cy={y(d.count)}
                 r={data.length > 40 ? 2.5 : 4}
-                fill="#746b9c"
-                stroke="white"
+                fill="#9E2F20"
+                stroke="#1B1B19"
                 strokeWidth="2"
                 tabIndex={0}
                 aria-label={`${reportDate(d.date, bucket === 'month')}: ${number(d.count)} Lead`}
