@@ -130,9 +130,20 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
           'SEND_FAILED',
       );
     }
-    const done = await systemClient()
-      .rpc('pose_system_marketing_complete', { p_id: item.id, p_sent: sent, p_error: failure })
-      .abortSignal(AbortSignal.timeout(10000));
-    if (done.error) this.logger.warn(`Không cập nhật được trạng thái email (${done.error.code}).`);
+    const attempts = sent ? 3 : 1;
+    let lastError: string | undefined;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      try {
+        const done = await systemClient()
+          .rpc('pose_system_marketing_complete', { p_id: item.id, p_sent: sent, p_error: failure })
+          .abortSignal(AbortSignal.timeout(10000));
+        if (!done.error) return;
+        lastError = done.error.code || 'COMPLETE_FAILED';
+      } catch (error) {
+        lastError = (error as Error).message || 'COMPLETE_FAILED';
+      }
+      if (attempt + 1 < attempts) await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+    }
+    this.logger.warn(`Không cập nhật được trạng thái email (${lastError || 'COMPLETE_FAILED'}).`);
   }
 }

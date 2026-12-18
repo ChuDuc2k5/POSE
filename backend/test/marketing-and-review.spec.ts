@@ -1,4 +1,12 @@
+const { completionRpc, systemClientMock } = vi.hoisted(() => {
+  const completionRpc = vi.fn();
+  return { completionRpc, systemClientMock: vi.fn(() => ({ rpc: completionRpc })) };
+});
+
+vi.mock('../src/modules/supabase/supabase.service.js', () => ({ systemClient: systemClientMock }));
+
 import { buildMarketingEmail, formatPrice, type MarketingItem } from '../src/modules/marketing/marketing.template.js';
+import { MarketingEmailWorker, marketingConfig } from '../src/modules/marketing/marketing.worker.js';
 import { reviewMessages, sanitizeReview } from '../src/modules/leads/lead-review.js';
 import { selectionMessages, sanitizeSelection } from '../src/modules/marketing/marketing.selector.js';
 
@@ -56,6 +64,34 @@ describe('marketing email template', () => {
     expect(buildMarketingEmail(digest, 'https://terava.test').subject).toBe(
       '2 gợi ý bất động sản dành cho bạn tuần này',
     );
+  });
+});
+
+describe('marketing email worker completion', () => {
+  it('retries completion after SMTP success without sending again', async () => {
+    const abortSignal = vi
+      .fn()
+      .mockResolvedValueOnce({ error: { code: 'RPC_UNAVAILABLE' } })
+      .mockResolvedValueOnce({
+        error: { code: 'RPC_UNAVAILABLE' },
+      })
+      .mockResolvedValueOnce({ error: null });
+    completionRpc.mockReturnValue({ abortSignal });
+    const worker = new MarketingEmailWorker();
+    const sendMail = vi.fn().mockResolvedValue(undefined);
+    (worker as unknown as { transport: { sendMail: typeof sendMail } }).transport = { sendMail };
+
+    await (
+      worker as unknown as { send: (item: MarketingItem, config: ReturnType<typeof marketingConfig>) => Promise<void> }
+    ).send(item, { ...marketingConfig(), user: 'sender@example.test', baseUrl: 'https://terava.test' });
+
+    expect(sendMail).toHaveBeenCalledOnce();
+    expect(completionRpc).toHaveBeenCalledTimes(3);
+    expect(completionRpc).toHaveBeenCalledWith('pose_system_marketing_complete', {
+      p_id: 'o1',
+      p_sent: true,
+      p_error: null,
+    });
   });
 });
 
