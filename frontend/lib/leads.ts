@@ -91,7 +91,11 @@ export type Lead = {
   origin_property?: { id: string; code: string; name: string } | null;
   behavior_score?: number | null;
   behavior_signals?: Record<string, number> | null;
-  behavior_qualification?: { score: number; signals: Record<string, number> } | null;
+  behavior_qualification?: {
+    score: number;
+    signals: Record<string, number>;
+    ai?: { create: boolean; reason: string; temperature?: Temperature; model?: string | null } | null;
+  } | null;
   behavior_evaluated_at?: string | null;
   budget_min: number | null;
   budget_max: number | null;

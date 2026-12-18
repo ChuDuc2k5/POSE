@@ -4,6 +4,7 @@ import { uuidPattern } from '../../common/catalog.js';
 import { structured } from '../ai/llm.js';
 import { maskEmail, stripPhones } from '../ai/privacy.js';
 import { authClient, systemClient } from '../supabase/supabase.service.js';
+import { reviewLeadBehavior } from './lead-review.js';
 
 const logger = new Logger('LeadBehavior');
 const intentSchema = z.object({ intent: z.enum(['chat_price', 'chat_detail', 'none']) }).strict();
@@ -114,9 +115,15 @@ export class LeadBehaviorWorker implements OnApplicationBootstrap, OnApplication
 
   onApplicationBootstrap() {
     if (process.env.NODE_ENV === 'test' || process.env.LEAD_BEHAVIOR_ENABLED === 'false') return;
-    this.timer = setInterval(() => void evaluateLeadBehavior(), 10000);
+    this.timer = setInterval(() => void this.tick(), 10000);
     this.timer.unref();
-    void evaluateLeadBehavior();
+    void this.tick();
+  }
+
+  // The agent decides pending reviews first so approved pairs are evaluated in the same tick.
+  private async tick() {
+    await reviewLeadBehavior();
+    await evaluateLeadBehavior();
   }
 
   onApplicationShutdown() {
