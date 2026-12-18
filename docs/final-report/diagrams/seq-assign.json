@@ -1,0 +1,61 @@
+{
+  "title": "Phân công Lead",
+  "participants": [
+    "Admin / tác vụ",
+    "Lead handler",
+    "lead_route / lead_assign",
+    "PostgreSQL"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Phân công / yêu cầu rà soát"
+    ],
+    [
+      1,
+      1,
+      "Admin; dữ liệu và quyền hợp lệ"
+    ],
+    [
+      1,
+      2,
+      "RPC tương ứng"
+    ],
+    [
+      2,
+      3,
+      "Khóa định tuyến; khóa hàng Lead"
+    ],
+    [
+      3,
+      2,
+      "Lead và assignment hiện hành"
+    ],
+    [
+      2,
+      2,
+      "Nếu đã giao: giữ người phụ trách"
+    ],
+    [
+      2,
+      3,
+      "Nếu chưa giao: chọn Sales hợp lệ"
+    ],
+    [
+      2,
+      3,
+      "Tạo assignment; ghi lead_events"
+    ],
+    [
+      3,
+      1,
+      "Kết quả / lý do chưa phân công"
+    ],
+    [
+      1,
+      0,
+      "Cập nhật danh sách Lead"
+    ]
+  ]
+}

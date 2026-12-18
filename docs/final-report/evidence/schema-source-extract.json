@@ -1,0 +1,1127 @@
+{
+  "customers": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "full_name",
+        "definition": "varchar not null",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "phone",
+        "definition": "varchar not null",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "email",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "gender",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "date_of_birth",
+        "definition": "date",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "address",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "source",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "notes",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "updated_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "auth_user_id",
+        "definition": "uuid unique references auth.users(id) on delete restrict",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "phone_verified_at",
+        "definition": "timestamptz",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": []
+  },
+  "leads": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "customer_id",
+        "definition": "uuid not null references public.customers(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "status",
+        "definition": "public.lead_status not null default 'NEW'",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "temperature",
+        "definition": "public.lead_temperature",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "lead_score",
+        "definition": "integer",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "budget_min",
+        "definition": "numeric",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "budget_max",
+        "definition": "numeric",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "preferred_location",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "preferred_property_type",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "buying_purpose",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "expected_timeline",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "interest_level",
+        "definition": "varchar",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "notes",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "updated_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "needs",
+        "definition": "jsonb not null default '{}'::jsonb check (jsonb_typeof(needs)='object')",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "score_rule_version",
+        "definition": "text",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "score_evidence",
+        "definition": "jsonb",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "archived",
+        "definition": "boolean not null default false",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "source",
+        "definition": "text not null default 'Inquiry' check (source in ('Inquiry','WebChat','Call','Manual','Import'))",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "version",
+        "definition": "integer not null default 0",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": []
+  },
+  "lead_assignments": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "lead_id",
+        "definition": "uuid not null references public.leads(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "sales_id",
+        "definition": "uuid not null references public.users(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "assigned_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "unassigned_at",
+        "definition": "timestamptz",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "is_active",
+        "definition": "boolean not null default true",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      }
+    ],
+    "constraints": []
+  },
+  "appointments": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "lead_id",
+        "definition": "uuid references public.leads(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "customer_id",
+        "definition": "uuid references public.customers(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "sales_id",
+        "definition": "uuid references public.users(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "property_id",
+        "definition": "uuid references public.properties(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "appointment_time",
+        "definition": "timestamptz not null",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "location",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "status",
+        "definition": "public.appointment_status not null default 'SCHEDULED'",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "notes",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "ends_at",
+        "definition": "timestamptz",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "source",
+        "definition": "text check (source in ('AI','User','Sales','Admin'))",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "idempotency_key",
+        "definition": "text unique",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "version",
+        "definition": "integer not null default 0",
+        "source": "supabase/lead-contact-foundation.sql",
+        "legacy": false
+      },
+      {
+        "name": "title",
+        "definition": "text",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "channel",
+        "definition": "text",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "result",
+        "definition": "text",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "cancel_reason",
+        "definition": "text",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_by",
+        "definition": "uuid references auth.users(id) on delete set null",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "payload_fingerprint",
+        "definition": "text",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "updated_at",
+        "definition": "timestamptz",
+        "source": "supabase/appointment-management.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": []
+  },
+  "ai_extracted_preferences": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "lead_id",
+        "definition": "uuid not null references public.leads(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "field_name",
+        "definition": "varchar not null",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "field_value",
+        "definition": "text",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "confidence",
+        "definition": "numeric",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "source_call_id",
+        "definition": "uuid references public.calls(id)",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "frontend/scripts/test-ai-agent-sql.mjs",
+        "legacy": true
+      },
+      {
+        "name": "evidence",
+        "definition": "text",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_kind",
+        "definition": "text check(source_kind in ('Chat','Call'))",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_session_id",
+        "definition": "uuid references public.ai_chat_sessions(id)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "schema_version",
+        "definition": "text",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "idempotency_key",
+        "definition": "text unique",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "status",
+        "definition": "text not null default 'Accepted' check(status in ('Accepted','Conflict','Superseded'))",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": []
+  },
+  "property_products": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "project_id",
+        "definition": "uuid not null references public.property_projects(id) on delete restrict",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "subdivision_id",
+        "definition": "uuid",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "code",
+        "definition": "text not null unique check (code ~ '^[A-Z0-9][A-Z0-9_-]{1,39}$')",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "name",
+        "definition": "text not null check (char_length(btrim(name)) between 2 and 160)",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "location",
+        "definition": "text not null check (char_length(btrim(location)) between 2 and 300)",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "description",
+        "definition": "text not null default '' check (char_length(description) <= 10000)",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "property_type",
+        "definition": "text not null check (property_type in ('Apartment','House','Land','Villa','Office','Shop'))",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "area",
+        "definition": "numeric(12,2)  check (area > 0 and area <= 1000000000)",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "bedrooms",
+        "definition": "integer check (bedrooms between 0 and 100)",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "price",
+        "definition": "numeric(18,2) check (price > 0 and price <= 1000000000000000)",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "currency",
+        "definition": "text not null default 'VND' check (currency = 'VND')",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "publication",
+        "definition": "text not null default 'Draft' check (publication in ('Draft','Published','Hidden','Archived'))",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "availability",
+        "definition": "text not null default 'Unavailable' check (availability in ('Available','Reserved','Sold','Unavailable'))",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "version",
+        "definition": "integer not null default 0",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "updated_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/property-management.sql",
+        "legacy": false
+      },
+      {
+        "name": "transaction_type",
+        "definition": "text not null default 'Sale' check (transaction_type in ('Sale','Rent'))",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "price_period",
+        "definition": "text not null default 'Total' check (price_period in ('Total','Month'))",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_website",
+        "definition": "text check (source_website is null or char_length(btrim(source_website)) between 3 and 120)",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_url",
+        "definition": "text check (source_url is null or source_url ~ '^https?://')",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_external_id",
+        "definition": "text check (source_external_id is null or char_length(source_external_id) between 1 and 120)",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "scraped_at",
+        "definition": "timestamptz",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "data_quality",
+        "definition": "text not null default 'Verified' check (data_quality in ('Verified','NeedsReview'))",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "quality_notes",
+        "definition": "text not null default '' check (char_length(quality_notes) <= 1000)",
+        "source": "supabase/property-listing-source.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_by",
+        "definition": "uuid references auth.users(id) on delete restrict",
+        "source": "supabase/migrations/20261025060128_catalog_ownership_trash.sql",
+        "legacy": false
+      },
+      {
+        "name": "deleted_at",
+        "definition": "timestamptz",
+        "source": "supabase/migrations/20261025060128_catalog_ownership_trash.sql",
+        "legacy": false
+      },
+      {
+        "name": "deleted_by",
+        "definition": "uuid references auth.users(id) on delete restrict",
+        "source": "supabase/migrations/20261025060128_catalog_ownership_trash.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": [
+      "foreign key(project_id,subdivision_id) references public.property_subdivisions(project_id,id) on delete restrict",
+      "check (publication <> 'Published' or char_length(btrim(description)) >= 20)"
+    ]
+  },
+  "property_inquiries": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "user_id",
+        "definition": "uuid  references auth.users(id) on delete restrict",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "property_id",
+        "definition": "uuid references public.property_products(id) on delete restrict",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "property_name",
+        "definition": "text",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "customer_id",
+        "definition": "uuid references public.customers(id) on delete restrict",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "lead_id",
+        "definition": "uuid references public.leads(id) on delete restrict",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "name",
+        "definition": "text not null check(char_length(name) between 2 and 80)",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "phone",
+        "definition": "text not null check(phone ~ '^\\+[1-9][0-9]{7,14}$')",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "email",
+        "definition": "text not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "country",
+        "definition": "text not null check(country in ('VN','International'))",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "channel",
+        "definition": "text not null check(channel in ('Email','Phone'))",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "preferred_time",
+        "definition": "text not null default '' check(char_length(preferred_time)<=200)",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "message",
+        "definition": "text not null check(char_length(message)<=3000)",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "status",
+        "definition": "text not null check(status in ('PendingVerification','Received','NeedsReview'))",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "phone_verified",
+        "definition": "boolean not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "consent",
+        "definition": "jsonb not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "consent_evidence",
+        "definition": "jsonb not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "request_key",
+        "definition": "uuid not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "payload_fingerprint",
+        "definition": "text not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "request_payload",
+        "definition": "jsonb not null",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/property-discovery.sql",
+        "legacy": false
+      },
+      {
+        "name": "guest_session_id",
+        "definition": "uuid",
+        "source": "supabase/migrations/20261025064448_m03_inquiry_intake.sql",
+        "legacy": false
+      },
+      {
+        "name": "source",
+        "definition": "text not null default 'CustomerWeb'",
+        "source": "supabase/migrations/20261025064448_m03_inquiry_intake.sql",
+        "legacy": false
+      },
+      {
+        "name": "email_verified_at",
+        "definition": "timestamptz",
+        "source": "supabase/migrations/20261025064448_m03_inquiry_intake.sql",
+        "legacy": false
+      },
+      {
+        "name": "browser_session_hash",
+        "definition": "text references pose_private.m03_browser_sessions(token_hash) on delete restrict",
+        "source": "supabase/migrations/20261025064448_m03_inquiry_intake.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": [
+      "unique(user_id,request_key)"
+    ]
+  },
+  "ai_chat_sessions": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "user_id",
+        "definition": "uuid references auth.users(id)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "guest_token_hash",
+        "definition": "text",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "store_transcript",
+        "definition": "boolean not null default false",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "lead_id",
+        "definition": "uuid references public.leads(id)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "status",
+        "definition": "text not null default 'Active' check(status in ('Active','HandedOff','Closed'))",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "message_count",
+        "definition": "integer not null default 0 check(message_count>=0)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "property_ids",
+        "definition": "uuid[] not null default '{}'",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "suggested_property_ids",
+        "definition": "uuid[] not null default '{}' check(cardinality(suggested_property_ids)<=20)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "last_message_at",
+        "definition": "timestamptz",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": [
+      "check ((user_id is null) <> (guest_token_hash is null))",
+      "check(guest_token_hash is null or guest_token_hash ~ '^[a-f0-9]{64}$')",
+      "check(user_id is not null or lead_id is null)"
+    ]
+  },
+  "ai_chat_messages": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "session_id",
+        "definition": "uuid not null references public.ai_chat_sessions(id)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "role",
+        "definition": "text not null check(role in ('user','assistant'))",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "content",
+        "definition": "text not null check(char_length(content)<=8000)",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "sources",
+        "definition": "jsonb not null default '[]'",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "blocked",
+        "definition": "boolean not null default false",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/ai-agent.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": []
+  },
+  "ai_pending_actions": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "session_id",
+        "definition": "uuid not null references public.ai_chat_sessions(id) on delete cascade",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "user_id",
+        "definition": "uuid not null references auth.users(id) on delete cascade",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "tool",
+        "definition": "text not null check(tool in ('save_favorite','request_handoff','propose_appointment'))",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "args",
+        "definition": "jsonb not null check(jsonb_typeof(args)='object')",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "summary_vi",
+        "definition": "text not null check(char_length(btrim(summary_vi)) between 3 and 2000)",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "status",
+        "definition": "text not null default 'Pending' check(status in ('Pending','Confirmed','Cancelled','Expired','Failed'))",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "idempotency_key",
+        "definition": "text not null unique",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "expires_at",
+        "definition": "timestamptz not null default now()+interval '10 minutes'",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "decided_at",
+        "definition": "timestamptz",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      },
+      {
+        "name": "result",
+        "definition": "jsonb",
+        "source": "supabase/ai-agent-tools.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": []
+  },
+  "kb_documents": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_type",
+        "definition": "text not null check(source_type in('Property','Faq'))",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_id",
+        "definition": "uuid",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "title",
+        "definition": "text not null",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "body",
+        "definition": "text not null default ''",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "metadata",
+        "definition": "jsonb not null default '{}'",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "content_hash",
+        "definition": "text",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "source_updated_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "published",
+        "definition": "boolean not null default false",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "updated_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": [
+      "unique(source_type,source_id)",
+      "check(source_type='Property' and source_id is not null or source_type='Faq')"
+    ]
+  },
+  "kb_chunks": {
+    "columns": [
+      {
+        "name": "id",
+        "definition": "uuid primary key default gen_random_uuid()",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "document_id",
+        "definition": "uuid not null references public.kb_documents(id) on delete cascade",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "chunk_index",
+        "definition": "integer not null check(chunk_index>=0)",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "content",
+        "definition": "text not null",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "header",
+        "definition": "text not null",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "embedding",
+        "definition": "extensions.vector(1024)",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "embed_model",
+        "definition": "text",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "tsv",
+        "definition": "tsvector generated always as (to_tsvector('simple',pose_private.kb_unaccent(header||' '||content))) stored",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      },
+      {
+        "name": "created_at",
+        "definition": "timestamptz not null default now()",
+        "source": "supabase/ai-knowledge.sql",
+        "legacy": false
+      }
+    ],
+    "constraints": [
+      "unique(document_id,chunk_index)",
+      "check((embedding is null)=(embed_model is null))"
+    ]
+  }
+}

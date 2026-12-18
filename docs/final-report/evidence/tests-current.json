@@ -1,0 +1,2611 @@
+{
+  "id": "current",
+  "date": "12/12/2026",
+  "files": 42,
+  "total": 478,
+  "passed": 477,
+  "failed": 1,
+  "pending": 0,
+  "results": [
+    {
+      "file": "app.controller.spec.ts",
+      "tests": [
+        {
+          "title": "should return \"Hello World!\"",
+          "status": "passed",
+          "duration_ms": 627.3785000000003
+        }
+      ]
+    },
+    {
+      "file": "access-control.spec.ts",
+      "tests": [
+        {
+          "title": "rejects anonymous requests without contacting the provider",
+          "status": "passed",
+          "duration_ms": 11.191499999999905
+        },
+        {
+          "title": "does not trust a role in user metadata or request headers",
+          "status": "passed",
+          "duration_ms": 32.06359999999995
+        },
+        {
+          "title": "allows Sales workspace and rejects admin operations",
+          "status": "passed",
+          "duration_ms": 5.3341999999997824
+        },
+        {
+          "title": "allows Admin and rechecks a role downgrade on the next request",
+          "status": "passed",
+          "duration_ms": 9.421900000000278
+        },
+        {
+          "title": "rejects suspended users and revoked sessions",
+          "status": "passed",
+          "duration_ms": 7.616399999999885
+        },
+        {
+          "title": "fails closed during provider outages",
+          "status": "passed",
+          "duration_ms": 3.67450000000008
+        },
+        {
+          "title": "rejects forged tokens and mismatched resource owners",
+          "status": "passed",
+          "duration_ms": 6.116700000000037
+        }
+      ]
+    },
+    {
+      "file": "ai-agent-native.spec.ts",
+      "tests": [
+        {
+          "title": "accepts and rejects every structured schema",
+          "status": "passed",
+          "duration_ms": 13.909799999999905
+        },
+        {
+          "title": "blocks unknown tools, limits steps, and sends writes only to pending creation",
+          "status": "passed",
+          "duration_ms": 3.2674999999999272
+        }
+      ]
+    },
+    {
+      "file": "ai-change-1.spec.ts",
+      "tests": [
+        {
+          "title": "resolves direct codes and back-references but ignores a new search",
+          "status": "passed",
+          "duration_ms": 11.743800000000078
+        },
+        {
+          "title": "uses word edges for transaction inference",
+          "status": "passed",
+          "duration_ms": 9.89160000000004
+        },
+        {
+          "title": "requires an explicit write request and sanitizes model leakage",
+          "status": "passed",
+          "duration_ms": 2.8421999999999343
+        },
+        {
+          "title": "returns only cited sources, or the referenced listing regardless of citation",
+          "status": "passed",
+          "duration_ms": 7.621600000000058
+        },
+        {
+          "title": "accepts catalogue-only referenced-listing answers with honest missing-data wording",
+          "status": "passed",
+          "duration_ms": 22.428199999999947
+        }
+      ]
+    },
+    {
+      "file": "ai-change-2.spec.ts",
+      "tests": [
+        {
+          "title": "does not treat Vietnamese words beginning with tr as million units",
+          "status": "passed",
+          "duration_ms": 21.91489999999999
+        },
+        {
+          "title": "parses composite billion and million amounts",
+          "status": "passed",
+          "duration_ms": 1.7264999999999873
+        },
+        {
+          "title": "keeps invented prices blocked and customer budgets allowed",
+          "status": "passed",
+          "duration_ms": 12.061799999999948
+        },
+        {
+          "title": "accepts bedroom counts from catalogue names when bedrooms is null",
+          "status": "passed",
+          "duration_ms": 3.6434000000000424
+        },
+        {
+          "title": "recognizes every explicit write-intent family",
+          "status": "passed",
+          "duration_ms": 5.2818999999999505
+        }
+      ]
+    },
+    {
+      "file": "ai-change-3.spec.ts",
+      "tests": [
+        {
+          "title": "does not read \"ngân hàng\" as a short-term lease",
+          "status": "passed",
+          "duration_ms": 7.679300000000012
+        },
+        {
+          "title": "treats the amount next to a loan as cash in hand",
+          "status": "passed",
+          "duration_ms": 61.50060000000008
+        },
+        {
+          "title": "writes the no-match reply with accents and the customer criteria",
+          "status": "passed",
+          "duration_ms": 5.775700000000029
+        },
+        {
+          "title": "detects an existing no-match paragraph so the prefix is not duplicated",
+          "status": "passed",
+          "duration_ms": 1.3155000000000427
+        },
+        {
+          "title": "uses structured prices from the previous cards for budget follow-ups",
+          "status": "passed",
+          "duration_ms": 7.657500000000027
+        },
+        {
+          "title": "keeps fallback cards aligned with citations and uses natural prices",
+          "status": "passed",
+          "duration_ms": 2.8401999999999816
+        },
+        {
+          "title": "allows effective server limits but blocks invented listing prices",
+          "status": "passed",
+          "duration_ms": 21.943700000000035
+        },
+        {
+          "title": "normalizes raw bracketed catalogue codes to citation numbers",
+          "status": "passed",
+          "duration_ms": 1.0760000000000218
+        }
+      ]
+    },
+    {
+      "file": "ai-faq50.spec.ts",
+      "tests": [
+        {
+          "title": "buyers and investors are never treated as owners",
+          "status": "passed",
+          "duration_ms": 4.750699999999938
+        },
+        {
+          "title": "\"vậy\" is not a loan question",
+          "status": "passed",
+          "duration_ms": 5.78449999999998
+        },
+        {
+          "title": "landmarks resolve to a district and skip the area question",
+          "status": "passed",
+          "duration_ms": 48.47860000000003
+        },
+        {
+          "title": "listing names drop the importer \"Mã căn:\" prefix",
+          "status": "passed",
+          "duration_ms": 4.849299999999971
+        },
+        {
+          "title": "FAQ citation tags never reach the customer",
+          "status": "passed",
+          "duration_ms": 0.5909000000000333
+        },
+        {
+          "title": "allows grounded legal facts and usual-practice advice, still blocks promises",
+          "status": "passed",
+          "duration_ms": 31.42859999999996
+        },
+        {
+          "title": "owners are recognised with \"một căn\", buyers asking about fees are not owners",
+          "status": "passed",
+          "duration_ms": 2.7922999999999547
+        },
+        {
+          "title": "a rent listing near a shopping centre and a rounded price are not flagged",
+          "status": "passed",
+          "duration_ms": 4.942000000000007
+        },
+        {
+          "title": "adds the missing \"/tháng\" to a listed rent price only",
+          "status": "passed",
+          "duration_ms": 2.2754999999999654
+        },
+        {
+          "title": "room counts the customer asked for and price per m² are grounded",
+          "status": "passed",
+          "duration_ms": 2.40949999999998
+        },
+        {
+          "title": "a listing question ending in \"được không\" is a search, not advice",
+          "status": "passed",
+          "duration_ms": 3.5406000000000404
+        }
+      ]
+    },
+    {
+      "file": "ai-hotfix-10c.spec.ts",
+      "tests": [
+        {
+          "title": "lets the later price and area statements win",
+          "status": "passed",
+          "duration_ms": 44.22840000000008
+        },
+        {
+          "title": "treats correction wording and only-X wording as a ceiling",
+          "status": "passed",
+          "duration_ms": 18.26490000000001
+        },
+        {
+          "title": "recognizes catalogue overviews and more requests before clarification",
+          "status": "passed",
+          "duration_ms": 6.287000000000035
+        }
+      ]
+    },
+    {
+      "file": "ai-hotfix-10d.spec.ts",
+      "tests": [
+        {
+          "title": "recognizes a budgeted where-to-buy question as a Sale ceiling",
+          "status": "passed",
+          "duration_ms": 47.25459999999998
+        },
+        {
+          "title": "keeps an apartment type filter with an 800-million ceiling",
+          "status": "passed",
+          "duration_ms": 12.85820000000001
+        },
+        {
+          "title": "parses a bare budget for a later area-chip search",
+          "status": "passed",
+          "duration_ms": 9.702300000000037
+        },
+        {
+          "title": "recognizes every supported budget wording as a maximum",
+          "status": "passed",
+          "duration_ms": 4.799099999999953
+        },
+        {
+          "title": "groups the live ward sample into former-district labels",
+          "status": "passed",
+          "duration_ms": 4.343000000000075
+        }
+      ]
+    },
+    {
+      "file": "ai-hotfix-11.spec.ts",
+      "tests": [
+        {
+          "title": "routes a conditional hypothetical to advice without clarification",
+          "status": "passed",
+          "duration_ms": 6.998099999999795
+        },
+        {
+          "title": "routes a certainty question to advice without clarification",
+          "status": "passed",
+          "duration_ms": 0.9360000000001492
+        },
+        {
+          "title": "routes a challenge about unknown legal data to advice without clarification",
+          "status": "passed",
+          "duration_ms": 1.2773000000001957
+        },
+        {
+          "title": "routes opinion and evidence questions to advice without clarification",
+          "status": "passed",
+          "duration_ms": 0.44470000000001164
+        },
+        {
+          "title": "routes cost and rate calculations to advice without clarification",
+          "status": "passed",
+          "duration_ms": 0.30989999999974316
+        },
+        {
+          "title": "routes a listing history reference to advice without clarification",
+          "status": "passed",
+          "duration_ms": 1.3247000000001208
+        },
+        {
+          "title": "keeps a genuine buy search eligible for clarification",
+          "status": "passed",
+          "duration_ms": 42.56660000000011
+        },
+        {
+          "title": "keeps a genuine suggestion-to-buy search eligible for clarification",
+          "status": "passed",
+          "duration_ms": 6.61869999999999
+        },
+        {
+          "title": "treats generic home wording as an untyped place to live",
+          "status": "passed",
+          "duration_ms": 14.300200000000132
+        },
+        {
+          "title": "keeps explicit house wording typed as House",
+          "status": "passed",
+          "duration_ms": 1.461999999999989
+        },
+        {
+          "title": "remembers generic home criteria without adding House",
+          "status": "passed",
+          "duration_ms": 22.94690000000037
+        },
+        {
+          "title": "treats negated borrowing as no loan",
+          "status": "passed",
+          "duration_ms": 2.4050999999999476
+        },
+        {
+          "title": "treats the short no-loan wording as no loan",
+          "status": "passed",
+          "duration_ms": 0.6691999999998188
+        },
+        {
+          "title": "treats the no-need-to-borrow wording as no loan",
+          "status": "passed",
+          "duration_ms": 0.3576999999995678
+        },
+        {
+          "title": "uses cash as a strict ceiling when borrowing is rejected",
+          "status": "passed",
+          "duration_ms": 1.5190999999999804
+        },
+        {
+          "title": "does not treat a stated loan amount as cash",
+          "status": "passed",
+          "duration_ms": 1.2726999999999862
+        },
+        {
+          "title": "keeps cash and purchase price in their separate roles",
+          "status": "passed",
+          "duration_ms": 2.5664999999999054
+        },
+        {
+          "title": "derives a total budget only for cash plus an active extra loan",
+          "status": "passed",
+          "duration_ms": 3.9405000000001564
+        },
+        {
+          "title": "shows criteria only for a listing search with cards and non-transaction criteria",
+          "status": "passed",
+          "duration_ms": 1.2458999999998923
+        },
+        {
+          "title": "hides criteria on a detail-page answer",
+          "status": "passed",
+          "duration_ms": 0.3505000000000109
+        },
+        {
+          "title": "hides criteria on advice and legal answers",
+          "status": "passed",
+          "duration_ms": 0.28629999999975553
+        },
+        {
+          "title": "hides criteria when only transaction type is known",
+          "status": "passed",
+          "duration_ms": 0.25720000000001164
+        },
+        {
+          "title": "calculates an annuity payment and total interest",
+          "status": "passed",
+          "duration_ms": 1.1685999999999694
+        },
+        {
+          "title": "calculates the remaining balance after two years",
+          "status": "passed",
+          "duration_ms": 0.5223999999998341
+        },
+        {
+          "title": "calculates the rate-change payment and difference",
+          "status": "passed",
+          "duration_ms": 0.5376999999998588
+        },
+        {
+          "title": "handles a zero-interest annuity",
+          "status": "passed",
+          "duration_ms": 0.26519999999982247
+        },
+        {
+          "title": "calculates gross rental yield",
+          "status": "passed",
+          "duration_ms": 0.4025000000001455
+        },
+        {
+          "title": "calculates the common 40 percent payment reference",
+          "status": "passed",
+          "duration_ms": 0.42990000000008877
+        },
+        {
+          "title": "builds the rate-change answer from the customer numbers",
+          "status": "passed",
+          "duration_ms": 17.390300000000025
+        },
+        {
+          "title": "builds the affordability answer from cash, income and purchase price",
+          "status": "passed",
+          "duration_ms": 2.0673000000001593
+        },
+        {
+          "title": "compares gross yields with the two explicit alternatives",
+          "status": "passed",
+          "duration_ms": 2.6864999999997963
+        },
+        {
+          "title": "calculates yield from the listing price and area rent median",
+          "status": "passed",
+          "duration_ms": 0.5092999999997119
+        },
+        {
+          "title": "deduplicates no-match paragraphs",
+          "status": "passed",
+          "duration_ms": 1.6320000000000618
+        },
+        {
+          "title": "keeps FAQ fixture rows in the knowledge result",
+          "status": "passed",
+          "duration_ms": 0.6790999999998348
+        }
+      ]
+    },
+    {
+      "file": "ai-hotfix-7.spec.ts",
+      "tests": [
+        {
+          "title": "drops an out-of-range citation without losing the grounded sentence",
+          "status": "passed",
+          "duration_ms": 3.3353000000000748
+        },
+        {
+          "title": "accepts a travel distance when only whitespace differs from the source",
+          "status": "passed",
+          "duration_ms": 14.814699999999903
+        },
+        {
+          "title": "chooses the three cheapest budget-only fallback listings",
+          "status": "passed",
+          "duration_ms": 1.9069999999999254
+        },
+        {
+          "title": "treats concrete features as searchable criteria and keeps type/transaction",
+          "status": "passed",
+          "duration_ms": 47.95190000000002
+        },
+        {
+          "title": "does not turn advice, process, or service questions into clarification-only searches",
+          "status": "passed",
+          "duration_ms": 1.905999999999949
+        },
+        {
+          "title": "recognizes catalogue availability questions as buyer intent",
+          "status": "passed",
+          "duration_ms": 2.585900000000038
+        },
+        {
+          "title": "infers sale from billion pricing and retains comparison focus",
+          "status": "passed",
+          "duration_ms": 3.477200000000039
+        },
+        {
+          "title": "keeps only same-type, same-transaction, same-district, ±30% similar listings",
+          "status": "passed",
+          "duration_ms": 0.5255999999999403
+        },
+        {
+          "title": "recognizes contact requests without accepting phone numbers in chat",
+          "status": "passed",
+          "duration_ms": 0.5486000000000786
+        }
+      ]
+    },
+    {
+      "file": "ai-newest-message.spec.ts",
+      "tests": [
+        {
+          "title": "reads generic home wording as any home and explicit wording as a house",
+          "status": "passed",
+          "duration_ms": 25.67470000000003
+        },
+        {
+          "title": "states location and transaction from the message itself",
+          "status": "passed",
+          "duration_ms": 9.008400000000051
+        },
+        {
+          "title": "keeps listings named by catalogue price or code",
+          "status": "passed",
+          "duration_ms": 11.449200000000019
+        },
+        {
+          "title": "still shows no card for a reply that names none",
+          "status": "passed",
+          "duration_ms": 0.6012000000000626
+        },
+        {
+          "title": "does not ask for the area again",
+          "status": "passed",
+          "duration_ms": 10.138899999999921
+        },
+        {
+          "title": "treats \"quan tâm\" as a reference to the listings just shown",
+          "status": "passed",
+          "duration_ms": 2.985500000000002
+        },
+        {
+          "title": "searches concrete criteria even when area and budget are absent",
+          "status": "passed",
+          "duration_ms": 22.731200000000058
+        },
+        {
+          "title": "asks for area and budget before a first broad search",
+          "status": "passed",
+          "duration_ms": 4.324500000000057
+        },
+        {
+          "title": "searches when only a budget is supplied",
+          "status": "passed",
+          "duration_ms": 5.180400000000077
+        },
+        {
+          "title": "counts a bare first-message sale amount and asks only for the area",
+          "status": "passed",
+          "duration_ms": 5.361400000000003
+        },
+        {
+          "title": "asks for the area after a budget chip in a clarification flow",
+          "status": "passed",
+          "duration_ms": 6.258699999999976
+        },
+        {
+          "title": "accepts an area after the budget chip without listing before the area is known",
+          "status": "passed",
+          "duration_ms": 1.921699999999987
+        },
+        {
+          "title": "searches without an area when the area answer is vague",
+          "status": "passed",
+          "duration_ms": 2.350200000000086
+        },
+        {
+          "title": "asks for budget after an area-only answer in the first clarification flow",
+          "status": "passed",
+          "duration_ms": 0.8826999999999998
+        },
+        {
+          "title": "resets old rent budget for an explicit new purchase search",
+          "status": "passed",
+          "duration_ms": 3.328399999999988
+        },
+        {
+          "title": "searches immediately when all criteria are in one message",
+          "status": "passed",
+          "duration_ms": 3.8525999999999385
+        },
+        {
+          "title": "merges an explicit budget range and cheaper refinement without changing the active area",
+          "status": "passed",
+          "duration_ms": 4.238100000000031
+        },
+        {
+          "title": "extracts a stated Vietnamese name but rejects role words",
+          "status": "passed",
+          "duration_ms": 4.453499999999963
+        },
+        {
+          "title": "stages a generic request before recommending sale listings",
+          "status": "passed",
+          "duration_ms": 5.335199999999986
+        },
+        {
+          "title": "answers a follow-up about the listing in history instead of clarifying",
+          "status": "passed",
+          "duration_ms": 1.342800000000011
+        },
+        {
+          "title": "keeps the property type the customer named",
+          "status": "passed",
+          "duration_ms": 1.4278000000000475
+        },
+        {
+          "title": "does not block an area search and adds a budget prompt",
+          "status": "passed",
+          "duration_ms": 1.6455999999999449
+        },
+        {
+          "title": "does not loop after a vague clarification reply",
+          "status": "passed",
+          "duration_ms": 1.1690999999999576
+        },
+        {
+          "title": "moves a cheaper follow-up below the previous result range",
+          "status": "passed",
+          "duration_ms": 1.9052000000000362
+        },
+        {
+          "title": "moves a higher follow-up above the previous result range",
+          "status": "passed",
+          "duration_ms": 1.126700000000028
+        },
+        {
+          "title": "does not route owners into buyer clarification",
+          "status": "passed",
+          "duration_ms": 2.016399999999976
+        },
+        {
+          "title": "recognizes direct viewing as an action turn",
+          "status": "passed",
+          "duration_ms": 3.082400000000007
+        },
+        {
+          "title": "recognizes direct owner sale wording and valuation questions",
+          "status": "passed",
+          "duration_ms": 2.3115000000000236
+        },
+        {
+          "title": "keeps a listing follow-up grounded when the answer needs a fallback",
+          "status": "passed",
+          "duration_ms": 0.9640999999999167
+        },
+        {
+          "title": "flags vulgar messages but not ordinary property words",
+          "status": "passed",
+          "duration_ms": 4.393199999999979
+        },
+        {
+          "title": "drops cards from a refusal even for a referenced listing",
+          "status": "passed",
+          "duration_ms": 0.5391999999999371
+        },
+        {
+          "title": "never asks for the area again",
+          "status": "passed",
+          "duration_ms": 2.1183999999999514
+        },
+        {
+          "title": "does not ask for the area again",
+          "status": "passed",
+          "duration_ms": 5.828899999999976
+        }
+      ]
+    },
+    {
+      "file": "ai-services.spec.ts",
+      "tests": [
+        {
+          "title": "keeps overlapping AI request sessions isolated",
+          "status": "passed",
+          "duration_ms": 35.49170000000004
+        },
+        {
+          "title": "grounds prices, products and availability while allowing refusals",
+          "status": "passed",
+          "duration_ms": 44.35099999999966
+        },
+        {
+          "title": "validates exact quotes and normalizes timeline/type without inventing needs",
+          "status": "passed",
+          "duration_ms": 4.938500000000204
+        },
+        {
+          "title": "keeps replies when optional model fields are junk",
+          "status": "passed",
+          "duration_ms": 11.597499999999854
+        },
+        {
+          "title": "scores deterministically and preserves known matches on unrelated updates",
+          "status": "passed",
+          "duration_ms": 5.800499999999829
+        },
+        {
+          "title": "sends compact json_schema DATA with bounded tokens and an optional localhost key",
+          "status": "passed",
+          "duration_ms": 16.01319999999987
+        },
+        {
+          "title": "retries schema failures exactly once and does not retry transport failures",
+          "status": "passed",
+          "duration_ms": 9.971199999999953
+        },
+        {
+          "title": "keeps monthly rental prices separate from total sale prices",
+          "status": "passed",
+          "duration_ms": 7.001600000000053
+        },
+        {
+          "title": "turns a property question into catalogue filters",
+          "status": "passed",
+          "duration_ms": 55.131700000000365
+        },
+        {
+          "title": "labels catalogue-unsupported criteria without false positives",
+          "status": "passed",
+          "duration_ms": 6.2895000000003165
+        }
+      ]
+    },
+    {
+      "file": "app.e2e-spec.ts",
+      "tests": [
+        {
+          "title": "/ (GET)",
+          "status": "passed",
+          "duration_ms": 732.8314
+        },
+        {
+          "title": "protects auth endpoints and applies role metadata through HTTP",
+          "status": "passed",
+          "duration_ms": 157.0663000000004
+        }
+      ]
+    },
+    {
+      "file": "appointments-http.spec.ts",
+      "tests": [
+        {
+          "title": "denies missing, customer and revoked accounts before business reads",
+          "status": "passed",
+          "duration_ms": 191.98819999999978
+        },
+        {
+          "title": "passes the authenticated token and only appointment list filters",
+          "status": "passed",
+          "duration_ms": 38.009000000000015
+        },
+        {
+          "title": "denies forged Sales scope and privileged correction",
+          "status": "passed",
+          "duration_ms": 82.2630999999983
+        },
+        {
+          "title": "requires trusted write origin and reasons for administrative changes",
+          "status": "passed",
+          "duration_ms": 28.53989999999976
+        },
+        {
+          "title": "accepts create and preserves the request key without accepting a Sales override",
+          "status": "passed",
+          "duration_ms": 33.724599999999555
+        },
+        {
+          "title": "maps overlap, locked Lead, stale version and missing migration clearly",
+          "status": "passed",
+          "duration_ms": 85.82309999999961
+        },
+        {
+          "title": "registers detail/options and has no reminder, deletion or chatbot sync action",
+          "status": "passed",
+          "duration_ms": 45.822799999999916
+        }
+      ]
+    },
+    {
+      "file": "appointments.spec.ts",
+      "tests": [
+        {
+          "title": "accepts manual create without caller-controlled Sales or status",
+          "status": "passed",
+          "duration_ms": 6.616200000000049
+        },
+        {
+          "title": "rejects invalid calendar dates, missing offsets and reversed slots",
+          "status": "passed",
+          "duration_ms": 0.6192999999999529
+        },
+        {
+          "title": "requires the location or a safe meeting link for the channel",
+          "status": "passed",
+          "duration_ms": 0.7772999999999683
+        },
+        {
+          "title": "requires reasons for reschedules/cancellation and rejects stale versions",
+          "status": "passed",
+          "duration_ms": 0.49479999999994106
+        },
+        {
+          "title": "requires completion results and limits administrative corrections to appointment fields",
+          "status": "passed",
+          "duration_ms": 0.6476000000000113
+        },
+        {
+          "title": "validates list, date and lookup filters strictly",
+          "status": "passed",
+          "duration_ms": 2.1013000000000375
+        },
+        {
+          "title": "uses Vietnam wall time regardless of browser/server timezone",
+          "status": "passed",
+          "duration_ms": 27.736000000000104
+        },
+        {
+          "title": "does not send other Sales scope from a persisted filter",
+          "status": "passed",
+          "duration_ms": 0.5803999999999405
+        },
+        {
+          "title": "marks only scheduled appointments overdue, without changing status",
+          "status": "passed",
+          "duration_ms": 0.3708000000000311
+        },
+        {
+          "title": "displays missing legacy times safely and keeps old statuses out of editable choices",
+          "status": "passed",
+          "duration_ms": 0.8674000000000888
+        }
+      ]
+    },
+    {
+      "file": "auth-validation.spec.ts",
+      "tests": [
+        {
+          "title": "accepts valid customer signup and normalizes email",
+          "status": "passed",
+          "duration_ms": 2.3174000000000206
+        },
+        {
+          "title": "requires twelve characters and matching confirmation",
+          "status": "passed",
+          "duration_ms": 0.462099999999964
+        },
+        {
+          "title": "requires explicit terms acceptance",
+          "status": "passed",
+          "duration_ms": 0.22059999999999036
+        },
+        {
+          "title": "rejects internal role assignment and invalid identity fields",
+          "status": "passed",
+          "duration_ms": 0.332300000000032
+        },
+        {
+          "title": "does not prevent existing accounts from signing in using an older password policy",
+          "status": "passed",
+          "duration_ms": 0.21849999999994907
+        }
+      ]
+    },
+    {
+      "file": "catalog-database.spec.ts",
+      "tests": [
+        {
+          "title": "passes the existing full M02 database acceptance script",
+          "status": "passed",
+          "duration_ms": 257.0059000000001
+        },
+        {
+          "title": "backfills proven legacy ownership without exposing creator metadata in the public view",
+          "status": "passed",
+          "duration_ms": 27.79110000000037
+        },
+        {
+          "title": "records the creator on the server and preserves it when another Admin edits",
+          "status": "passed",
+          "duration_ms": 17.564400000000205
+        },
+        {
+          "title": "does not invent a creator for an imported legacy record without creation evidence",
+          "status": "passed",
+          "duration_ms": 7.226700000000164
+        },
+        {
+          "title": "soft deletes, preserves references/history, hides even privileged search data, and restores as Draft",
+          "status": "passed",
+          "duration_ms": 34.20060000000012
+        },
+        {
+          "title": "rejects a stale delete without adding a second audit event",
+          "status": "passed",
+          "duration_ms": 27.10320000000047
+        },
+        {
+          "title": "retains media objects while revoking public and Admin media access for trashed products",
+          "status": "passed",
+          "duration_ms": 59.815599999999904
+        },
+        {
+          "title": "never physically deletes a referenced product or changes its creator on restore by another Admin",
+          "status": "passed",
+          "duration_ms": 37.70520000000033
+        },
+        {
+          "title": "rejects updates through the existing save RPC while a product is trashed",
+          "status": "passed",
+          "duration_ms": 26.288399999999456
+        },
+        {
+          "title": "rejects insufficient lifecycle reasons at the database boundary",
+          "status": "passed",
+          "duration_ms": 15.507300000000214
+        },
+        {
+          "title": "refuses forged creator fields through the public save RPC",
+          "status": "passed",
+          "duration_ms": 9.737600000000384
+        },
+        {
+          "title": "denies lifecycle actions after a current role downgrade",
+          "status": "passed",
+          "duration_ms": 20.668500000000677
+        }
+      ]
+    },
+    {
+      "file": "catalog-validation.spec.ts",
+      "tests": [
+        {
+          "title": "allows valid projects, subdivisions and products with an unknown price",
+          "status": "passed",
+          "duration_ms": 3.7551999999999452
+        },
+        {
+          "title": "rejects client-controlled created_by",
+          "status": "passed",
+          "duration_ms": 0.4255000000000564
+        },
+        {
+          "title": "rejects client-controlled deleted_at",
+          "status": "passed",
+          "duration_ms": 0.227800000000002
+        },
+        {
+          "title": "rejects client-controlled deleted_by",
+          "status": "passed",
+          "duration_ms": 0.13670000000001892
+        },
+        {
+          "title": "rejects client-controlled actor_id",
+          "status": "passed",
+          "duration_ms": 0.1388000000000602
+        },
+        {
+          "title": "rejects client-controlled id",
+          "status": "passed",
+          "duration_ms": 0.24099999999998545
+        },
+        {
+          "title": "rejects invalid area 0",
+          "status": "passed",
+          "duration_ms": 0.3850999999999658
+        },
+        {
+          "title": "rejects invalid area -1",
+          "status": "passed",
+          "duration_ms": 0.15840000000002874
+        },
+        {
+          "title": "rejects invalid area Infinity",
+          "status": "passed",
+          "duration_ms": 0.17059999999992215
+        },
+        {
+          "title": "rejects invalid area NaN",
+          "status": "passed",
+          "duration_ms": 0.17290000000002692
+        },
+        {
+          "title": "rejects invalid area 80",
+          "status": "passed",
+          "duration_ms": 0.10530000000005657
+        },
+        {
+          "title": "rejects invalid price 0",
+          "status": "passed",
+          "duration_ms": 0.14859999999998763
+        },
+        {
+          "title": "rejects invalid price -1",
+          "status": "passed",
+          "duration_ms": 0.0724999999999909
+        },
+        {
+          "title": "rejects invalid price Infinity",
+          "status": "passed",
+          "duration_ms": 0.06039999999995871
+        },
+        {
+          "title": "rejects invalid price 100",
+          "status": "passed",
+          "duration_ms": 0.06500000000005457
+        },
+        {
+          "title": "requires publication content and preserves independent sale availability",
+          "status": "passed",
+          "duration_ms": 0.20029999999997017
+        },
+        {
+          "title": "requires explicit integer versions and a meaningful lifecycle reason",
+          "status": "passed",
+          "duration_ms": 0.8960999999999331
+        }
+      ]
+    },
+    {
+      "file": "contact-consents.spec.ts",
+      "tests": [
+        {
+          "title": "requires a same-origin browser request",
+          "status": "passed",
+          "duration_ms": 7.628100000000018
+        },
+        {
+          "title": "keeps the consent purpose allowlist explicit",
+          "status": "passed",
+          "duration_ms": 1.4139999999999873
+        }
+      ]
+    },
+    {
+      "file": "discovery-database.spec.ts",
+      "tests": [
+        {
+          "title": "accepts an unverified User immediately without inventing verification or linking a Lead",
+          "status": "passed",
+          "duration_ms": 43.514100000000326
+        },
+        {
+          "title": "keeps per-user idempotency, consent and ownership",
+          "status": "passed",
+          "duration_ms": 31.17239999999947
+        },
+        {
+          "title": "accepts a Guest and isolates receipts by a hashed browser capability",
+          "status": "passed",
+          "duration_ms": 26.961599999999635
+        },
+        {
+          "title": "replays Guest submissions exactly once and creates one notification",
+          "status": "passed",
+          "duration_ms": 21.79410000000007
+        },
+        {
+          "title": "rejects a changed Guest payload with a reused key",
+          "status": "passed",
+          "duration_ms": 27.165600000000268
+        },
+        {
+          "title": "blocks direct anon calls to the server-only guest gateway",
+          "status": "passed",
+          "duration_ms": 8.023400000000038
+        },
+        {
+          "title": "blocks direct authenticated calls to the server-only guest gateway",
+          "status": "passed",
+          "duration_ms": 7.375199999999495
+        },
+        {
+          "title": "requires explicit consent even when phone OTP is skipped",
+          "status": "passed",
+          "duration_ms": 10.82169999999951
+        },
+        {
+          "title": "blocks inquiries for soft-deleted products through the privileged Guest function",
+          "status": "passed",
+          "duration_ms": 19.938600000000406
+        },
+        {
+          "title": "does not expose notifications or the Admin inbox to customers",
+          "status": "passed",
+          "duration_ms": 16.662999999999556
+        },
+        {
+          "title": "persists Admin notifications and marks read idempotently",
+          "status": "passed",
+          "duration_ms": 41.91150000000016
+        },
+        {
+          "title": "expires Guest tracking sessions without leaking old contact details",
+          "status": "passed",
+          "duration_ms": 14.285699999999451
+        },
+        {
+          "title": "limits new Guest requests at the database boundary",
+          "status": "passed",
+          "duration_ms": 55.96280000000024
+        },
+        {
+          "title": "requires an Email-channel address even when bypassing HTTP validation",
+          "status": "passed",
+          "duration_ms": 10.42160000000058
+        }
+      ]
+    },
+    {
+      "file": "discovery-validation.spec.ts",
+      "tests": [
+        {
+          "title": "accepts optional phone verification without fabricating evidence",
+          "status": "passed",
+          "duration_ms": 5.215499999999906
+        },
+        {
+          "title": "requires a guest email only when Email is the selected contact channel",
+          "status": "passed",
+          "duration_ms": 3.203800000000001
+        },
+        {
+          "title": "rejects forged user_id",
+          "status": "passed",
+          "duration_ms": 0.4899000000000342
+        },
+        {
+          "title": "rejects forged lead_id",
+          "status": "passed",
+          "duration_ms": 0.20720000000005712
+        },
+        {
+          "title": "rejects forged phone_verified",
+          "status": "passed",
+          "duration_ms": 0.2139999999999418
+        },
+        {
+          "title": "rejects forged browser_session_hash",
+          "status": "passed",
+          "duration_ms": 0.18289999999990414
+        },
+        {
+          "title": "rejects forged source",
+          "status": "passed",
+          "duration_ms": 0.15980000000001837
+        },
+        {
+          "title": "preserves independent consent and rejects a phone channel without call consent",
+          "status": "passed",
+          "duration_ms": 0.3769000000000915
+        },
+        {
+          "title": "rejects invalid search minPrice=9&maxPrice=1",
+          "status": "passed",
+          "duration_ms": 1.1521999999999935
+        },
+        {
+          "title": "rejects invalid search minArea=80&maxArea=20",
+          "status": "passed",
+          "duration_ms": 0.313199999999938
+        },
+        {
+          "title": "rejects invalid search pageSize=51",
+          "status": "passed",
+          "duration_ms": 0.13670000000001892
+        },
+        {
+          "title": "rejects invalid search page=0",
+          "status": "passed",
+          "duration_ms": 0.14260000000001583
+        },
+        {
+          "title": "rejects invalid search sort=unknown",
+          "status": "passed",
+          "duration_ms": 0.17250000000001364
+        },
+        {
+          "title": "rejects invalid search publication=Hidden",
+          "status": "passed",
+          "duration_ms": 0.09630000000004202
+        },
+        {
+          "title": "rejects invalid search q=x&q=y",
+          "status": "passed",
+          "duration_ms": 0.15449999999998454
+        },
+        {
+          "title": "rejects invalid search bedrooms=1.5",
+          "status": "passed",
+          "duration_ms": 0.09630000000004202
+        },
+        {
+          "title": "allows valid combined filters",
+          "status": "passed",
+          "duration_ms": 0.2765000000000555
+        },
+        {
+          "title": "keeps only local property search return locations",
+          "status": "passed",
+          "duration_ms": 0.5670000000000073
+        }
+      ]
+    },
+    {
+      "file": "google-auth.spec.ts",
+      "tests": [
+        {
+          "title": "creates S256 PKCE in an HttpOnly transaction and uses the public application callback",
+          "status": "passed",
+          "duration_ms": 151.7023999999983
+        },
+        {
+          "title": "rejects forged origins, missing terms, unknown fields and external return URLs",
+          "status": "passed",
+          "duration_ms": 95.97389999999905
+        },
+        {
+          "title": "reports disabled Google without creating a transaction",
+          "status": "passed",
+          "duration_ms": 19.483500000000276
+        },
+        {
+          "title": "verifies the JWT identity and creates the missing profile without trusting provider role metadata",
+          "status": "passed",
+          "duration_ms": 103.76009999999951
+        },
+        {
+          "title": "preserves an existing profile and the authenticated user identity",
+          "status": "passed",
+          "duration_ms": 23.969999999999345
+        },
+        {
+          "title": "continues the inquiry draft only for a customer",
+          "status": "passed",
+          "duration_ms": 73.90270000000055
+        },
+        {
+          "title": "uses the current server-managed role for Admin",
+          "status": "passed",
+          "duration_ms": 34.902500000000146
+        },
+        {
+          "title": "rejects a callback without a transaction and a tampered or expired transaction",
+          "status": "passed",
+          "duration_ms": 33.52529999999933
+        },
+        {
+          "title": "handles cancellation and invalid codes without exposing provider details",
+          "status": "passed",
+          "duration_ms": 44.71349999999984
+        },
+        {
+          "title": "rejects repeated authorization codes and codes from a different browser transaction",
+          "status": "passed",
+          "duration_ms": 68.26180000000022
+        },
+        {
+          "title": "does not establish an app session for a suspended account or missing email",
+          "status": "passed",
+          "duration_ms": 58.50240000000122
+        },
+        {
+          "title": "keeps an existing signed-in user on their own role home without changing identity",
+          "status": "passed",
+          "duration_ms": 15.474099999999453
+        },
+        {
+          "title": "limits repeated Google starts from the same client address",
+          "status": "passed",
+          "duration_ms": 173.77049999999872
+        }
+      ]
+    },
+    {
+      "file": "guard-codes.spec.ts",
+      "tests": [
+        {
+          "title": "allows building/district words from real listings (Q7, M8, 2PN)",
+          "status": "passed",
+          "duration_ms": 24.686399999999935
+        },
+        {
+          "title": "blocks a listing code that is not among the sources",
+          "status": "passed",
+          "duration_ms": 1.8910999999999376
+        },
+        {
+          "title": "lists the cited listings with live price/status and their [n] numbers",
+          "status": "passed",
+          "duration_ms": 1.1532999999999447
+        },
+        {
+          "title": "falls back to the safe reply when no listing was retrieved",
+          "status": "passed",
+          "duration_ms": 0.24630000000001928
+        },
+        {
+          "title": "explains the area minimum and offers nearby options without the safe-fail line",
+          "status": "passed",
+          "duration_ms": 0.453200000000038
+        },
+        {
+          "title": "blocks an invented travel time",
+          "status": "passed",
+          "duration_ms": 0.7425000000000637
+        },
+        {
+          "title": "allows a distance that the retrieved source states",
+          "status": "passed",
+          "duration_ms": 0.7498000000000502
+        },
+        {
+          "title": "allows echoing the travel time the customer asked for",
+          "status": "passed",
+          "duration_ms": 0.44640000000003965
+        }
+      ]
+    },
+    {
+      "file": "hcm-wards.spec.ts",
+      "tests": [
+        {
+          "title": "contains the required ward facts and reports valid multi-district rows",
+          "status": "passed",
+          "duration_ms": 9.340000000000032
+        },
+        {
+          "title": "adds aliases in both directions for indexed listing headers",
+          "status": "passed",
+          "duration_ms": 8.987700000000018
+        },
+        {
+          "title": "asks for the old location before a locationless follow-up search",
+          "status": "passed",
+          "duration_ms": 72.2231999999999
+        },
+        {
+          "title": "labels new wards with their former district and leaves district addresses alone",
+          "status": "passed",
+          "duration_ms": 25.89160000000004
+        }
+      ]
+    },
+    {
+      "file": "http-contract.spec.ts",
+      "tests": [
+        {
+          "title": "uses one verified session for cookie and bearer callers without exposing tokens",
+          "status": "passed",
+          "duration_ms": 214.91690000000017
+        },
+        {
+          "title": "refreshes cookies through both session endpoint and guard",
+          "status": "passed",
+          "duration_ms": 67.96169999999984
+        },
+        {
+          "title": "rejects forged, revoked and downgraded identities",
+          "status": "passed",
+          "duration_ms": 71.74359999999979
+        },
+        {
+          "title": "keeps cookies on outages and returns the shared error envelope",
+          "status": "passed",
+          "duration_ms": 18.29530000000159
+        },
+        {
+          "title": "checks configured web origins before every module mutation",
+          "status": "passed",
+          "duration_ms": 60.090799999999945
+        },
+        {
+          "title": "validates each module before issuing business RPCs",
+          "status": "passed",
+          "duration_ms": 82.64730000000054
+        },
+        {
+          "title": "keeps callback paths outside the api prefix and disables queues without Redis",
+          "status": "passed",
+          "duration_ms": 22.96560000000136
+        },
+        {
+          "title": "handles authenticated websocket messages through the global guard and disconnects revoked sessions",
+          "status": "passed",
+          "duration_ms": 94.30229999999938
+        },
+        {
+          "title": "authenticates socket cookies and bearer tokens with the same role checks",
+          "status": "passed",
+          "duration_ms": 45.16820000000007
+        },
+        {
+          "title": "trusts only the last forwarded IP from an explicitly trusted proxy",
+          "status": "passed",
+          "duration_ms": 1.0192999999999302
+        },
+        {
+          "title": "validates publication, search filters and independent consent purposes",
+          "status": "passed",
+          "duration_ms": 2.4921999999987747
+        }
+      ]
+    },
+    {
+      "file": "import-revoland.spec.ts",
+      "tests": [
+        {
+          "title": "scrubs embedded contact data from titles and descriptions before building rows",
+          "status": "passed",
+          "duration_ms": 42.802599999999984
+        },
+        {
+          "title": "prepares an array using only the allowed flat columns",
+          "status": "passed",
+          "duration_ms": 4.036800000000085
+        },
+        {
+          "title": "transposes sparse column indices and skips only deleted rows",
+          "status": "passed",
+          "duration_ms": 5.680599999999913
+        },
+        {
+          "title": "maps House to House",
+          "status": "passed",
+          "duration_ms": 1.7320999999999458
+        },
+        {
+          "title": "maps Townhouse to House",
+          "status": "passed",
+          "duration_ms": 1.5597999999999956
+        },
+        {
+          "title": "maps Motel to House",
+          "status": "passed",
+          "duration_ms": 1.6437000000000808
+        },
+        {
+          "title": "maps Apartment to Apartment",
+          "status": "passed",
+          "duration_ms": 1.357200000000148
+        },
+        {
+          "title": "maps MiniServiceApartment to Apartment",
+          "status": "passed",
+          "duration_ms": 1.1847999999999956
+        },
+        {
+          "title": "maps LandPlot to Land",
+          "status": "passed",
+          "duration_ms": 1.3015000000000327
+        },
+        {
+          "title": "maps Factory to Shop",
+          "status": "passed",
+          "duration_ms": 1.141300000000001
+        },
+        {
+          "title": "maps Warehouse to Shop",
+          "status": "passed",
+          "duration_ms": 1.0652999999999793
+        },
+        {
+          "title": "maps Other to House",
+          "status": "passed",
+          "duration_ms": 0.9711999999999534
+        },
+        {
+          "title": "maps SocialHousing to Apartment",
+          "status": "passed",
+          "duration_ms": 1.4153999999998632
+        },
+        {
+          "title": "maps ProjectLand to Land",
+          "status": "passed",
+          "duration_ms": 0.9247000000000298
+        },
+        {
+          "title": "maps Office to Office",
+          "status": "passed",
+          "duration_ms": 0.8017999999999574
+        },
+        {
+          "title": "appends orientation and furnished text",
+          "status": "passed",
+          "duration_ms": 1.126299999999901
+        },
+        {
+          "title": "deduplicates existing rule a",
+          "status": "passed",
+          "duration_ms": 1.889399999999796
+        },
+        {
+          "title": "deduplicates existing rule b",
+          "status": "passed",
+          "duration_ms": 0.7095999999999094
+        },
+        {
+          "title": "deduplicates existing rule c",
+          "status": "passed",
+          "duration_ms": 4.32589999999982
+        },
+        {
+          "title": "keeps different units of one project that share price, area and ward",
+          "status": "passed",
+          "duration_ms": 4.364900000000034
+        },
+        {
+          "title": "deduplicates earlier records in the input under rule d",
+          "status": "passed",
+          "duration_ms": 1.959100000000035
+        },
+        {
+          "title": "uses the correct sale/rent price and supports extended numeric values",
+          "status": "passed",
+          "duration_ms": 6.821999999999889
+        },
+        {
+          "title": "falls back through positive areas and publishes only with area and price",
+          "status": "passed",
+          "duration_ms": 4.912599999999884
+        },
+        {
+          "title": "never accesses forbidden columns or carries their names or values into output",
+          "status": "passed",
+          "duration_ms": 3.8652000000001863
+        },
+        {
+          "title": "preserves description text and appends only true, known amenities and positive details",
+          "status": "failed",
+          "duration_ms": 5042.168299999999
+        },
+        {
+          "title": "keeps duplicate titles as distinct stable source identities with review notes",
+          "status": "passed",
+          "duration_ms": 4.8609000000005835
+        },
+        {
+          "title": "maps provenance, dates, location fallbacks and image limits",
+          "status": "passed",
+          "duration_ms": 15.395900000000438
+        },
+        {
+          "title": "uses the shared WebP upload, metadata, version and history flow with a fake transport",
+          "status": "passed",
+          "duration_ms": 44.86329999999998
+        },
+        {
+          "title": "reports failed downloads without metadata or history writes",
+          "status": "passed",
+          "duration_ms": 3.5609999999996944
+        },
+        {
+          "title": "reports failed downloads without metadata or history writes",
+          "status": "passed",
+          "duration_ms": 1.488999999999578
+        }
+      ]
+    },
+    {
+      "file": "leads-http.spec.ts",
+      "tests": [
+        {
+          "title": "rejects non-staff and invalid origins before business RPCs",
+          "status": "passed",
+          "duration_ms": 163.4315999999999
+        },
+        {
+          "title": "uses the staff access token rather than a system key",
+          "status": "passed",
+          "duration_ms": 27.837800000000243
+        },
+        {
+          "title": "enforces admin-only ownership and recheck APIs",
+          "status": "passed",
+          "duration_ms": 35.927599999999984
+        },
+        {
+          "title": "preserves database ownership checks and rejects score writes",
+          "status": "passed",
+          "duration_ms": 44.20420000000013
+        },
+        {
+          "title": "forwards only validated mutation data and rechecks account revocation",
+          "status": "passed",
+          "duration_ms": 32.860999999999876
+        },
+        {
+          "title": "rejects transfer and approval requests without forwarding business RPCs",
+          "status": "passed",
+          "duration_ms": 35.52430000000004
+        }
+      ]
+    },
+    {
+      "file": "leads.spec.ts",
+      "tests": [
+        {
+          "title": "rejects attempts to write scores, identities or arbitrary needs",
+          "status": "passed",
+          "duration_ms": 5.279300000000035
+        },
+        {
+          "title": "keeps unknown budget nullable and validates priority vs mandatory criteria",
+          "status": "passed",
+          "duration_ms": 1.2975000000000136
+        },
+        {
+          "title": "requires purchase evidence and a reason without imposing a status sequence",
+          "status": "passed",
+          "duration_ms": 0.6340999999999894
+        },
+        {
+          "title": "bounds list requests and rejects duplicate or forged filter keys",
+          "status": "passed",
+          "duration_ms": 0.6885999999999513
+        },
+        {
+          "title": "rejects removed seller transfer and approval actions",
+          "status": "passed",
+          "duration_ms": 1.1744999999999663
+        },
+        {
+          "title": "does not expose database details in API errors",
+          "status": "passed",
+          "duration_ms": 7.182399999999916
+        }
+      ]
+    },
+    {
+      "file": "listing-privacy.spec.ts",
+      "tests": [
+        {
+          "title": "detects and removes phone format 0967.703.685",
+          "status": "passed",
+          "duration_ms": 20.52890000000002
+        },
+        {
+          "title": "detects and removes phone format 0777666968",
+          "status": "passed",
+          "duration_ms": 0.6934999999999718
+        },
+        {
+          "title": "detects and removes phone format +84 912 345 678",
+          "status": "passed",
+          "duration_ms": 0.4816000000000713
+        },
+        {
+          "title": "detects and removes phone format 090-123-4567",
+          "status": "passed",
+          "duration_ms": 0.27719999999999345
+        },
+        {
+          "title": "detects and removes phone format 84.912.345.678",
+          "status": "passed",
+          "duration_ms": 0.306699999999978
+        },
+        {
+          "title": "detects and removes phone format 0 912 345 678",
+          "status": "passed",
+          "duration_ms": 0.3630000000000564
+        },
+        {
+          "title": "detects and removes phone format 091 234 567",
+          "status": "passed",
+          "duration_ms": 0.34360000000003765
+        },
+        {
+          "title": "detects and removes phone format 0123 456 7890",
+          "status": "passed",
+          "duration_ms": 0.2381000000000313
+        },
+        {
+          "title": "drops contact or broker sentence: Liên hệ ngay Huân Nhà Đẹp 0967.703.685 xem căn nhà",
+          "status": "passed",
+          "duration_ms": 0.6257000000000517
+        },
+        {
+          "title": "drops contact or broker sentence: 🔹Liên Hệ: Đình Phương. 0777666968 hỗ trợ xem nhà",
+          "status": "passed",
+          "duration_ms": 1.267500000000041
+        },
+        {
+          "title": "drops contact or broker sentence: LIEN HE CHINH CHU ANH TUAN",
+          "status": "passed",
+          "duration_ms": 0.6466000000000349
+        },
+        {
+          "title": "drops contact or broker sentence: Liên hệ chính chủ anh Tuấn",
+          "status": "passed",
+          "duration_ms": 0.31560000000001764
+        },
+        {
+          "title": "drops contact or broker sentence: Zalo 09…",
+          "status": "passed",
+          "duration_ms": 0.28720000000009804
+        },
+        {
+          "title": "drops contact or broker sentence: LH: Tuấn",
+          "status": "passed",
+          "duration_ms": 0.19870000000003074
+        },
+        {
+          "title": "drops contact or broker sentence: L/H: Tuấn",
+          "status": "passed",
+          "duration_ms": 0.15260000000000673
+        },
+        {
+          "title": "drops contact or broker sentence: Gọi để xem nhà",
+          "status": "passed",
+          "duration_ms": 0.1795000000000755
+        },
+        {
+          "title": "drops contact or broker sentence: Call now",
+          "status": "passed",
+          "duration_ms": 0.2767999999999802
+        },
+        {
+          "title": "drops contact or broker sentence: Hotline",
+          "status": "passed",
+          "duration_ms": 0.16470000000003893
+        },
+        {
+          "title": "drops contact or broker sentence: SĐT: riêng",
+          "status": "passed",
+          "duration_ms": 0.15899999999999181
+        },
+        {
+          "title": "drops contact or broker sentence: sdt",
+          "status": "passed",
+          "duration_ms": 0.12460000000010041
+        },
+        {
+          "title": "drops contact or broker sentence: điện thoại",
+          "status": "passed",
+          "duration_ms": 0.12590000000000146
+        },
+        {
+          "title": "drops contact or broker sentence: ĐT: Tuấn",
+          "status": "passed",
+          "duration_ms": 0.11770000000001346
+        },
+        {
+          "title": "drops contact or broker sentence: Inbox ngay",
+          "status": "passed",
+          "duration_ms": 0.10840000000007421
+        },
+        {
+          "title": "drops contact or broker sentence: Nhắn tin",
+          "status": "passed",
+          "duration_ms": 0.10500000000001819
+        },
+        {
+          "title": "drops contact or broker sentence: Tư vấn miễn phí",
+          "status": "passed",
+          "duration_ms": 0.10490000000004329
+        },
+        {
+          "title": "drops contact or broker sentence: Hỗ trợ xem nhà",
+          "status": "passed",
+          "duration_ms": 0.1027000000000271
+        },
+        {
+          "title": "drops contact or broker sentence: Xem nhà miễn phí",
+          "status": "passed",
+          "duration_ms": 0.11059999999997672
+        },
+        {
+          "title": "drops contact or broker sentence: Môi giới",
+          "status": "passed",
+          "duration_ms": 0.10490000000004329
+        },
+        {
+          "title": "drops contact or broker sentence: Tìm nhà cứ để em lo",
+          "status": "passed",
+          "duration_ms": 0.1249000000000251
+        },
+        {
+          "title": "drops contact or broker sentence: Kiếm tiền là việc của anh chị, tìm nhà cứ để em lo",
+          "status": "passed",
+          "duration_ms": 0.155399999999986
+        },
+        {
+          "title": "drops contact or broker sentence: website",
+          "status": "passed",
+          "duration_ms": 0.11069999999995161
+        },
+        {
+          "title": "drops contact or broker sentence: fanpage",
+          "status": "passed",
+          "duration_ms": 0.10969999999997526
+        },
+        {
+          "title": "drops contact or broker sentence: youtube",
+          "status": "passed",
+          "duration_ms": 0.11239999999997963
+        },
+        {
+          "title": "drops contact or broker sentence: tiktok",
+          "status": "passed",
+          "duration_ms": 0.10410000000001673
+        },
+        {
+          "title": "drops contact or broker sentence: facebook",
+          "status": "passed",
+          "duration_ms": 0.1130999999999176
+        },
+        {
+          "title": "drops contact or broker sentence: Anh Tuấn hỗ trợ",
+          "status": "passed",
+          "duration_ms": 0.11649999999997362
+        },
+        {
+          "title": "drops contact or broker sentence: Chị Hoa giới thiệu",
+          "status": "passed",
+          "duration_ms": 0.11590000000001055
+        },
+        {
+          "title": "drops contact or broker sentence: Mr Smith",
+          "status": "passed",
+          "duration_ms": 0.11169999999992797
+        },
+        {
+          "title": "drops contact or broker sentence: Ms. Lan",
+          "status": "passed",
+          "duration_ms": 0.10180000000002565
+        },
+        {
+          "title": "drops contact or broker sentence: Chính chủ Tuấn bán",
+          "status": "passed",
+          "duration_ms": 0.12660000000005311
+        },
+        {
+          "title": "drops contact or broker sentence: CHÍNH CHỦ TUẤN",
+          "status": "passed",
+          "duration_ms": 0.10969999999997526
+        },
+        {
+          "title": "drops contact or broker sentence: Chinh chu Tuan",
+          "status": "passed",
+          "duration_ms": 0.11440000000004602
+        },
+        {
+          "title": "drops contact or broker sentence: Hiện tại tôi đang quản lý hơn 500 căn nhà phố, tư vấn tận tình, hỗ trợ pháp lý.",
+          "status": "passed",
+          "duration_ms": 0.15460000000007312
+        },
+        {
+          "title": "drops contact or broker sentence: Chuyên giỏ hàng chuyển nhượng",
+          "status": "passed",
+          "duration_ms": 0.11850000000004002
+        },
+        {
+          "title": "drops contact or broker sentence: Cập nhật giỏ hàng sơ cấp",
+          "status": "passed",
+          "duration_ms": 0.1108000000000402
+        },
+        {
+          "title": "drops contact or broker sentence: Nhận ký gửi bán cho thuê",
+          "status": "passed",
+          "duration_ms": 0.11040000000002692
+        },
+        {
+          "title": "drops contact or broker sentence: VÀ CÒN NHIỀU BĐS NHÀ & ĐẤT",
+          "status": "passed",
+          "duration_ms": 0.1371000000000322
+        },
+        {
+          "title": "drops contact or broker sentence: Xem nhà thực tế – làm việc trực tiếp",
+          "status": "passed",
+          "duration_ms": 0.1372000000000071
+        },
+        {
+          "title": "drops contact or broker sentence: Liên hệ. Đình Phương.",
+          "status": "passed",
+          "duration_ms": 0.11350000000004457
+        },
+        {
+          "title": "removes broker@example.test without leaving fragments",
+          "status": "passed",
+          "duration_ms": 0.3322000000000571
+        },
+        {
+          "title": "removes https://example.test/contact without leaving fragments",
+          "status": "passed",
+          "duration_ms": 0.2078000000000202
+        },
+        {
+          "title": "removes www.example.test without leaving fragments",
+          "status": "passed",
+          "duration_ms": 0.16239999999993415
+        },
+        {
+          "title": "removes example.vn without leaving fragments",
+          "status": "passed",
+          "duration_ms": 0.14999999999997726
+        },
+        {
+          "title": "removes @broker_name without leaving fragments",
+          "status": "passed",
+          "duration_ms": 0.14969999999993888
+        },
+        {
+          "title": "removes mid-paragraph contact sentences and keeps subsequent property facts",
+          "status": "passed",
+          "duration_ms": 0.22900000000004184
+        },
+        {
+          "title": "keeps clean property paragraphs, prices, measurements, legal status and locations",
+          "status": "passed",
+          "duration_ms": 0.5951000000000022
+        },
+        {
+          "title": "normalizes emoji bullets, separators and blank lines without removing property numbers",
+          "status": "passed",
+          "duration_ms": 0.4355000000000473
+        },
+        {
+          "title": "keeps the property portion of title Nhà 50m² - Liên hệ anh Tuấn 090-123-4567",
+          "status": "passed",
+          "duration_ms": 0.31370000000003984
+        },
+        {
+          "title": "keeps the property portion of title Nhà 50m² 0967.703.685",
+          "status": "passed",
+          "duration_ms": 0.11929999999995289
+        },
+        {
+          "title": "keeps the property portion of title Nhà 50m² - Zalo 09…",
+          "status": "passed",
+          "duration_ms": 0.08389999999997144
+        },
+        {
+          "title": "keeps the property portion of title Nhà 50m² broker@example.test",
+          "status": "passed",
+          "duration_ms": 0.057999999999992724
+        },
+        {
+          "title": "keeps the property portion of title Nhà 50m² https://example.test",
+          "status": "passed",
+          "duration_ms": 0.05299999999999727
+        },
+        {
+          "title": "hard guard rejects a detector hit in name",
+          "status": "passed",
+          "duration_ms": 1.4479000000000042
+        },
+        {
+          "title": "hard guard rejects a detector hit in description",
+          "status": "passed",
+          "duration_ms": 0.3170999999999822
+        },
+        {
+          "title": "hard guard rejects a detector hit in location",
+          "status": "passed",
+          "duration_ms": 0.34379999999998745
+        },
+        {
+          "title": "hard guard rejects a detector hit in quality_notes",
+          "status": "passed",
+          "duration_ms": 0.3199000000000751
+        },
+        {
+          "title": "CLI exits 1 before writing any preview when an output location contains contact data",
+          "status": "passed",
+          "duration_ms": 412.75379999999996
+        }
+      ]
+    },
+    {
+      "file": "location-filter.spec.ts",
+      "tests": [
+        {
+          "title": "drops city-level Ho Chi Minh City names (the whole catalogue)",
+          "status": "passed",
+          "duration_ms": 2.636199999999917
+        },
+        {
+          "title": "keeps district and area filters",
+          "status": "passed",
+          "duration_ms": 0.480199999999968
+        },
+        {
+          "title": "widens an exact figure (min = max) to ±20%",
+          "status": "passed",
+          "duration_ms": 1.7151000000003478
+        },
+        {
+          "title": "keeps real ranges and one-sided limits",
+          "status": "passed",
+          "duration_ms": 0.9981999999999971
+        }
+      ]
+    },
+    {
+      "file": "price-label.spec.ts",
+      "tests": [
+        {
+          "title": "formats catalogue prices so the guard reads them back exactly",
+          "status": "passed",
+          "duration_ms": 24.234899999999925
+        },
+        {
+          "title": "does not read Vietnamese words beginning with tr as triệu",
+          "status": "passed",
+          "duration_ms": 3.5036999999999807
+        },
+        {
+          "title": "allows the customer limit repeated as a limit",
+          "status": "passed",
+          "duration_ms": 11.678899999999999
+        },
+        {
+          "title": "still blocks invented ranges and prices",
+          "status": "passed",
+          "duration_ms": 2.272899999999936
+        },
+        {
+          "title": "allows prices from structured sources in the previous assistant turn",
+          "status": "passed",
+          "duration_ms": 0.8901999999999362
+        },
+        {
+          "title": "allows an honest no-match reply using the effective search limit",
+          "status": "passed",
+          "duration_ms": 1.3704000000000178
+        }
+      ]
+    },
+    {
+      "file": "profile-validation.spec.ts",
+      "tests": [
+        {
+          "title": "normalizes Vietnamese numbers and accepts E164 international numbers",
+          "status": "passed",
+          "duration_ms": 2.5416000000000167
+        },
+        {
+          "title": "accepts only editable fields and a valid profile version",
+          "status": "passed",
+          "duration_ms": 0.754099999999994
+        },
+        {
+          "title": "enforces password policy and confirmation before consuming a recovery link",
+          "status": "passed",
+          "duration_ms": 0.39020000000004984
+        }
+      ]
+    },
+    {
+      "file": "rag.spec.ts",
+      "tests": [
+        {
+          "title": "keeps a clean short description in one chunk with the required header",
+          "status": "passed",
+          "duration_ms": 25.420399999999972
+        },
+        {
+          "title": "uses one chunk through the 1200-character boundary",
+          "status": "passed",
+          "duration_ms": 2.266000000000531
+        },
+        {
+          "title": "splits long text without breaking words and overlaps complete sentences",
+          "status": "passed",
+          "duration_ms": 2.037600000000566
+        },
+        {
+          "title": "removes HTML, emoji bullets, PII, broker lines and price sentences",
+          "status": "passed",
+          "duration_ms": 0.7807000000002517
+        },
+        {
+          "title": "removes real-catalogue money clauses but keeps factual measurements",
+          "status": "passed",
+          "duration_ms": 1.133100000000013
+        },
+        {
+          "title": "adds only district aliases present in the listing text",
+          "status": "passed",
+          "duration_ms": 2.0398000000004686
+        },
+        {
+          "title": "joins a base URL, supports localhost without a key, and defaults to 1024 dimensions",
+          "status": "passed",
+          "duration_ms": 1.503299999999399
+        },
+        {
+          "title": "batches at 64 and sends dimensions only to OpenAI",
+          "status": "passed",
+          "duration_ms": 63.56829999999991
+        },
+        {
+          "title": "uses previous-result ids as a ranking hint instead of an eligibility filter",
+          "status": "passed",
+          "duration_ms": 10.804699999999684
+        },
+        {
+          "title": "merges vector and text ranks with reciprocal rank fusion",
+          "status": "passed",
+          "duration_ms": 1.0592999999998938
+        },
+        {
+          "title": "applies minimum and relative thresholds and limits two chunks per property",
+          "status": "passed",
+          "duration_ms": 0.6504000000004453
+        },
+        {
+          "title": "returns no answer below the threshold when full text found nothing",
+          "status": "passed",
+          "duration_ms": 0.31009999999969295
+        },
+        {
+          "title": "keeps full-text fallback and isolates vectors by model through ranked input",
+          "status": "passed",
+          "duration_ms": 0.9593000000004395
+        },
+        {
+          "title": "filters vector candidates to the current model while retaining text candidates",
+          "status": "passed",
+          "duration_ms": 0.5713000000005195
+        },
+        {
+          "title": "keeps citation numbers stable per property after a sold result is removed",
+          "status": "passed",
+          "duration_ms": 1.5402000000003682
+        },
+        {
+          "title": "orders by relevance and keeps the answer flag",
+          "status": "passed",
+          "duration_ms": 12.605800000000272
+        },
+        {
+          "title": "returns no answer when the model says no answer",
+          "status": "passed",
+          "duration_ms": 1.753700000000208
+        },
+        {
+          "title": "ignores duplicate and out-of-range entries without discarding valid results",
+          "status": "passed",
+          "duration_ms": 1.5609999999996944
+        },
+        {
+          "title": "falls back to thresholds for invalid output and timeout",
+          "status": "passed",
+          "duration_ms": 105.11710000000039
+        },
+        {
+          "title": "does not remove low-similarity candidates before reranking and caps listings at two chunks",
+          "status": "passed",
+          "duration_ms": 1.8716000000003987
+        },
+        {
+          "title": "skips only when both hash and model match",
+          "status": "passed",
+          "duration_ms": 0.35750000000007276
+        },
+        {
+          "title": "computes a mean vector and cosine ranking primitives",
+          "status": "passed",
+          "duration_ms": 0.7869000000000597
+        },
+        {
+          "title": "uses the deterministic rule fallback constraints",
+          "status": "passed",
+          "duration_ms": 0.44030000000020664
+        },
+        {
+          "title": "extracts a short reason without price and PII",
+          "status": "passed",
+          "duration_ms": 0.6320999999998094
+        },
+        {
+          "title": "keeps confident retrieval when the model rejects everything, only above the configured similarity",
+          "status": "passed",
+          "duration_ms": 1.4014999999999418
+        },
+        {
+          "title": "keeps \"thời gian\", \"gia đình\", \"chiều rộng\" and drops real price/broker clauses",
+          "status": "passed",
+          "duration_ms": 0.8996000000006461
+        }
+      ]
+    },
+    {
+      "file": "reports-http.spec.ts",
+      "tests": [
+        {
+          "title": "denies unauthenticated, customer and revoked staff sessions",
+          "status": "passed",
+          "duration_ms": 249.7613999999994
+        },
+        {
+          "title": "uses the staff token and normalized filters, never the system key",
+          "status": "passed",
+          "duration_ms": 35.95690000000104
+        },
+        {
+          "title": "rejects Sales ownership overrides before business RPCs",
+          "status": "passed",
+          "duration_ms": 44.401200000000244
+        },
+        {
+          "title": "rejects duplicate filters, fake score writes and unsupported pagination",
+          "status": "passed",
+          "duration_ms": 65.97040000000015
+        },
+        {
+          "title": "preserves DB authorization checks and reports missing migration clearly",
+          "status": "passed",
+          "duration_ms": 27.375200000000405
+        },
+        {
+          "title": "registers options and exposes no business mutations or export endpoint",
+          "status": "passed",
+          "duration_ms": 29.058600000000297
+        }
+      ]
+    },
+    {
+      "file": "reports.spec.ts",
+      "tests": [
+        {
+          "title": "uses Vietnam date boundaries for defaults and presets",
+          "status": "passed",
+          "duration_ms": 27.90859999999998
+        },
+        {
+          "title": "rejects incomplete, normalized or unbounded date ranges: date_from=2026-10-01",
+          "status": "passed",
+          "duration_ms": 0.7978999999999132
+        },
+        {
+          "title": "rejects incomplete, normalized or unbounded date ranges: date_from=&date_to=",
+          "status": "passed",
+          "duration_ms": 0.3686999999999898
+        },
+        {
+          "title": "rejects incomplete, normalized or unbounded date ranges: date_from=2025-02-29&date_to=2025-03-01",
+          "status": "passed",
+          "duration_ms": 0.2758999999999787
+        },
+        {
+          "title": "rejects incomplete, normalized or unbounded date ranges: date_from=2026-10-27&date_to=2026-10-27",
+          "status": "passed",
+          "duration_ms": 0.24860000000001037
+        },
+        {
+          "title": "rejects incomplete, normalized or unbounded date ranges: date_from=2026-10-02&date_to=2026-10-01",
+          "status": "passed",
+          "duration_ms": 0.27710000000001855
+        },
+        {
+          "title": "rejects incomplete, normalized or unbounded date ranges: date_from=2000-01-01&date_to=2026-10-01",
+          "status": "passed",
+          "duration_ms": 0.21249999999997726
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: q=anything",
+          "status": "passed",
+          "duration_ms": 0.7205000000000155
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: status=UNKNOWN",
+          "status": "passed",
+          "duration_ms": 0.2558999999999969
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: temperature=UNKNOWN",
+          "status": "passed",
+          "duration_ms": 0.2980000000000018
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: archived=unknown",
+          "status": "passed",
+          "duration_ms": 0.16380000000003747
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: sales_id=other",
+          "status": "passed",
+          "duration_ms": 0.3147999999999911
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: status=NEW&status=LOST",
+          "status": "passed",
+          "duration_ms": 0.1471000000000231
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: lead_score=100",
+          "status": "passed",
+          "duration_ms": 0.09209999999995944
+        },
+        {
+          "title": "rejects unknown fields or invalid selections: date_from=2026-10-01&date_from=2026-10-02&date_to=2026-10-26",
+          "status": "passed",
+          "duration_ms": 0.2055000000000291
+        },
+        {
+          "title": "keeps all archived data by default and does not send another Sales filter for Sales",
+          "status": "passed",
+          "duration_ms": 1.4238000000000284
+        },
+        {
+          "title": "updates relative presets across Vietnam midnight while retaining explicit historical ranges",
+          "status": "passed",
+          "duration_ms": 0.9536000000000513
+        }
+      ]
+    },
+    {
+      "file": "request-log.spec.ts",
+      "tests": [
+        {
+          "title": "prices a known OpenAI model from the built-in table without any env",
+          "status": "passed",
+          "duration_ms": 5.6580000000000155
+        },
+        {
+          "title": "lets env override the table when prices change",
+          "status": "passed",
+          "duration_ms": 0.7735000000000127
+        },
+        {
+          "title": "is zero for local models that are not in the table",
+          "status": "passed",
+          "duration_ms": 1.0009000000000015
+        },
+        {
+          "title": "never calls Supabase while VITEST is set (no live rows from test runs)",
+          "status": "passed",
+          "duration_ms": 65.56060000000002
+        }
+      ]
+    },
+    {
+      "file": "sales-database.spec.ts",
+      "tests": [
+        {
+          "title": "preserves the existing Sales lead detail function",
+          "status": "passed",
+          "duration_ms": 37.23980000000029
+        },
+        {
+          "title": "lists only Sales and searches literal names/email with pagination and status filters",
+          "status": "passed",
+          "duration_ms": 46.60649999999987
+        },
+        {
+          "title": "denies every management operation to non-Admin fa110000-0000-4000-8000-000000000003",
+          "status": "passed",
+          "duration_ms": 53.25370000000021
+        },
+        {
+          "title": "denies every management operation to non-Admin fa110000-0000-4000-8000-000000000002",
+          "status": "passed",
+          "duration_ms": 43.45039999999972
+        },
+        {
+          "title": "denies stale Admin claims after current trusted role changes",
+          "status": "passed",
+          "duration_ms": 20.42750000000069
+        },
+        {
+          "title": "does not expose private history or state to direct anon access",
+          "status": "passed",
+          "duration_ms": 13.970099999999547
+        },
+        {
+          "title": "does not expose private history or state to direct authenticated access",
+          "status": "passed",
+          "duration_ms": 19.366899999999987
+        },
+        {
+          "title": "denies anonymous RPC access",
+          "status": "passed",
+          "duration_ms": 7.4859000000005835
+        },
+        {
+          "title": "never edits or suspends non-Sales identity fa110000-0000-4000-8000-000000000001",
+          "status": "passed",
+          "duration_ms": 12.042699999999968
+        },
+        {
+          "title": "never edits or suspends non-Sales identity fa110000-0000-4000-8000-000000000003",
+          "status": "passed",
+          "duration_ms": 7.0492999999996755
+        },
+        {
+          "title": "updates profile atomically and keeps the existing user-directory synchronization",
+          "status": "passed",
+          "duration_ms": 27.454399999999623
+        },
+        {
+          "title": "rejects stale management versions without an extra audit row",
+          "status": "passed",
+          "duration_ms": 24.16989999999987
+        },
+        {
+          "title": "detects a concurrent Sales self-profile edit using the profile version",
+          "status": "passed",
+          "duration_ms": 21.948599999999715
+        },
+        {
+          "title": "suspends immediately and retains old session revocation after reactivation",
+          "status": "passed",
+          "duration_ms": 45.15480000000025
+        },
+        {
+          "title": "requires a reason even for direct authenticated RPC calls",
+          "status": "passed",
+          "duration_ms": 7.938900000000103
+        },
+        {
+          "title": "rejects forbidden role fields at the database boundary",
+          "status": "passed",
+          "duration_ms": 7.938000000000102
+        },
+        {
+          "title": "creates inactive staff and writes profile plus actor audit in the Auth transaction",
+          "status": "passed",
+          "duration_ms": 25.60609999999997
+        },
+        {
+          "title": "rejects provisioning an already active identity or a forged creator",
+          "status": "passed",
+          "duration_ms": 15.194099999999708
+        },
+        {
+          "title": "finishes create once and never reactivates an account on a later retry",
+          "status": "passed",
+          "duration_ms": 31.978399999999965
+        },
+        {
+          "title": "allows another Admin to activate an interrupted creation through normal status management",
+          "status": "passed",
+          "duration_ms": 19.95800000000054
+        },
+        {
+          "title": "paginates history and avoids no-op change events",
+          "status": "passed",
+          "duration_ms": 147.00690000000031
+        }
+      ]
+    },
+    {
+      "file": "sales-http.spec.ts",
+      "tests": [
+        {
+          "title": "rejects unauthenticated, customer, admin write and invalid origin requests",
+          "status": "passed",
+          "duration_ms": 169.20709999999963
+        },
+        {
+          "title": "forwards the session token and allows only admin to filter another Sales",
+          "status": "passed",
+          "duration_ms": 55.975000000000364
+        },
+        {
+          "title": "rejects score/transfer fields before calling database",
+          "status": "passed",
+          "duration_ms": 33.29270000000088
+        },
+        {
+          "title": "preserves ownership, terminal lock and concurrent-update errors from DB",
+          "status": "passed",
+          "duration_ms": 68.95440000000053
+        },
+        {
+          "title": "enforces property ownership before reading storage and exposes no property mutations",
+          "status": "passed",
+          "duration_ms": 34.233799999999974
+        }
+      ]
+    },
+    {
+      "file": "sales-suggestions.spec.ts",
+      "tests": [
+        {
+          "title": "maps a current ward listing to its former district",
+          "status": "passed",
+          "duration_ms": 6.874899999999911
+        },
+        {
+          "title": "scores primary territory, ownership and load deterministically",
+          "status": "passed",
+          "duration_ms": 3.5879999999999654
+        }
+      ]
+    },
+    {
+      "file": "sales-validation.spec.ts",
+      "tests": [
+        {
+          "title": "normalizes internal staff contact details",
+          "status": "passed",
+          "duration_ms": 3.76400000000001
+        },
+        {
+          "title": "rejects forged role on create",
+          "status": "passed",
+          "duration_ms": 0.8683000000000902
+        },
+        {
+          "title": "rejects forged app_metadata on create",
+          "status": "passed",
+          "duration_ms": 0.3686999999999898
+        },
+        {
+          "title": "rejects forged active on create",
+          "status": "passed",
+          "duration_ms": 0.3068000000000666
+        },
+        {
+          "title": "rejects forged user_id on create",
+          "status": "passed",
+          "duration_ms": 0.22529999999994743
+        },
+        {
+          "title": "requires a valid request key and a matching initial password",
+          "status": "passed",
+          "duration_ms": 0.4096000000000686
+        },
+        {
+          "title": "requires both concurrency versions and a reason for profile updates",
+          "status": "passed",
+          "duration_ms": 0.47649999999998727
+        },
+        {
+          "title": "does not accept email or role changes through profile updates",
+          "status": "passed",
+          "duration_ms": 0.211400000000026
+        },
+        {
+          "title": "rejects invalid filter page=0",
+          "status": "passed",
+          "duration_ms": 0.5439999999999827
+        },
+        {
+          "title": "rejects invalid filter pageSize=51",
+          "status": "passed",
+          "duration_ms": 0.25689999999997326
+        },
+        {
+          "title": "rejects invalid filter status=Admin",
+          "status": "passed",
+          "duration_ms": 0.11519999999995889
+        },
+        {
+          "title": "rejects invalid filter q=x&q=y",
+          "status": "passed",
+          "duration_ms": 0.09109999999998308
+        },
+        {
+          "title": "rejects invalid filter role=Sales",
+          "status": "passed",
+          "duration_ms": 0.09470000000010259
+        },
+        {
+          "title": "accepts search and active state together",
+          "status": "passed",
+          "duration_ms": 0.18589999999994689
+        }
+      ]
+    },
+    {
+      "file": "sales.spec.ts",
+      "tests": [
+        {
+          "title": "accepts backdated activity and rejects future/local dates",
+          "status": "passed",
+          "duration_ms": 3.5925999999999476
+        },
+        {
+          "title": "rejects injected scores, arbitrary actions and duplicate properties",
+          "status": "passed",
+          "duration_ms": 0.5062999999998965
+        },
+        {
+          "title": "requires revision and reason to edit/cancel, never accepts a replacement author",
+          "status": "passed",
+          "duration_ms": 0.49919999999997344
+        },
+        {
+          "title": "reuses M04 needs and result validation without permitting assignment/score edits",
+          "status": "passed",
+          "duration_ms": 0.7722999999999729
+        },
+        {
+          "title": "validates filters per resource and bounds page sizes",
+          "status": "passed",
+          "duration_ms": 1.2801999999999225
+        }
+      ]
+    }
+  ]
+}

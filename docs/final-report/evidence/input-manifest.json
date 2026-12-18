@@ -1,0 +1,14 @@
+{
+  "report_sha256": "8c160676b72691844a4d5699716b6728337f1b14483aede20bbacd10dd253a14",
+  "srs_sha256": "8d23e3040ec6b29831eec1202c0a58c07c2b53ad79e5e87971dcb789bb341abe",
+  "source": "Bao_cao_TLCN_TERAVA_TiengViet.docx",
+  "observed_source_sha256_at_final_check": "6d78f0766fe25a5aa969043fba3b617c2c376a0da72a6c0fb2fff088bd3d54f9",
+  "source_content_equivalent_to_initial_snapshot": true,
+  "source_changed_zip_parts": [
+    "word/footnotes.xml",
+    "word/endnotes.xml",
+    "word/settings.xml",
+    "docProps/core.xml",
+    "docProps/app.xml"
+  ]
+}

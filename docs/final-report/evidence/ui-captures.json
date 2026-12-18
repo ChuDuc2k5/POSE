@@ -1,0 +1,80 @@
+[
+  {
+    "file": "web-home.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "1cf744a806aa2cb42a7a8979c3ec245a1f52b9061e3f0362eaae05eb76d8577d",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "web-catalog.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "dc254bd81c7079c111391b3f50443b2652d3523d7d9af29c9cf38089a36eee7d",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "web-detail.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "bce20077e3a50c17cb00805424dc3fbc981490fe144da6a872ce39f7922ccdea",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "web-ai-full.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "ccfb4e0cbd81746195ad6c597a8f9933aff1177c5feab438abcb943def4ba685",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-admin-catalog.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "26c9b5b233d07e5146b415fc4ae865422e92aba86c67c7f9220336a9ceda1d09",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-admin-leads.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "2aa248498e84f9873e9e735ea8f6dd4a33fd4e9a821ff413d3da1643641c0e56",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-admin-reports.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "9ac7e299bc163eb0d7b1319eb84f0b6d947dfaf3dfd67770606c4318bffc12f0",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-admin-appointments.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "43f76b4c410b106fa0de7f1af289ddf37d23b2380e3c167bc4392188e8ca5651",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-admin-ai.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "52a87cab143a088602c7ed0511bf228cfb5dc56e16365bd2da32a8ca86909304",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-sales-workspace.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "8b4ecf3da465ed1630017969e5c08eb970ec7de316c730829784c3710956d291",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-sales-leads.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "c1bf0481c679573bd7cd557b2a4ea0b1eb4b45fbeee23bb3798fcc9775cdfdd4",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-sales-appointments.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "fb0a4bd43a7c7be9c61d78f59e91a999c07bd7f36ed94a9fefade250fb67eee4",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  },
+  {
+    "file": "ui-sales-reports.jpg",
+    "capture_date": "2026-12-11",
+    "sha256": "02ee37439fdd97a5750bc04591c04f9c292ec80d07dc13f75686fde2bb11dfda",
+    "kind": "actual deployed UI; read-only observation; no cursor overlay"
+  }
+]

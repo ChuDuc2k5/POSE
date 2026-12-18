@@ -1,0 +1,19 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+g [shape=box,label="«actor»
+Guest"]; u [shape=box,label="«actor»
+User"];
+subgraph cluster_g {label="Khám phá và dịch vụ cá nhân";fontname="Arial";fontsize=21;
+a [shape=ellipse,label="Tìm / lọc danh mục"];b [shape=ellipse,label="Xem chi tiết BĐS"];
+c [shape=ellipse,label="Gửi yêu cầu tư vấn"];d [shape=ellipse,label="Hội thoại có ngữ cảnh"];
+e [shape=ellipse,label="Đăng ký / đăng nhập"];f [shape=ellipse,label="Quản lý hồ sơ cá nhân"];
+h [shape=ellipse,label="Lưu / bỏ lưu yêu thích"];i [shape=ellipse,label="Theo dõi yêu cầu của mình"];
+j [shape=ellipse,label="Xác nhận / hủy đề nghị AI"];k [shape=ellipse,label="Điền biểu mẫu đặt lịch AI"];
+}
+g -> {a b c d e} [dir=none];u -> {a b c d f h i j k} [dir=none];
+j -> d [style=dashed,arrowhead=open,label="«extend»
+[có đề nghị chờ]"];
+k -> d [style=dashed,arrowhead=open,label="«extend»
+[yêu cầu xem nhà]"];
+
+}

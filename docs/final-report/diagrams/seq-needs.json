@@ -1,0 +1,56 @@
+{
+  "title": "Trích xuất nhu cầu khách hàng",
+  "participants": [
+    "AiService",
+    "LLM adapter",
+    "Extraction / Score",
+    "PostgreSQL / RPC"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "extractNeedsAfterReply"
+    ],
+    [
+      1,
+      1,
+      "NeedsV1Schema: tối đa 8 mục"
+    ],
+    [
+      1,
+      2,
+      "Giá trị và câu căn cứ"
+    ],
+    [
+      2,
+      2,
+      "Kiểm tra kiểu, căn cứ, phủ định"
+    ],
+    [
+      2,
+      2,
+      "Giữ trường đã được người dùng xác nhận"
+    ],
+    [
+      2,
+      2,
+      "scoreNeeds theo BR-04.v1"
+    ],
+    [
+      0,
+      3,
+      "pose_system_ai_commit_chat"
+    ],
+    [
+      3,
+      3,
+      "Lưu theo phiên / quyền và trạng thái"
+    ],
+    [
+      3,
+      0,
+      "Phiên cập nhật / lỗi ghi"
+    ]
+  ]
+}

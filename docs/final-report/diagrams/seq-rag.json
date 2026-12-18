@@ -1,0 +1,61 @@
+{
+  "title": "Truy xuất dữ liệu RAG",
+  "participants": [
+    "AiService",
+    "RetrievalService",
+    "Embedding / LLM",
+    "PostgreSQL KB"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "search(question, filters, context)"
+    ],
+    [
+      1,
+      2,
+      "Embedding câu hỏi nếu có cấu hình"
+    ],
+    [
+      2,
+      1,
+      "Vector đúng model và số chiều"
+    ],
+    [
+      1,
+      3,
+      "pose_system_search_knowledge"
+    ],
+    [
+      3,
+      3,
+      "Lọc nguồn; vector + toàn văn"
+    ],
+    [
+      3,
+      1,
+      "Ứng viên và hai thứ hạng"
+    ],
+    [
+      1,
+      1,
+      "RRF; ngưỡng; giới hạn mỗi nguồn"
+    ],
+    [
+      1,
+      2,
+      "Rerank khi nhánh xử lý yêu cầu"
+    ],
+    [
+      2,
+      1,
+      "Điểm liên quan / lỗi để dùng dự phòng"
+    ],
+    [
+      1,
+      0,
+      "Đoạn ngữ cảnh và nguồn đánh số"
+    ]
+  ]
+}

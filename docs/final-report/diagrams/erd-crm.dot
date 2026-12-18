@@ -1,0 +1,16 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+node [shape=record,fontsize=19];edge[fontsize=13];
+cust [label="{customers|PK id}"];
+lead [label="{leads|PK id · FK customer_id}"];
+assignment [label="{lead_assignments|PK id · FK lead_id|FK sales_id}"];
+staff [label="{users|PK id}"];
+inquiry [label="{property_inquiries|PK id · FK property_id|FK customer_id · FK lead_id}"];
+property [label="{property_products|PK id}"];
+appointment [label="{appointments|PK id · FK lead_id|FK customer_id · FK sales_id}"];
+cust->lead[label="1 : 0..*"];lead->assignment[label="1 : 0..*"];staff->assignment[label="1 : 0..*"];lead->appointment[label="0..1 : 0..*"];staff->appointment[label="0..1 : 0..*"];
+property->inquiry[label="0..1 : 0..*"];cust->inquiry[label="0..1 : 0..*"];lead->inquiry[label="0..1 : 0..*"];
+property->appointment[style=dashed,label="property_id
+(nghiệp vụ)"];
+
+}

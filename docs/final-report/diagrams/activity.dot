@@ -1,0 +1,22 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.35", ranksep="0.5", fontname="Arial"]; node [fontname="Arial", fontsize=17, color="#334155", penwidth=1.3, style="filled", fillcolor="#f4f7fb", margin="0.12"]; edge [fontname="Arial", fontsize=13, color="#475569", arrowsize=0.7];
+
+start [shape=circle,label="",width=.15,fillcolor="#111827"];
+input [shape=box,style="rounded,filled",label="Nhận câu hỏi và xác định phiên"];
+valid [shape=diamond,label="Đầu vào hợp lệ?"];
+deny [shape=box,style="rounded,filled",label="Trả lỗi / yêu cầu đăng nhập"];
+scope [shape=diamond,label="Trong chủ đề BĐS?"];
+clarify [shape=box,style="rounded,filled",label="Hỏi làm rõ / trả lời giới hạn"];
+retrieve [shape=box,style="rounded,filled",label="Danh mục có cấu trúc / RAG
+Giữ tiêu chí và ngữ cảnh sản phẩm"];
+action [shape=diamond,label="Có yêu cầu thao tác?"];
+agent [shape=box,style="rounded,filled",label="Agent: tối đa 4 bước
+Kiểm tra tên và tham số công cụ"];
+answer [shape=box,style="rounded,filled",label="Sinh phản hồi có cấu trúc"];
+guard [shape=box,style="rounded,filled",label="Chuẩn hóa nguồn / kiểm tra đầu ra
+Sinh lại một lần nếu vi phạm"];
+pending [shape=box,style="rounded,filled",label="Trả phản hồi, nguồn và đề nghị
+Chờ người dùng xác nhận trước ghi"];
+end [shape=doublecircle,label="",width=.18,fillcolor="#111827"];
+start->input->valid;valid->deny[label="Không"];valid->scope[label="Có"];scope->clarify[label="Không / thiếu tiêu chí"];scope->retrieve[label="Có"];retrieve->action;action->agent[label="Có"];action->answer[label="Không"];{agent answer}->guard->pending->end;{deny clarify}->end;
+
+}

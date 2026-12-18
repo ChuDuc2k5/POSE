@@ -1,0 +1,56 @@
+{
+  "title": "Cập nhật trạng thái Lead",
+  "participants": [
+    "Sales / Admin",
+    "Lead handler",
+    "pose_lead_mutate",
+    "PostgreSQL"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "action=status; version; reason"
+    ],
+    [
+      1,
+      1,
+      "Phiên, Origin và schema hợp lệ"
+    ],
+    [
+      1,
+      2,
+      "RPC bằng access token nhân viên"
+    ],
+    [
+      2,
+      3,
+      "Khóa Lead; kiểm tra assignment / version"
+    ],
+    [
+      3,
+      2,
+      "Dữ liệu hiện hành"
+    ],
+    [
+      2,
+      2,
+      "Kiểm tra trạng thái và dữ liệu bắt buộc"
+    ],
+    [
+      2,
+      3,
+      "Ghi trạng thái, tăng version, lịch sử"
+    ],
+    [
+      2,
+      1,
+      "Kết quả / 40001 / 42501"
+    ],
+    [
+      1,
+      0,
+      "Thành công / 409 tải lại / 403"
+    ]
+  ]
+}
