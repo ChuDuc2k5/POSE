@@ -29,4 +29,16 @@ const ids = await publishedPropertyIds(
     ),
 );
 assert.deepEqual(ids, ['published']);
+
+const requested = [];
+const paged = await publishedPropertyIds(async (url) => {
+  requested.push(String(url));
+  const page = Number(new URL(String(url)).searchParams.get('page'));
+  const count = page === 1 ? 50 : 3;
+  const items = Array.from({ length: count }, (_, index) => ({ id: `p${page}-${index}`, publication: 'Published' }));
+  return new Response(JSON.stringify({ items, total: 53 }), { status: 200 });
+});
+assert.equal(paged.length, 53);
+assert.equal(requested.length, 2);
+assert.match(requested[0], /\/api\/catalog\/properties\?page=1&pageSize=50$/);
 console.log('SEO/security unit checks passed');
