@@ -7,6 +7,7 @@ import * as actions from './auth-action.handlers.js';
 import * as confirmation from './confirm.handlers.js';
 import * as refresh from './refresh.handlers.js';
 import * as google from './google.handlers.js';
+import * as mobile from './mobile-auth.handlers.js';
 
 // Handlers enforce session, role and origin checks to preserve existing error responses.
 @Controller()
@@ -54,5 +55,14 @@ export class AuthCookieController {
   @Public()
   refresh(@Req() request: Request, @Res() response: Response) {
     return dispatch(request, response, refresh.GET);
+  }
+}
+
+@Controller()
+export class MobileAuthController {
+  @Post('auth/mobile/:action')
+  @Public()
+  submit(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, mobile.POST);
   }
 }

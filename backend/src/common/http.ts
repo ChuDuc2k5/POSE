@@ -51,8 +51,14 @@ export function frontendOrigins() {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+export function isMobileClient(request: WebRequest) {
+  return request.headers.get('x-pose-client')?.toLowerCase() === 'mobile';
+}
 export function validOrigin(request: WebRequest) {
-  return frontendOrigins().includes(request.headers.get('origin') || '');
+  const origin = request.headers.get('origin');
+  if (origin !== null) return frontendOrigins().includes(origin);
+  // OWASP's custom-request-header CSRF defence applies because cross-site pages fail CORS preflight.
+  return isMobileClient(request);
 }
 export function trustedProxy(address: string | undefined) {
   const trusted = (process.env.TRUSTED_PROXY_IPS || '127.0.0.1,::1,::ffff:127.0.0.1').split(',').map((s) => s.trim());

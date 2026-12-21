@@ -27,6 +27,26 @@
 
 ## Project setup
 
+## Mobile client
+
+Native clients identify themselves with `X-POSE-Client: mobile` and send Supabase access tokens as `Authorization: Bearer <access-token>`. The mobile endpoints do not use cookies:
+
+```http
+POST /api/auth/mobile/signin
+{"email":"user@example.com","password":"your-password"}
+
+POST /api/auth/mobile/google
+{"idToken":"<Google ID token>","nonce":"<optional nonce>","acceptTerms":true}
+
+POST /api/auth/mobile/refresh
+{"refreshToken":"<refresh token>"}
+
+POST /api/auth/mobile/signout
+Authorization: Bearer <access-token>
+```
+
+The first three endpoints return `accessToken`, `refreshToken`, `expiresIn`, `role`, and `user` (`id`, `email`, and `name`). Only `User` and `Sales` accounts can receive mobile tokens. For Google sign-in, the Supabase Google provider must list the app's Android and iOS OAuth client IDs under Authorized Client IDs so that `signInWithIdToken` accepts the ID token.
+
 ```bash
 $ npm install
 ```
