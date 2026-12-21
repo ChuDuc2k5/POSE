@@ -1,5 +1,9 @@
 import Link from 'next/link';
-export const metadata = { title: 'Khôi phục tài khoản | TERAVA', referrer: 'no-referrer' as const };
+export const metadata = {
+  title: 'Khôi phục tài khoản | TERAVA',
+  referrer: 'no-referrer' as const,
+  robots: { index: false, follow: false },
+};
 export default function RecoveryCallback() {
   return (
     <main className="account-page">

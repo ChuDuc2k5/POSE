@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { Brand } from '@/components/brand';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Điều khoản sử dụng | TERAVA', alternates: { canonical: '/terms' } };
 export default function Terms() {
   return (
     <main className="terms-page container">

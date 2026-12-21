@@ -3,7 +3,7 @@ import { PropertyBrowser } from '@/components/property-browser';
 import { publicPageSession } from '@/lib/page-session';
 import { AiChatPage } from '@/components/ai-chat-provider';
 
-export const metadata: Metadata = { title: 'Khám phá bất động sản | TERAVA' };
+export const metadata: Metadata = { title: 'Khám phá bất động sản | TERAVA', alternates: { canonical: '/properties' } };
 export default async function PropertiesPage({
   searchParams,
 }: {

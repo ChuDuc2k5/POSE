@@ -6,6 +6,26 @@ import { PropertyDetail } from '@/components/property-detail';
 import type { PublicProperty } from '@/lib/discovery';
 import { AiChatPage } from '@/components/ai-chat-provider';
 import { PropertyCard } from '@/components/property-card';
+import type { Metadata } from 'next';
+import { siteUrl } from '@/lib/site';
+import { cache } from 'react';
+
+type PublicMedia = {
+  id: string;
+  name: string;
+  media_type: 'Image' | 'Document';
+  sort_order: number;
+  visible?: boolean;
+  removed?: boolean;
+  url?: string;
+};
+
+const getProperty = cache(async (id: string) => {
+  const response = await backendFetch(`/api/catalog/properties/${id}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Chưa thể tải chi tiết sản phẩm.');
+  return (await response.json()) as { item: PublicProperty; media: PublicMedia[] };
+});
 
 function SimilarProperties({ items }: { items: PublicProperty[] }) {
   if (!items.length) return null;
@@ -22,7 +42,38 @@ function SimilarProperties({ items }: { items: PublicProperty[] }) {
 }
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Chi tiết bất động sản | TERAVA' };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const fallback: Metadata = {
+    title: 'Chi tiết bất động sản | TERAVA',
+    alternates: { canonical: `/properties/${id}` },
+  };
+  if (!uuidPattern.test(id)) return fallback;
+  try {
+    const property = await getProperty(id);
+    if (!property) return fallback;
+    const { item, media } = property;
+    const cover = Array.isArray(media)
+      ? media.find((entry) => entry.media_type === 'Image' && entry.visible !== false && !entry.removed)
+      : undefined;
+    const image = cover
+      ? { url: `${siteUrl()}/api/catalog/media/${cover.id}?public=true`, alt: item.name }
+      : { url: `${siteUrl()}/opengraph-image`, width: 1200, height: 630, alt: 'TERAVA Real Estate' };
+    return {
+      title: `${item.name} | TERAVA`,
+      description: typeof item.description === 'string' ? item.description.slice(0, 160) : undefined,
+      alternates: { canonical: `/properties/${id}` },
+      openGraph: {
+        title: `${item.name} | TERAVA`,
+        description: typeof item.description === 'string' ? item.description.slice(0, 160) : undefined,
+        url: `${siteUrl()}/properties/${id}`,
+        images: [image],
+      },
+    };
+  } catch {
+    return fallback;
+  }
+}
 export default async function PropertyPage({
   params,
   searchParams,
@@ -32,10 +83,9 @@ export default async function PropertyPage({
 }) {
   const { id } = await params;
   if (!uuidPattern.test(id)) notFound();
-  const response = await backendFetch(`/api/catalog/properties/${id}`);
-  if (response.status === 404) notFound();
-  if (!response.ok) throw new Error('Chưa thể tải chi tiết sản phẩm.');
-  const { item, media } = await response.json();
+  const property = await getProperty(id);
+  if (!property) notFound();
+  const { item, media } = property;
   const similarResponse = await backendFetch(`/api/properties/${id}/similar`);
   const similar = similarResponse.ok ? (await similarResponse.json()).items || [] : [];
   const session = await publicPageSession(`/properties/${id}`);

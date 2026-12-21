@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { AuthForm } from '@/components/auth-form';
 import { redirectSignedInUser } from '@/lib/page-session';
-export const metadata: Metadata = { title: 'Đăng nhập | TERAVA' };
+export const metadata: Metadata = { title: 'Đăng nhập | TERAVA', alternates: { canonical: '/sign-in' } };
 const oauthErrors: Record<string, string> = {
   cancelled: 'Bạn đã hủy hoặc chưa cho phép đăng nhập Google. Bạn có thể thử lại.',
   expired: 'Phiên đăng nhập Google đã hết hạn hoặc không hợp lệ. Vui lòng bắt đầu lại.',

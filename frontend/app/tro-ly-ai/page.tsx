@@ -8,6 +8,7 @@ import { uuidPattern } from '@/lib/catalog';
 export const metadata: Metadata = {
   title: 'Trợ lý AI TERAVA | Tìm bất động sản',
   description: 'Trò chuyện với trợ lý AI TERAVA để tìm bất động sản phù hợp.',
+  alternates: { canonical: '/tro-ly-ai' },
 };
 
 export default async function AiChatPageRoute({

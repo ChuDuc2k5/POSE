@@ -16,6 +16,11 @@ import { AiChatProvider } from '@/components/ai-chat-provider';
 import { EmailSession } from '@/components/email-session';
 import { ToastViewport } from '@/components/ui/toast';
 import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
+import { siteUrl, absoluteSiteUrl } from '@/lib/site';
+
+const title = 'TERAVA Real Estate | Nền tảng bất động sản, dữ liệu & AI';
+const description =
+  'TERAVA Real Estate kết nối danh mục bất động sản cao cấp, khách hàng và đội ngũ tư vấn trong một không gian làm việc thống nhất.';
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: '--font-ui',
@@ -32,9 +37,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'TERAVA Real Estate | Nền tảng bất động sản, dữ liệu & AI',
-  description:
-    'TERAVA Real Estate kết nối danh mục bất động sản cao cấp, khách hàng và đội ngũ tư vấn trong một không gian làm việc thống nhất.',
+  metadataBase: new URL(`${siteUrl()}/`),
+  title,
+  description,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'vi_VN',
+    siteName: 'TERAVA',
+    title,
+    description,
+    url: siteUrl(),
+    images: [{ url: absoluteSiteUrl('/og/terava-og.png'), width: 1200, height: 630, alt: 'TERAVA bất động sản và AI' }],
+  },
+  twitter: { card: 'summary_large_image', title, description, images: [absoluteSiteUrl('/og/terava-og.png')] },
   icons: {
     icon: [
       { url: '/brand/favicon.svg', type: 'image/svg+xml' },
