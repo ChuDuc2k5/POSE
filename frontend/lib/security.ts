@@ -21,7 +21,7 @@ export function contentSecurityPolicy(isDevelopment = process.env.NODE_ENV === '
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
-    "media-src 'self' blob: data:",
+    "media-src 'self' blob: data: https:",
     `connect-src ${connectSources.join(' ')}`,
     "worker-src 'self' blob:",
   ].join('; ');
