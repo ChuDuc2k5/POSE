@@ -47,9 +47,28 @@ Authorization: Bearer <access-token>
 
 The first three endpoints return `accessToken`, `refreshToken`, `expiresIn`, `role`, and `user` (`id`, `email`, and `name`). Only `User` and `Sales` accounts can receive mobile tokens. For Google sign-in, the Supabase Google provider must list the app's Android and iOS OAuth client IDs under Authorized Client IDs so that `signInWithIdToken` accepts the ID token.
 
+Mobile data endpoints use the same Bearer header and never require cookies:
+
+```http
+GET /api/notifications?kind=appointment&limit=20&cursor=<cursor>
+POST /api/notifications/:id/read
+POST /api/notifications/read-all
+DELETE /api/notifications/:id
+POST /api/notifications/devices
+DELETE /api/notifications/devices
+GET /api/customer/appointments?scope=upcoming&page=1
+GET /api/customer/appointments/:id
+POST /api/customer/appointments/:id/cancel
+GET /api/sales/summary
+```
+
+Notifications have kinds `appointment`, `lead`, `inquiry`, `property`, and `system`. Each item includes a `data` object; its `screen` and `id` values identify the screen and record the app should open. Device registration accepts `{ "token": "<FCM token>", "platform": "android" | "ios" }`. `FIREBASE_SERVICE_ACCOUNT` is an optional base64-encoded Firebase service-account JSON value. Without it, notifications remain available in-app and are marked as skipped for push delivery.
+
 ```bash
 $ npm install
 ```
+
+Conversations are available to `User` and `Sales` accounts at `/api/conversations`; use `/api/conversations/:id/messages` for text, property, and appointment messages, and `/api/conversations/:id/images` for private JPEG, PNG, or WebP uploads up to 5 MB. Image responses contain a signed URL valid for 10 minutes. Socket.IO emits `message:new` and `conversation:read`; clients may send `typing` with a conversation ID, throttled to one event every two seconds. Sales can read or update `/api/sales/availability`; a pause is limited to 30 days. Notification filtering also accepts the `message` kind.
 
 ## Compile and run the project
 

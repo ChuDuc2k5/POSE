@@ -8,10 +8,26 @@ import * as favoriteStatus from './customer-favorites-status.handlers.js';
 import * as favorite from './customer-favorites-id.handlers.js';
 import * as guest from './guest-inquiries.handlers.js';
 import * as inbox from './admin-inquiries.handlers.js';
+import * as customerAppointments from './customer-appointments.handlers.js';
 
 // Handlers enforce session, role and origin checks to preserve existing error responses.
 @Controller()
 export class CustomerController {
+  @Get('customer/appointments')
+  @Public()
+  appointments(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, customerAppointments.list);
+  }
+  @Get('customer/appointments/:id')
+  @Public()
+  appointment(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, customerAppointments.detail);
+  }
+  @Post('customer/appointments/:id/cancel')
+  @Public()
+  cancelAppointment(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, customerAppointments.cancel);
+  }
   @Get('guest/inquiries')
   @Public()
   guestList(@Req() request: Request, @Res() response: Response) {

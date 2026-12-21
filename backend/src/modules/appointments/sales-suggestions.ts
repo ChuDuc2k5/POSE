@@ -11,6 +11,7 @@ export type TerritoryFact = { district: string; is_backup: boolean };
 export type SalesSuggestionFact = {
   sales_id: string;
   name: string;
+  accepting_leads?: boolean;
   territories: TerritoryFact[];
   upcoming_appointments: number;
   open_leads: number;
@@ -24,6 +25,7 @@ export function scoreSalesSuggestions(
   propertyKeeperId: string | null,
 ) {
   const scored = candidates
+    .filter((candidate) => candidate.accepting_leads !== false)
     .map((candidate) => {
       const primary = candidate.territories.some((t) => t.district === area && !t.is_backup);
       const backup = !primary && candidate.territories.some((t) => t.district === area && t.is_backup);

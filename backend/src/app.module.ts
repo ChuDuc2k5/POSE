@@ -21,6 +21,8 @@ import { SalesModule } from './modules/sales/sales.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { AppointmentsModule } from './modules/appointments/appointments.module.js';
 import { MarketingModule } from './modules/marketing/marketing.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { ConversationsModule } from './modules/conversations/conversations.module.js';
 @Module({
   imports: [
     CallingModule,
@@ -39,6 +41,8 @@ import { MarketingModule } from './modules/marketing/marketing.module.js';
     ReportsModule,
     AppointmentsModule,
     MarketingModule,
+    NotificationsModule,
+    ConversationsModule,
   ],
   controllers: [AppController, AccessController, HealthController],
   providers: [AppService, { provide: APP_GUARD, useClass: AuthGuard }],
