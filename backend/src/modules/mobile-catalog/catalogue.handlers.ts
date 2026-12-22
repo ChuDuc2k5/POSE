@@ -51,13 +51,14 @@ export async function home() {
       .filter((value) => value.total > 0)
       .sort((a, b) => b.total - a.total || a.id.localeCompare(b.id))
       .slice(0, 8);
+    const latest = newest.slice(0, 8);
     return catalogJson({
       total: rows.length,
       types,
       projects,
-      latest: newest.slice(0, 8).map((row) => item(row)),
+      latest: latest.map((row) => item(row)),
       rent: newest
-        .filter((row) => row.transaction_type === 'Rent')
+        .filter((row) => row.transaction_type === 'Rent' && !latest.includes(row))
         .slice(0, 8)
         .map((row) => item(row)),
     });

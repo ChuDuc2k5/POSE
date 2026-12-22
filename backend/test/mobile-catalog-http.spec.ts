@@ -63,6 +63,20 @@ describe('mobile catalogue HTTP handlers', () => {
     expect(JSON.stringify(body)).not.toMatch(/revision|source/);
   });
 
+  it('does not repeat the newest listings in the rent row', async () => {
+    getCatalogMock.mockResolvedValue(
+      Array.from({ length: 12 }, (_, index) =>
+        row(`rent-${index}`, {
+          transaction_type: 'Rent',
+          updated_at: new Date(Date.UTC(2026, 11, 20 - index)).toISOString(),
+        }),
+      ),
+    );
+    const body = await json(await home());
+    expect(body.latest).toHaveLength(8);
+    expect(body.rent.map((value: { id: string }) => value.id)).toEqual(['rent-8', 'rent-9', 'rent-10', 'rent-11']);
+  });
+
   it('validates search, folds accents, pages, and sorts null prices last', async () => {
     const invalid = await json(await search(request('/mobile/catalog/search?types=Nope')));
     expect(invalid.code).toBe('INVALID_FILTER');
