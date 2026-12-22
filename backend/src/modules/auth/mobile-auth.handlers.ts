@@ -1,4 +1,4 @@
-import type { User } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import {
   bearerToken,
   currentClientIp,
@@ -15,6 +15,12 @@ type Context = { params: Promise<{ action: string }> };
 const invalidRequest = 'Yêu cầu không hợp lệ.';
 const disabledAccount = 'Tài khoản đã bị vô hiệu hóa hoặc phiên không còn hợp lệ.';
 const adminAccount = 'Tài khoản quản trị chỉ sử dụng trên web.';
+const facebookTerms = 'Vui lòng đồng ý điều khoản trước khi tiếp tục với Facebook.';
+const facebookRateLimit = 'Bạn đã thử đăng nhập Facebook quá nhiều lần. Vui lòng thử lại sau 15 phút.';
+const facebookUnavailable = 'Đăng nhập Facebook tạm thời chưa khả dụng. Bạn có thể dùng email và mật khẩu.';
+const facebookFailed = 'Không thể đăng nhập bằng Facebook. Vui lòng thử lại.';
+const facebookEmailRequired =
+  'TERAVA cần email để tạo tài khoản. Hãy cho phép chia sẻ email từ Facebook hoặc đăng ký bằng email.';
 const json = (body: object, status = 200) =>
   WebResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -86,20 +92,48 @@ async function readJson(request: WebRequest, keys: readonly string[], limit: num
   }
 }
 
-async function googleEnabled() {
+async function providerEnabled(provider: string) {
   const response = await fetch(`${process.env.SUPABASE_URL}/auth/v1/settings`, {
     headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY || '' },
     signal: AbortSignal.timeout(10000),
     cache: 'no-store',
   });
-  const settings = (await response.json()) as { external?: { google?: boolean } };
-  return response.ok && settings.external?.google === true;
+  const settings = (await response.json()) as { external?: Record<string, boolean> };
+  return response.ok && settings.external?.[provider] === true;
+}
+
+function mobilePkceClient(verifier: string) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) throw new Error('AUTH_NOT_CONFIGURED');
+  const storage = new Map<string, string>();
+  const storageKey = 'pose-mobile-facebook';
+  storage.set(`${storageKey}-code-verifier`, JSON.stringify(verifier));
+  return createClient(url, key, {
+    auth: {
+      flowType: 'pkce',
+      storageKey,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storage: {
+        getItem: (name: string) => storage.get(name) ?? null,
+        setItem: (name: string, value: string) => {
+          storage.set(name, value);
+        },
+        removeItem: (name: string) => {
+          storage.delete(name);
+        },
+      },
+    },
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(10000) }) },
+  });
 }
 
 export async function POST(request: WebRequest, context: Context) {
   if (!isMobileClient(request) || !validOrigin(request)) return json({ message: invalidRequest }, 403);
   const { action } = await context.params;
-  if (!['signin', 'google', 'refresh', 'signout'].includes(action))
+  if (!['signin', 'google', 'facebook-start', 'facebook', 'refresh', 'signout'].includes(action))
     return json({ message: 'Không tìm thấy chức năng.' }, 404);
   try {
     if (action === 'signout') {
@@ -120,7 +154,11 @@ export async function POST(request: WebRequest, context: Context) {
         ? await readJson(request, ['email', 'password'], 16384)
         : action === 'google'
           ? await readJson(request, ['idToken', 'nonce', 'acceptTerms'], 16384)
-          : await readJson(request, ['refreshToken'], 16384);
+          : action === 'facebook-start'
+            ? await readJson(request, ['codeChallenge', 'acceptTerms'], 16384)
+            : action === 'facebook'
+              ? await readJson(request, ['code', 'codeVerifier'], 16384)
+              : await readJson(request, ['refreshToken'], 16384);
     if (!input) return json({ message: 'Dữ liệu không hợp lệ.' }, 400);
     const client = authClient();
     if (action === 'signin') {
@@ -148,7 +186,7 @@ export async function POST(request: WebRequest, context: Context) {
         return json({ message: 'Vui lòng đồng ý điều khoản trước khi tiếp tục với Google.' }, 400);
       if (!consumeAttempt('google-start', currentClientIp(), 30))
         return json({ message: 'Bạn đã thử đăng nhập Google quá nhiều lần. Vui lòng thử lại sau 15 phút.' }, 429);
-      if (!(await googleEnabled()))
+      if (!(await providerEnabled('google')))
         return json({ message: 'Đăng nhập Google tạm thời chưa khả dụng. Bạn có thể dùng email và mật khẩu.' }, 503);
       const { data, error } = await client.auth.signInWithIdToken({
         provider: 'google',
@@ -161,6 +199,54 @@ export async function POST(request: WebRequest, context: Context) {
       const result = await acceptedSession(data.session, data.user);
       if ('error' in result) return result.error;
       return json(result.body);
+    }
+    if (action === 'facebook-start') {
+      if (input.acceptTerms !== true) return json({ message: facebookTerms }, 400);
+      if (typeof input.codeChallenge !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(input.codeChallenge))
+        return json({ message: 'Dữ liệu không hợp lệ.' }, 400);
+      if (!consumeAttempt('facebook-start', currentClientIp(), 30)) return json({ message: facebookRateLimit }, 429);
+      if (!(await providerEnabled('facebook'))) return json({ message: facebookUnavailable }, 503);
+      const params = new URLSearchParams({
+        provider: 'facebook',
+        redirect_to: process.env.MOBILE_AUTH_REDIRECT_URL || 'terava://auth-callback',
+        code_challenge: input.codeChallenge,
+        code_challenge_method: 's256',
+        scopes: 'email public_profile',
+      });
+      return json({ url: `${process.env.SUPABASE_URL?.replace(/\/$/, '')}/auth/v1/authorize?${params}` });
+    }
+    if (action === 'facebook') {
+      if (
+        typeof input.code !== 'string' ||
+        !input.code ||
+        input.code.length > 4096 ||
+        typeof input.codeVerifier !== 'string' ||
+        !/^[A-Za-z0-9._~-]{43,128}$/.test(input.codeVerifier)
+      )
+        return json({ message: 'Dữ liệu không hợp lệ.' }, 400);
+      if (!consumeAttempt('facebook-exchange', currentClientIp(), 30)) return json({ message: facebookRateLimit }, 429);
+      let access: string | null = null;
+      try {
+        const { data, error } = await mobilePkceClient(input.codeVerifier).auth.exchangeCodeForSession(input.code);
+        if (error || !data.session || !data.user) return json({ message: facebookFailed }, 401);
+        access = data.session.access_token;
+        const isFacebook = data.user.identities?.some((identity) => identity.provider === 'facebook');
+        if (!isFacebook) {
+          await revoke(access);
+          return json({ message: facebookFailed }, 401);
+        }
+        if (!data.user.email || !data.user.email_confirmed_at) {
+          await revoke(access);
+          return json({ code: 'FACEBOOK_EMAIL_REQUIRED', message: facebookEmailRequired }, 422);
+        }
+        await ensureGoogleProfile(access, data.user);
+        const result = await acceptedSession(data.session, data.user);
+        if ('error' in result) return result.error;
+        return json(result.body);
+      } catch {
+        if (access) await revoke(access);
+        return json({ message: 'Dịch vụ tài khoản chưa khả dụng. Vui lòng thử lại sau.' }, 503);
+      }
     }
     if (typeof input.refreshToken !== 'string' || !input.refreshToken || input.refreshToken.length > 2048)
       return json({ message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' }, 400);

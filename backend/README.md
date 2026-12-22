@@ -38,6 +38,12 @@ POST /api/auth/mobile/signin
 POST /api/auth/mobile/google
 {"idToken":"<Google ID token>","nonce":"<optional nonce>","acceptTerms":true}
 
+POST /api/auth/mobile/facebook-start
+{"codeChallenge":"<43-character S256 PKCE challenge>","acceptTerms":true}
+
+POST /api/auth/mobile/facebook
+{"code":"<code from the app deep link>","codeVerifier":"<PKCE code verifier>"}
+
 POST /api/auth/mobile/refresh
 {"refreshToken":"<refresh token>"}
 
@@ -45,7 +51,16 @@ POST /api/auth/mobile/signout
 Authorization: Bearer <access-token>
 ```
 
-The first three endpoints return `accessToken`, `refreshToken`, `expiresIn`, `role`, and `user` (`id`, `email`, and `name`). Only `User` and `Sales` accounts can receive mobile tokens. For Google sign-in, the Supabase Google provider must list the app's Android and iOS OAuth client IDs under Authorized Client IDs so that `signInWithIdToken` accepts the ID token.
+The sign-in, Google, and Facebook exchange endpoints return `accessToken`, `refreshToken`, `expiresIn`, `role`, and `user` (`id`, `email`, and `name`). Only `User` and `Sales` accounts can receive mobile tokens. For Google sign-in, the Supabase Google provider must list the app's Android and iOS OAuth client IDs under Authorized Client IDs so that `signInWithIdToken` accepts the ID token.
+
+Facebook sign-in uses Supabase OAuth with PKCE in the system browser:
+
+1. The app creates a PKCE `codeVerifier`, computes its S256 `codeChallenge`, and calls `facebook-start`.
+2. The app opens the returned `url` in the system browser.
+3. Supabase redirects to `MOBILE_AUTH_REDIRECT_URL` with either `code` or `error`; the app reads those query parameters from the deep link and stops on an `error`.
+4. For a `code`, the app calls `facebook` with the code and the original verifier to receive the normal mobile token body.
+
+To enable it, create a Meta app with Facebook Login, add `<SUPABASE_URL>/auth/v1/callback` as the Meta callback URL, enable Facebook in Supabase with the App ID and App Secret, and add `MOBILE_AUTH_REDIRECT_URL` to Supabase Redirect URLs. Keep the Facebook App Secret only in Supabase; it does not belong in this repository.
 
 Mobile data endpoints use the same Bearer header and never require cookies:
 
