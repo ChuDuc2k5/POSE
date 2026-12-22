@@ -23,6 +23,7 @@ import { AppointmentsModule } from './modules/appointments/appointments.module.j
 import { MarketingModule } from './modules/marketing/marketing.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ConversationsModule } from './modules/conversations/conversations.module.js';
+import { MobileCatalogModule } from './modules/mobile-catalog/mobile-catalog.module.js';
 @Module({
   imports: [
     CallingModule,
@@ -43,6 +44,7 @@ import { ConversationsModule } from './modules/conversations/conversations.modul
     MarketingModule,
     NotificationsModule,
     ConversationsModule,
+    MobileCatalogModule,
   ],
   controllers: [AppController, AccessController, HealthController],
   providers: [AppService, { provide: APP_GUARD, useClass: AuthGuard }],
