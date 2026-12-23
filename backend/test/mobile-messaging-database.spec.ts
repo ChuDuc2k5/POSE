@@ -19,6 +19,10 @@ const messaging = readFileSync(
   new URL('../../supabase/migrations/20261221100000_mobile_messaging.sql', import.meta.url),
   'utf8',
 );
+const notificationMessageFilter = readFileSync(
+  new URL('../../supabase/migrations/20261223100000_mobile_notification_message_filter.sql', import.meta.url),
+  'utf8',
+);
 
 const ids = {
   userAuth: 'c1000000-0000-4000-8000-000000000001',
@@ -106,6 +110,7 @@ beforeAll(async () => {
   await db.exec(leadManagement);
   await db.exec(notifications);
   await db.exec(messaging);
+  await db.exec('alter table public.notifications disable row level security');
   await db.exec(`
     create or replace function pose_private.pose_access_context()
     returns jsonb language sql stable as $$
@@ -118,8 +123,9 @@ beforeAll(async () => {
     $$;
   `);
   await db.exec(
-    'grant all on public.users,public.customers,public.leads,public.lead_assignments,public.property_products,public.conversation_messages,public.conversations to service_role',
+    'grant all on public.users,public.customers,public.leads,public.lead_assignments,public.property_products,public.conversation_messages,public.conversations,public.notifications to service_role',
   );
+  await db.exec('grant all on auth.users to service_role');
 }, 30000);
 
 beforeEach(async () => {
@@ -160,6 +166,82 @@ afterAll(async () => {
 });
 
 describe('mobile messaging database contract on the real Lead Management chain', () => {
+  it('filters message notifications after the migration without changing the function ACL', async () => {
+    await db.exec('reset role');
+    const authIds = (await db.query<{ id: string }>('select id::text id from auth.users order by id')).rows.map(
+      (row) => row.id,
+    );
+    expect(authIds).toEqual(expect.arrayContaining([ids.userAuth, ids.salesAuth]));
+    await db.query(
+      "insert into public.notifications(user_id,kind,title,body,dedupe_key) values($1,'message','Message','For user',$2)",
+      [ids.userAuth, 'message-user'],
+    );
+    await db.query(
+      "insert into public.notifications(user_id,kind,title,body,dedupe_key) values($1,'message','Other','For other',$2)",
+      [ids.salesAuth, 'message-other'],
+    );
+    await db.query(
+      "insert into public.notifications(user_id,kind,title,body,dedupe_key) values($1,'system','System','For user',$2),($1,'appointment','Appointment','For user',$3),($1,'lead','Lead','For user',$4),($1,'inquiry','Inquiry','For user',$5),($1,'property','Property','For user',$6)",
+      [ids.userAuth, 'system-user', 'appointment-user', 'lead-user', 'inquiry-user', 'property-user'],
+    );
+    const before = await db.query<{ proacl: string | null }>(
+      "select p.proacl::text proacl from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='pose_private' and p.proname='mobile_notifications'",
+    );
+    await actor(ids.userAuth);
+    await db.exec('savepoint old_message_filter');
+    await expect(call('pose_mobile_notifications', ['message', null, 1])).rejects.toThrow('INVALID_INPUT');
+    await db.exec('rollback to savepoint old_message_filter');
+
+    await db.exec('reset role');
+    await db.exec(notificationMessageFilter.replace(/^begin;\s*|commit;\s*$/gim, ''));
+    const after = await db.query<{ proacl: string | null }>(
+      "select p.proacl::text proacl from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='pose_private' and p.proname='mobile_notifications'",
+    );
+    expect(after.rows[0].proacl).toEqual(before.rows[0].proacl);
+    await actor(ids.userAuth);
+
+    const messages = (
+      await call<{ items: { kind: string; user_id: string }[] }>('pose_mobile_notifications', ['message', null, 1])
+    ).items;
+    expect(messages).toHaveLength(1);
+    expect(messages[0].kind).toBe('message');
+    expect(messages[0].user_id).toBe(ids.userAuth);
+    expect(
+      (await call<{ items: { kind: string }[] }>('pose_mobile_notifications', ['system', null, 10])).items,
+    ).toHaveLength(1);
+    expect(
+      (await call<{ items: { kind: string }[] }>('pose_mobile_notifications', [null, null, 10])).items.map(
+        (item) => item.kind,
+      ),
+    ).toEqual(expect.arrayContaining(['message', 'system', 'appointment', 'lead', 'inquiry', 'property']));
+    await db.exec('savepoint unknown_message_filter');
+    await expect(call('pose_mobile_notifications', ['unknown', null, 10])).rejects.toThrow('INVALID_INPUT');
+    await db.exec('rollback to savepoint unknown_message_filter');
+
+    await system();
+    await db.query(
+      "insert into public.notifications(user_id,kind,title,body,dedupe_key,created_at) values($1,'message','Second','For user',$2,now()-interval '1 minute')",
+      [ids.userAuth, 'message-user-2'],
+    );
+    await actor(ids.userAuth);
+    const paged = await call<{ items: { id: string }[]; nextCursor: string | null }>('pose_mobile_notifications', [
+      'message',
+      null,
+      1,
+    ]);
+    expect(paged.items).toHaveLength(1);
+    expect(paged.nextCursor).toBeTruthy();
+    const second = await call<{ items: { id: string }[] }>('pose_mobile_notifications', [
+      'message',
+      paged.nextCursor,
+      1,
+    ]);
+    expect(second.items).toHaveLength(1);
+    expect(second.items[0].id).not.toBe(paged.items[0].id);
+    await system();
+    await db.query("delete from public.notifications where dedupe_key like 'message-%' or dedupe_key like '%-user'");
+  });
+
   it('creates a conversation only for the assigned participant pair and deduplicates messages', async () => {
     await db.query('insert into public.lead_assignments(lead_id,sales_id,is_active) values($1,$2,true)', [
       ids.lead,

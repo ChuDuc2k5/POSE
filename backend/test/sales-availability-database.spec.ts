@@ -8,6 +8,7 @@ const files = [
   '../../supabase/lead-management.sql',
   '../../supabase/migrations/20261221090000_mobile_notifications.sql',
   '../../supabase/migrations/20261221100000_mobile_messaging.sql',
+  '../../supabase/migrations/20261223100000_mobile_notification_message_filter.sql',
 ] as const;
 const sql = files.map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'));
 const ids = {
