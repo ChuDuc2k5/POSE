@@ -13,7 +13,7 @@ import {
   type ToolName,
 } from './schemas.ts';
 import { prompt, promptVersion } from './prompts.js';
-import { logAiRequest, requestStatus } from './request-log.js';
+import { logAiRequest, requestStatus, type AiRequestKind } from './request-log.js';
 
 export type ModelResult = {
   reply: string;
@@ -147,17 +147,26 @@ export function validateModel(raw: unknown, source?: string): ModelResult {
   return { reply: raw.reply, intent: raw.intent as ModelResult['intent'], needs, tool_calls: calls, flags };
 }
 
-// Maps a structured-output schema name to ai_request_log.kind.
-const logKind = (name: string) =>
-  (
-    ({ rag_rerank: 'rerank', search_query: 'query', needs_v1: 'needs', answer_meta: 'answer_meta' }) as Record<
-      string,
-      string
-    >
-  )[name] || name;
+type StructuredSchemaName =
+  | 'rag_rerank'
+  | 'search_query'
+  | 'needs_v1'
+  | 'answer_meta'
+  | 'marketing_selection'
+  | 'property_lead_intent'
+  | 'lead_behavior_review';
+const structuredLog = {
+  rag_rerank: { kind: 'rerank', promptVersion: `${promptVersion('rerank.system')}+${promptVersion('rerank.user')}` },
+  search_query: { kind: 'query', promptVersion: promptVersion('query') },
+  needs_v1: { kind: 'needs', promptVersion: promptVersion('needs') },
+  answer_meta: { kind: 'answer_meta', promptVersion: promptVersion('answer-meta') },
+  marketing_selection: { kind: 'marketing_selection', promptVersion: null },
+  property_lead_intent: { kind: 'property_lead_intent', promptVersion: null },
+  lead_behavior_review: { kind: 'lead_behavior_review', promptVersion: null },
+} satisfies Record<StructuredSchemaName, { kind: AiRequestKind; promptVersion: string | null }>;
 export async function structured<T>(
   schema: z.ZodType<T>,
-  name: string,
+  name: StructuredSchemaName,
   messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[],
   model = process.env.AI_META_MODEL || providerConfig().model,
   maxTokens = 300,
@@ -188,18 +197,12 @@ export async function structured<T>(
       }
     }
     const value = schema.parse(JSON.parse(content));
+    const logConfig = structuredLog[name];
     logAiRequest({
-      kind: logKind(name),
+      kind: logConfig.kind,
       model,
       promptName: name,
-      promptVersion:
-        name === 'search_query'
-          ? promptVersion('query')
-          : name === 'needs_v1'
-            ? promptVersion('needs')
-            : name === 'rag_rerank'
-              ? `${promptVersion('rerank.system')}+${promptVersion('rerank.user')}`
-              : promptVersion('answer-meta'),
+      promptVersion: logConfig.promptVersion,
       promptTokens: usage?.prompt_tokens,
       completionTokens: usage?.completion_tokens,
       totalTokens: usage?.total_tokens,
@@ -208,10 +211,12 @@ export async function structured<T>(
     });
     return value;
   } catch (error) {
+    const logConfig = structuredLog[name];
     logAiRequest({
-      kind: logKind(name),
+      kind: logConfig.kind,
       model,
       promptName: name,
+      promptVersion: logConfig.promptVersion,
       latencyMs: Date.now() - started,
       status: requestStatus(error),
       errorCode: error instanceof Error ? error.message : 'UNKNOWN',

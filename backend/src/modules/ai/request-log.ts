@@ -22,6 +22,18 @@ export function currentAiRequestSession() {
   return requestSession.getStore()?.sessionId ?? null;
 }
 export type AiRequestStatus = 'ok' | 'fallback' | 'timeout' | 'invalid_json' | 'error';
+export const AI_REQUEST_KINDS = [
+  'chat',
+  'query',
+  'rerank',
+  'answer_meta',
+  'needs',
+  'embed',
+  'marketing_selection',
+  'property_lead_intent',
+  'lead_behavior_review',
+] as const;
+export type AiRequestKind = (typeof AI_REQUEST_KINDS)[number];
 export function requestStatus(error: unknown): AiRequestStatus {
   const message = error instanceof Error ? error.message : String(error);
   if (/timeout|aborted|timed out/i.test(message)) return 'timeout';
@@ -55,7 +67,7 @@ export function estimateCostUsd(kind: string, model: string, promptTokens: numbe
   );
 }
 export function logAiRequest(input: {
-  kind: string;
+  kind: AiRequestKind;
   model?: string;
   promptName?: string | null;
   promptVersion?: string | null;

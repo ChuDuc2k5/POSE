@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import 'reflect-metadata';
 import { PATH_METADATA } from '@nestjs/common/constants.js';
 
@@ -147,6 +147,8 @@ describe('mobile catalogue HTTP handlers', () => {
 
 describe('mobile appointment slots', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T02:00:00.000Z'));
     vi.clearAllMocks();
     authenticatedSessionMock.mockResolvedValue({ access: 'access', role: 'User' });
     authClientMock.mockReturnValue({
@@ -156,6 +158,7 @@ describe('mobile appointment slots', () => {
       }),
     });
   });
+  afterEach(() => vi.useRealTimers());
 
   it('enforces 401/403 and returns ten one-hour slots with optional sales', async () => {
     authenticatedSessionMock.mockResolvedValueOnce(null);
@@ -189,6 +192,28 @@ describe('mobile appointment slots', () => {
     expect(
       (await appointmentSlots(request(`/mobile/appointments/slots?property_id=${id}&date=2027-02-01`))).status,
     ).toBe(400);
+  });
+
+  it('rejects slots before 13:30 Vietnam time without calling the RPC', async () => {
+    vi.setSystemTime(new Date('2026-12-23T05:30:00.000Z'));
+    const rpc = vi.fn().mockResolvedValue({
+      data: { sales: [{ id: 's1', full_name: 'Sales One', reason: 'Area', recommended: true }] },
+      error: null,
+    });
+    authClientMock.mockReturnValue({ rpc });
+
+    const body = await json(
+      await appointmentSlots(request(`/mobile/appointments/slots?property_id=${id}&date=2026-12-23`)),
+    );
+    expect(body.slots.slice(0, 6).every((slot: { available: boolean }) => !slot.available)).toBe(true);
+    expect(body.slots.slice(6).every((slot: { available: boolean }) => slot.available)).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(4);
+    expect(rpc.mock.calls.map((call) => call[1].p_start)).toEqual([
+      '2026-12-23T07:00:00.000Z',
+      '2026-12-23T08:00:00.000Z',
+      '2026-12-23T09:00:00.000Z',
+      '2026-12-23T10:00:00.000Z',
+    ]);
   });
 });
 

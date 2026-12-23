@@ -81,6 +81,9 @@ const buckets: { key: Bucket; label: string; count: number }[] = [
 const kindLabels: Record<string, string> = {
   query: 'Hiểu câu hỏi',
   rerank: 'Xếp hạng lại',
+  marketing_selection: 'Chọn căn cho email',
+  property_lead_intent: 'Nhận diện quan tâm căn',
+  lead_behavior_review: 'Đánh giá khách tiềm năng',
   chat: 'Trả lời',
   answer_meta: 'Kiểm tra trích dẫn',
   needs: 'Trích nhu cầu',

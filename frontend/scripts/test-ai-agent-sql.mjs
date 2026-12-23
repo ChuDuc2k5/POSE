@@ -76,6 +76,7 @@ try {
     'ai-request-log-session.sql',
     'ai-request-log-turns.sql',
     'migrations/20261027290000_ai_dashboard_openai_split.sql',
+    'migrations/20261223090000_ai_request_log_kinds.sql',
   ]) {
     let sql = await readFile(new URL(`../../supabase/${file}`, import.meta.url), 'utf8');
     if (file === 'ai-request-log.sql')
