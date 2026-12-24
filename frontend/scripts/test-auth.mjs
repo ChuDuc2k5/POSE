@@ -287,7 +287,7 @@ try {
     'Customer account navigation has no removed customer-home link',
   );
   await checkGuestEntryRedirects('/');
-  for (const path of ['/customer/favorites', '/customer/inquiries', '/customer/inquiries/new', '/properties']) {
+  for (const path of ['/customer/favorites', '/customer/inquiries', '/properties']) {
     const header = (await (await protectedPage(path)).text()).match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
     check(
       header.includes('Hồ sơ cá nhân') &&
@@ -297,6 +297,11 @@ try {
       `First HTML of ${path} already contains the signed-in header`,
     );
   }
+  const oldInquiryForm = await protectedPage('/customer/inquiries/new');
+  check(
+    oldInquiryForm.status === 307 && oldInquiryForm.headers.get('location') === '/tro-ly-ai',
+    'Old customer inquiry form opens the assistant',
+  );
   const refreshOnly = { Cookie: 'pose-refresh=fixture-refresh' };
   check(
     (await fetch(origin, { headers: refreshOnly, redirect: 'manual' })).headers.get('location') ===
