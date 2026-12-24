@@ -37,7 +37,7 @@
     "bullmq": "^6.3.6",
     "firebase-admin": "^13.6.0",
     "ioredis": "^6.0.0",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^11.1.0",
     "openai": "^7.43.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
@@ -67,5 +67,10 @@
     "typescript": "^6.0.2",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.2"
+  },
+  "overrides": {
+    "@nestjs/mau": {
+      "undici": "^6.29.2"
+    }
   }
 }
