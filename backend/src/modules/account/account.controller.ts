@@ -6,6 +6,7 @@ import * as avatar from './account-avatar.handlers.js';
 import * as profile from './account-profile.handlers.js';
 import * as phone from './account-phone-action.handlers.js';
 import * as contactConsents from './contact-consents.handlers.js';
+import * as deletion from './account-deletion.handlers.js';
 
 // Handlers enforce session, role and origin checks to preserve existing error responses.
 @Controller()
@@ -29,6 +30,16 @@ export class AccountController {
   @Public()
   phoneAction(@Req() request: Request, @Res() response: Response) {
     return dispatch(request, response, phone.POST);
+  }
+  @Get('account/deletion')
+  @Public()
+  readDeletion(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, deletion.GET);
+  }
+  @Post('account/deletion')
+  @Public()
+  deleteAccount(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, deletion.POST);
   }
   @Get('account/contact-consents')
   @Public()
