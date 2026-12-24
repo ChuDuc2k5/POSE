@@ -9,6 +9,7 @@ import * as favorite from './customer-favorites-id.handlers.js';
 import * as guest from './guest-inquiries.handlers.js';
 import * as inbox from './admin-inquiries.handlers.js';
 import * as customerAppointments from './customer-appointments.handlers.js';
+import * as feedback from './customer-feedback.handlers.js';
 
 // Handlers enforce session, role and origin checks to preserve existing error responses.
 @Controller()
@@ -37,6 +38,26 @@ export class CustomerController {
   @Public()
   rescheduleAppointment(@Req() request: Request, @Res() response: Response) {
     return dispatch(request, response, customerAppointments.reschedule);
+  }
+  @Put('customer/appointments/:id/review')
+  @Public()
+  reviewAppointment(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, feedback.review);
+  }
+  @Post('customer/properties/:id/report')
+  @Public()
+  reportProperty(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, feedback.report);
+  }
+  @Get('admin/feedback')
+  @Public()
+  adminFeedback(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, feedback.adminList);
+  }
+  @Post('admin/property-reports/:id/resolve')
+  @Public()
+  resolveReport(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, feedback.resolve);
   }
   @Get('guest/inquiries')
   @Public()

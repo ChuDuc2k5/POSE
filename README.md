@@ -50,7 +50,8 @@ vẽ thẻ Messenger của mình.
 
 Trước khi deploy backend có đổi lịch hẹn và xóa tài khoản cho app, chạy theo thứ tự
 `supabase/migrations/20261224180000_customer_reschedule.sql`,
-`20261224190000_account_deletion.sql` và `20261224200000_inquiry_consent_fix.sql`.
+`20261224190000_account_deletion.sql`, `20261224200000_inquiry_consent_fix.sql` và
+`20261224210000_customer_feedback.sql`.
 Xóa tài khoản cần `SUPABASE_SECRET_KEY` và `SUPABASE_STORAGE_SECRET_KEY` trên backend.
 
 Mở hai terminal:
