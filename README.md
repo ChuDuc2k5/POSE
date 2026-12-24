@@ -40,6 +40,14 @@ variables and CRON_SECRET in the backend environment.
 Socket.IO dùng cùng origin qua rewrite; chỉ đặt `NEXT_PUBLIC_API_URL` nếu cần
 endpoint realtime riêng.
 
+Thông báo trên điện thoại được tạo trong Supabase và vẫn xuất hiện trong danh sách
+thông báo khi chưa cấu hình Firebase. Để gửi push, đặt
+`FIREBASE_SERVICE_ACCOUNT` bằng JSON service account đã mã hóa base64 và chạy
+migration `supabase/migrations/20261224150000_push_delivery.sql`. `APP_PUBLIC_URL`
+hoặc `MARKETING_PUBLIC_URL` cần là HTTPS để thông báo BĐS có ảnh thumbnail. Android
+dùng channel `terava_updates`; tin nhắn cuộc trò chuyện là data-only để ứng dụng
+vẽ thẻ Messenger của mình.
+
 Mở hai terminal:
 
 ```sh
