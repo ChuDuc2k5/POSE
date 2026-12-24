@@ -180,6 +180,10 @@ export async function createAiImageChatFixture() {
         const response = fixture.session?.() || { status: 200, body: null };
         return out(response.body, response.status);
       }
+      if (parsed.pathname.includes('/rpc/pose_system_ai_read_guest')) {
+        const response = fixture.session?.() || { status: 200, body: null };
+        return out(response.body, response.status);
+      }
       if (parsed.pathname.includes('/rpc/pose_system_ai_commit_chat')) {
         const parsedBody = body ? JSON.parse(body) : {};
         commitCount++;

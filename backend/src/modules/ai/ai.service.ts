@@ -126,6 +126,7 @@ import {
 } from './finance.js';
 import { answerCriteriaLine, showCriteriaLine } from './answer-rules.js';
 import { correctUnknownReply, removeReplyArtifacts } from './guard.js';
+import { answerPhotoFollowUp, photoFollowUp } from './image-chat-followup.js';
 import { nearestReasonForReply, nearestRelaxationStages } from './nearest.js';
 import { cardComparisonReply } from './comparison.js';
 import { bedroomMatchesFilter, isStudioListing } from './bedroom-filter.js';
@@ -625,6 +626,45 @@ export class AiService {
           proposals: [],
           pending_actions: [],
         });
+      }
+      if (!guest && prior?.data && input.property_id == null && input.filters === undefined) {
+        const followUp = photoFollowUp(source, prior.data.messages || []);
+        if (followUp) {
+          const reply = await answerPhotoFollowUp(followUp);
+          const committed = await systemClient().rpc('pose_system_ai_commit_chat', {
+            p_session: id,
+            p_user: who.session?.user.id || null,
+            p_hash: who.guestHash,
+            p_store: input.store_transcript,
+            p_message: source,
+            p_reply: reply,
+            p_sources: [],
+            p_actions: [],
+            p_fields: {},
+            p_score: null,
+          });
+          if (committed.error) return catalogDatabaseError(committed.error);
+          return catalogJson({
+            session: committed.data,
+            reply,
+            scope: 'in_scope',
+            sources: [],
+            related: [],
+            criteria: input.criteria || {},
+            ...(followUp.clarify
+              ? {
+                  clarify: {
+                    needed: true,
+                    question: reply,
+                    options: ['Các căn khác nhau', 'Cùng một căn'],
+                  },
+                }
+              : {}),
+            blocked: false,
+            proposals: [],
+            pending_actions: [],
+          });
+        }
       }
       const codeReference = referencedListingCodes(source, sanitizedHistory);
       let referencedItems: Evidence[] = [];

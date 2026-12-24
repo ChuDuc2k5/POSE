@@ -197,6 +197,8 @@ In production applications, observability is essential for understanding how you
 }
 ```
 
+Sau lượt đọc ảnh, người dùng có thể hỏi tiếp về các căn trong cuộc trò chuyện bình thường; các câu hỏi so sánh được tính trực tiếp từ dữ kiện đã lưu trong phiên. Những câu hỏi này không gọi mô hình, và câu trả lời vẫn ghi vào cùng phiên với `sources` rỗng.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:

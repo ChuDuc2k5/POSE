@@ -47,9 +47,7 @@ export function historyMessage(
       price = catalogue ? catalogue.price : item.price_vnd,
       area = catalogue ? catalogue.area : item.area_m2,
       bedrooms = catalogue ? catalogue.bedrooms : item.bedrooms,
-      legal = catalogue
-        ? (catalogue.details || 'chưa rõ pháp lý').slice(0, 60)
-        : (item.legal || 'chưa rõ pháp lý').slice(0, 60),
+      legal = catalogue ? null : item.legal ? item.legal.slice(0, 60) : null,
       source = catalogue ? ', có trên TERAVA' : '';
     const parts = [
       title,
@@ -58,7 +56,7 @@ export function historyMessage(
       area ? areaLabel(area) : 'chưa rõ diện tích',
       bedrooms !== null && bedrooms !== undefined ? `${bedrooms} phòng ngủ` : 'chưa rõ phòng ngủ',
       location,
-      legal,
+      legal ? `pháp lý: ${legal}` : 'chưa rõ pháp lý',
       source.replace(/^,\s*/u, ''),
     ];
     return `[Ảnh ${item.image}: ${parts.filter(Boolean).join(', ')}]`;
