@@ -1,4 +1,5 @@
 import { GatewayGateway } from '../src/gateway/gateway.gateway.js';
+import { accountEvents } from '../src/common/account-events.js';
 import { conversationEvents } from '../src/common/conversation-events.js';
 
 describe('mobile messaging gateway contract', () => {
@@ -48,6 +49,21 @@ describe('mobile messaging gateway contract', () => {
     gateway.onModuleDestroy();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it('closes only the sockets of the session that signed out', async () => {
+    const closed: string[] = [];
+    (gateway as unknown as { server: unknown }).server = {
+      in: (room: string) => ({ disconnectSockets: () => closed.push(room) }),
+    };
+    await gateway.handleConnection({
+      data: { principal: { id: 'u', role: 'User', sessionId: 's-1' } },
+      join: vi.fn(async (room: string) => rooms.push(room)),
+    } as never);
+    expect(rooms).toContain('session:s-1');
+    accountEvents.emit('signed-out', 's-1');
+    accountEvents.emit('signed-out', undefined);
+    expect(closed).toEqual(['session:s-1']);
   });
 
   it('joins user and role rooms and forwards message/read events only to participants', async () => {

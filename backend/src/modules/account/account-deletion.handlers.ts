@@ -1,5 +1,6 @@
 import { type User } from '@supabase/supabase-js';
 import { validOrigin, WebRequest, WebResponse } from '../../common/http.js';
+import { accountEvents } from '../../common/account-events.js';
 import { authClient, authenticatedSession, clearSession, consumeAttempt } from '../auth/session.js';
 import { storageClient, systemClient } from '../supabase/supabase.service.js';
 
@@ -96,6 +97,7 @@ export async function POST(request: WebRequest) {
     const erased = await system.rpc('pose_system_erase_customer_account', { p_user: session.user.id });
     if (erased.error) return json({ message: unavailable }, 503);
     await removeFiles((erased.data || {}) as Record<string, unknown>);
+    accountEvents.emit('revoked', session.user.id);
     // Soft delete keeps the id that appointments and leads point at, and frees
     // the email so the person can sign up again.
     const removed = await system.auth.admin.deleteUser(session.user.id, true);

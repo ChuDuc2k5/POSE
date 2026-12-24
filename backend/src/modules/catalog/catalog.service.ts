@@ -13,6 +13,23 @@ export const catalogTables: Record<CatalogKind, string> = {
 export function catalogJson(body: object, status = 200) {
   return WebResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
+// Where a listing was imported from, the reviewer's remarks and who edited it are for staff.
+const staffOnlyFields = [
+  'quality_notes',
+  'source_url',
+  'source_website',
+  'source_external_id',
+  'scraped_at',
+  'data_quality',
+  'created_by',
+  'updated_by',
+  'deleted_by',
+  'deleted_at',
+];
+export function publicListing<T>(listing: T): T {
+  if (!listing || typeof listing !== 'object') return listing;
+  return Object.fromEntries(Object.entries(listing).filter(([key]) => !staffOnlyFields.includes(key))) as T;
+}
 export function catalogError(code: string, message: string, status: number, field_errors: Record<string, string> = {}) {
   return catalogJson({ code, message, field_errors, correlation_id: randomUUID() }, status);
 }

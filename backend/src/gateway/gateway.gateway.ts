@@ -1,7 +1,7 @@
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import type { Request } from 'express';
-import { authenticatedSession, authClient } from '../modules/auth/session.js';
+import { authenticatedSession, authClient, sessionIdOf } from '../modules/auth/session.js';
 import { systemClient } from '../modules/supabase/supabase.service.js';
 import { frontendOrigins, withCookieContext } from '../common/http.js';
 import { inquiryEvents } from '../common/inquiry-events.js';
@@ -20,6 +20,9 @@ export class GatewayGateway {
   };
   private readonly revokeAccount = (id: string) => {
     this.server.in(`user:${id}`).disconnectSockets(true);
+  };
+  private readonly endSession = (sessionId?: string) => {
+    if (sessionId) this.server.in(`session:${sessionId}`).disconnectSockets(true);
   };
   private readonly publicConversationMessage = (
     message: Record<string, unknown>,
@@ -97,12 +100,14 @@ export class GatewayGateway {
   onModuleDestroy() {
     inquiryEvents.off('received', this.notify);
     accountEvents.off('revoked', this.revokeAccount);
+    accountEvents.off('signed-out', this.endSession);
     conversationEvents.off('message:new', this.conversationMessage);
     conversationEvents.off('conversation:read', this.conversationRead);
   }
   afterInit(server: Server) {
     inquiryEvents.on('received', this.notify);
     accountEvents.on('revoked', this.revokeAccount);
+    accountEvents.on('signed-out', this.endSession);
     conversationEvents.on('message:new', this.conversationMessage);
     conversationEvents.on('conversation:read', this.conversationRead);
     server.use(async (client, next) => {
@@ -118,7 +123,11 @@ export class GatewayGateway {
         );
         if (!session) throw new Error('UNAUTHORIZED');
         client.data.sessionHeaders = headers;
-        client.data.principal = { id: session.user.id, role: session.role };
+        client.data.principal = {
+          id: session.user.id,
+          role: session.role,
+          sessionId: sessionIdOf(session.access),
+        };
         next();
       } catch {
         next(new Error('UNAUTHORIZED'));
@@ -128,6 +137,7 @@ export class GatewayGateway {
   async handleConnection(client: Socket) {
     await client.join(`user:${client.data.principal.id}`);
     await client.join(`role:${client.data.principal.role}`);
+    if (client.data.principal.sessionId) await client.join(`session:${client.data.principal.sessionId}`);
   }
   async campaignProgress(campaignIds: string[]) {
     if (!this.server || !campaignIds.length) return;

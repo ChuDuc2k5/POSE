@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { isIP } from 'node:net';
 import type { Request as ExpressRequest, Response as ExpressResponse } from 'express';
 
 export class WebRequest extends Request {
@@ -17,11 +18,6 @@ const context = new AsyncLocalStorage<{
   values: Map<string, string>;
   changes: Map<string, string>;
 }>();
-export function requestClientIp() {
-  const request = context.getStore()?.request;
-  if (!request) throw new Error('REQUEST_CONTEXT_REQUIRED');
-  return clientIp(request);
-}
 export function bearerToken() {
   const token = context.getStore()?.request.headers.authorization?.match(/^Bearer ([^\s]+)$/i)?.[1];
   return token && token.length <= 8192 ? token : undefined;
@@ -72,6 +68,16 @@ export function clientIp(request: ExpressRequest) {
 export function currentClientIp() {
   const request = context.getStore()?.request;
   return request ? clientIp(request) : 'unknown';
+}
+// Behind the web host and the load balancer every visitor shares one connection
+// address. The first forwarded address tells them apart, but a caller can make it
+// up: use it only next to a limit on something that cannot be made up.
+export function visitorIp() {
+  const request = context.getStore()?.request;
+  if (!request) return 'unknown';
+  const forwarded = request.headers['x-forwarded-for'];
+  const first = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '';
+  return isIP(first) ? first : clientIp(request);
 }
 const megabyte = 1024 * 1024;
 // Handlers keep their own, smaller limits. This one stops a body from filling the

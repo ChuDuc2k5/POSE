@@ -1,7 +1,7 @@
 import { WebRequest } from '../../common/http.js';
 import { authClient } from '../auth/session.js';
 import { uuidPattern } from '../../common/catalog.js';
-import { catalogDatabaseError, catalogError, catalogJson } from './catalog.service.js';
+import { catalogDatabaseError, catalogError, catalogJson, publicListing } from './catalog.service.js';
 
 export async function GET(_request: WebRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -24,7 +24,7 @@ export async function GET(_request: WebRequest, context: { params: Promise<{ id:
     if (media.error) return catalogDatabaseError(media.error);
     const { revision: _revision, ...item } = property.data;
     void _revision;
-    return catalogJson({ item, media: media.data });
+    return catalogJson({ item: publicListing(item), media: media.data });
   } catch {
     return catalogError('CATALOG_UNAVAILABLE', 'Chưa thể tải chi tiết sản phẩm.', 503);
   }

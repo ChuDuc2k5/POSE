@@ -72,7 +72,7 @@ describe('account deletion HTTP contract', () => {
     password = 'right';
     fail = '';
     calls = [];
-    resetAttempts('person@test');
+    for (const visitor of ['127.0.0.1', '::ffff:127.0.0.1', '::1']) resetAttempts('person@test', visitor);
   });
   afterAll(async () => {
     await app?.close();

@@ -1,14 +1,8 @@
 import { createClient, type User } from '@supabase/supabase-js';
-import {
-  bearerToken,
-  currentClientIp,
-  isMobileClient,
-  validOrigin,
-  WebRequest,
-  WebResponse,
-} from '../../common/http.js';
+import { bearerToken, isMobileClient, validOrigin, WebRequest, WebResponse } from '../../common/http.js';
 import { normalizeEmail, validateCredentials } from '../../common/auth-validation.js';
-import { authClient, consumeAttempt, resetAttempts } from './session.js';
+import { accountEvents } from '../../common/account-events.js';
+import { authClient, consumeSignIn, consumeVisitorAttempt, resetAttempts, sessionIdOf } from './session.js';
 import { ensureGoogleProfile } from './google-profile.js';
 
 type Context = { params: Promise<{ action: string }> };
@@ -147,6 +141,7 @@ export async function POST(request: WebRequest, context: Context) {
           },
           503,
         );
+      accountEvents.emit('signed-out', sessionIdOf(access));
       return json({ message: 'Đã đăng xuất.' });
     }
     const input =
@@ -165,7 +160,7 @@ export async function POST(request: WebRequest, context: Context) {
       const message = validateCredentials(input);
       const email = normalizeEmail(input.email);
       if (message) return json({ message }, 400);
-      if (!consumeAttempt('signin', email, 5))
+      if (!consumeSignIn(email))
         return json({ message: 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau 15 phút.' }, 429);
       const { data, error } = await client.auth.signInWithPassword({ email, password: input.password as string });
       if (error || !data.session || !data.user)
@@ -184,7 +179,7 @@ export async function POST(request: WebRequest, context: Context) {
         (input.nonce !== undefined && (typeof input.nonce !== 'string' || input.nonce.length > 256))
       )
         return json({ message: 'Vui lòng đồng ý điều khoản trước khi tiếp tục với Google.' }, 400);
-      if (!consumeAttempt('google-start', currentClientIp(), 30))
+      if (!consumeVisitorAttempt('google-start', 30))
         return json({ message: 'Bạn đã thử đăng nhập Google quá nhiều lần. Vui lòng thử lại sau 15 phút.' }, 429);
       if (!(await providerEnabled('google')))
         return json({ message: 'Đăng nhập Google tạm thời chưa khả dụng. Bạn có thể dùng email và mật khẩu.' }, 503);
@@ -204,7 +199,7 @@ export async function POST(request: WebRequest, context: Context) {
       if (input.acceptTerms !== true) return json({ message: facebookTerms }, 400);
       if (typeof input.codeChallenge !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(input.codeChallenge))
         return json({ message: 'Dữ liệu không hợp lệ.' }, 400);
-      if (!consumeAttempt('facebook-start', currentClientIp(), 30)) return json({ message: facebookRateLimit }, 429);
+      if (!consumeVisitorAttempt('facebook-start', 30)) return json({ message: facebookRateLimit }, 429);
       if (!(await providerEnabled('facebook'))) return json({ message: facebookUnavailable }, 503);
       const params = new URLSearchParams({
         provider: 'facebook',
@@ -224,7 +219,7 @@ export async function POST(request: WebRequest, context: Context) {
         !/^[A-Za-z0-9._~-]{43,128}$/.test(input.codeVerifier)
       )
         return json({ message: 'Dữ liệu không hợp lệ.' }, 400);
-      if (!consumeAttempt('facebook-exchange', currentClientIp(), 30)) return json({ message: facebookRateLimit }, 429);
+      if (!consumeVisitorAttempt('facebook-exchange', 30)) return json({ message: facebookRateLimit }, 429);
       let access: string | null = null;
       try {
         const { data, error } = await mobilePkceClient(input.codeVerifier).auth.exchangeCodeForSession(input.code);

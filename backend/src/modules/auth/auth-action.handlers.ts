@@ -1,12 +1,15 @@
 import { validOrigin } from '../../common/http.js';
 import { WebRequest, WebResponse } from '../../common/http.js';
+import { accountEvents } from '../../common/account-events.js';
 import {
   authClient,
   authenticatedSession,
   clearSession,
   consumeAttempt,
+  consumeSignIn,
   resetAttempts,
   saveSession,
+  sessionIdOf,
 } from './session.js';
 import { normalizeEmail, validateCredentials } from '../../common/auth-validation.js';
 import { signedInHome } from '../../common/roles.js';
@@ -65,14 +68,16 @@ export async function POST(request: WebRequest, context: Context) {
       let failed = false;
       try {
         if (refresh) {
-          const { error } = await client.auth.refreshSession({ refresh_token: refresh });
+          const { data, error } = await client.auth.refreshSession({ refresh_token: refresh });
           if (!error) {
+            accountEvents.emit('signed-out', sessionIdOf(data.session?.access_token));
             const result = await client.auth.signOut({ scope: 'local' });
             failed = Boolean(result.error);
           } else failed = !error.status || error.status >= 500;
         } else if (access) {
           const { error } = await client.auth.admin.signOut(access, 'local');
           failed = Boolean(error && (!error.status || error.status >= 500));
+          if (!error) accountEvents.emit('signed-out', sessionIdOf(access));
         }
       } finally {
         await clearSession();
@@ -158,6 +163,7 @@ export async function POST(request: WebRequest, context: Context) {
       }
       // The DB revocation barrier already denies every older session in POSE,
       // even if the provider is temporarily unavailable during global sign-out.
+      accountEvents.emit('revoked', recovery.user.id);
       await client.auth.admin.signOut(recovery.access, 'global');
       await clearSession();
       await clearRecovery();
@@ -199,7 +205,7 @@ export async function POST(request: WebRequest, context: Context) {
           : null
         : validateCredentials(input, action === 'signup');
     if (message) return json({ message }, 400);
-    if (!consumeAttempt(action, email, action === 'signin' ? 5 : 3))
+    if (!(action === 'signin' ? consumeSignIn(email) : consumeAttempt(action, email, 3)))
       return json({ message: 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau 15 phút.' }, 429);
     const emailRedirectTo = `${request.nextUrl.origin}/auth/callback`;
     if (action === 'resend') {

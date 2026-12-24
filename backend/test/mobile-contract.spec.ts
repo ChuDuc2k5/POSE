@@ -20,6 +20,7 @@ describe('mobile Bearer contract', () => {
   const conversationId = '00000000-0000-4000-8000-000000000006';
   const callId = '00000000-0000-4000-8000-000000000007';
   const calls: { kind: string; name: string; token: string | null }[] = [];
+  let upcoming: { status: string }[] = [];
 
   beforeAll(async () => {
     provider = createServer(async (req, res) => {
@@ -71,6 +72,7 @@ describe('mobile Bearer contract', () => {
             version: 1,
             updatedAt: null,
           });
+        if (name === 'pose_customer_appointments') return reply({ items: upcoming });
         if (name === 'pose_mobile_conversation_create') return reply({ id: conversationId });
         if (name === 'pose_mobile_conversation_message') return reply({ id: sessionId, kind: 'text', body: 'Hello' });
         return reply({});
@@ -121,6 +123,28 @@ describe('mobile Bearer contract', () => {
     app = module.createNestApplication({ bodyParser: false });
     configureApp(app);
     await app.init();
+  });
+  it('refuses another booking once a customer has fifteen open visits', async () => {
+    const book = () => {
+      calls.length = 0;
+      return request(app.getHttpServer())
+        .post('/api/ai/appointments')
+        .set('X-Pose-Client', 'mobile')
+        .set('Authorization', 'Bearer mobile-access')
+        .send({
+          property_id: propertyId,
+          start: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+          request_key: appointmentId,
+        });
+    };
+    const open = { status: 'SCHEDULED' };
+    upcoming = [...Array(14).fill(open), ...Array(10).fill({ status: 'CANCELLED' })];
+    await book().expect(200);
+    upcoming = Array(15).fill(open);
+    const refused = await book().expect(429);
+    expect(refused.body.code).toBe('BOOKING_LIMIT');
+    expect(calls.map((call) => call.name)).not.toContain('pose_ai_create_appointment');
+    upcoming = [];
   });
   afterAll(async () => {
     await app?.close();

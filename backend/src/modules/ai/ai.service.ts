@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { cookies, validOrigin, requestClientIp } from '../../common/http.js';
+import { cookies, validOrigin } from '../../common/http.js';
 import { WebRequest as NextRequest } from '../../common/http.js';
 import { Injectable } from '@nestjs/common';
 import {
@@ -9,7 +9,7 @@ import {
   AiScoringService,
   AiPrivacyService,
 } from './ai-logic.services.js';
-import { authenticatedSession, authClient, consumeAttempt } from '../auth/session.js';
+import { authenticatedSession, authClient, consumeAttempt, consumeVisitorAttempt } from '../auth/session.js';
 import { systemClient } from '../supabase/supabase.service.js';
 import { catalogDatabaseError, catalogError, catalogInput, catalogJson } from '../catalog/catalog.service.js';
 import { uuidPattern } from '../../common/catalog.js';
@@ -339,6 +339,8 @@ export async function retrieveCodes(codes: string[]): Promise<Evidence[]> {
     .map((p) => ({ ...p, price: p.price === null ? null : Number(p.price) }))
     .filter(isValidListingPrice) as Evidence[];
 }
+// Enough for a real buyer, too few to fill the advisors' calendars.
+const maxUpcomingAppointments = 15;
 async function retrieveSimilar(propertyId: string): Promise<Evidence[]> {
   const result = await authClient().rpc('pose_similar_properties', { p_property: propertyId, p_limit: 3 });
   if (result.error || !Array.isArray(result.data)) return [];
@@ -524,7 +526,7 @@ export class AiService {
         if (context.error) return catalogDatabaseError(context.error);
         scoring = context.data;
       }
-      if (!consumeAttempt('ai-ip', requestClientIp(), 100) || !consumeAttempt('ai-session', id, 40))
+      if (!consumeVisitorAttempt('ai-ip', 100) || !consumeAttempt('ai-session', id, 40))
         return catalogError('RATE_LIMIT', 'Bạn đã gửi nhiều tin nhắn. Vui lòng thử lại sau.', 429);
       const guest = !who.session,
         source = guest ? this.privacy.stripPhones(input.message) : input.message;
@@ -3703,7 +3705,18 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
       const phone = i.phone == null || i.phone === '' ? null : normalizePhone(i.phone);
       if (i.phone != null && i.phone !== '' && !phone)
         return catalogError('INVALID_PHONE', 'Số điện thoại chưa đúng định dạng, ví dụ 0912345678.', 400);
-      const result = await authClient(session.access).rpc('pose_ai_create_appointment', {
+      const client = authClient(session.access);
+      const upcoming = await client.rpc('pose_customer_appointments', { p_scope: 'upcoming', p_page: 1 });
+      const open = ((upcoming.data as { items?: { status: string }[] } | null)?.items || []).filter((item) =>
+        ['SCHEDULED', 'CONFIRMED'].includes(item.status),
+      ).length;
+      if (open >= maxUpcomingAppointments || !consumeAttempt('booking', session.user.id, 20, 60 * 60 * 1000))
+        return catalogError(
+          'BOOKING_LIMIT',
+          'Bạn đang có nhiều lịch hẹn. Vui lòng hoàn tất hoặc huỷ bớt lịch cũ trước khi đặt thêm.',
+          429,
+        );
+      const result = await client.rpc('pose_ai_create_appointment', {
         p_property: i.property_id,
         p_start: i.start,
         p_end: i.end || null,

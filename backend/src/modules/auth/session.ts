@@ -1,5 +1,4 @@
-import { bearerToken } from '../../common/http.js';
-import { cookies } from '../../common/http.js';
+import { bearerToken, cookies, currentClientIp, visitorIp } from '../../common/http.js';
 import { createHash } from 'node:crypto';
 import { type Role } from '../../common/roles.js';
 
@@ -102,6 +101,32 @@ export function consumeAttempt(scope: string, subject: string, limit: number, wi
   return true;
 }
 
-export function resetAttempts(email: string) {
-  attempts.get('signin')?.delete(attemptKey(email));
+// One visitor gets `limit` tries; everyone behind the same connection shares a much
+// larger number, so a made-up address does not give endless tries.
+export function consumeVisitorAttempt(scope: string, limit: number) {
+  return (
+    consumeAttempt(scope, visitorIp(), limit) && consumeAttempt(`${scope}-connection`, currentClientIp(), limit * 20)
+  );
+}
+
+// Five tries for one visitor on one email. A stranger failing on purpose then blocks
+// themselves, not the owner, until the much higher limit of the email is reached.
+const signInKey = (email: string, visitor: string) => `${email} ${visitor}`;
+export function consumeSignIn(email: string) {
+  return consumeAttempt('signin', signInKey(email, visitorIp()), 5) && consumeAttempt('signin-email', email, 30);
+}
+
+export function resetAttempts(email: string, visitor = visitorIp()) {
+  attempts.get('signin')?.delete(attemptKey(signInKey(email, visitor)));
+  attempts.get('signin-email')?.delete(attemptKey(email));
+}
+
+/** The provider's id of the session a verified access token belongs to. */
+export function sessionIdOf(access: string | undefined) {
+  try {
+    const claims = JSON.parse(Buffer.from(access!.split('.')[1], 'base64url').toString()) as { session_id?: unknown };
+    return typeof claims.session_id === 'string' ? claims.session_id : undefined;
+  } catch {
+    return undefined;
+  }
 }

@@ -1,6 +1,6 @@
 import { WebRequest } from '../../common/http.js';
 import { customerSession, discoveryError } from './customer.service.js';
-import { catalogError, catalogJson } from '../catalog/catalog.service.js';
+import { catalogError, catalogJson, publicListing } from '../catalog/catalog.service.js';
 
 export async function GET(request: WebRequest) {
   try {
@@ -12,7 +12,11 @@ export async function GET(request: WebRequest) {
       return catalogError('INVALID_PAGE', 'Trang không hợp lệ.', 400);
     const result = await access.client.rpc('pose_read_favorites', { p_page: page, p_size: size });
     if (result.error) return discoveryError(result.error);
-    return catalogJson(result.data);
+    const saved = result.data as { items?: { property?: unknown }[] } | null;
+    return catalogJson({
+      ...saved,
+      items: (saved?.items || []).map((item) => ({ ...item, property: publicListing(item.property) })),
+    });
   } catch {
     return catalogError('UNAVAILABLE', 'Chưa thể tải danh sách yêu thích.', 503);
   }

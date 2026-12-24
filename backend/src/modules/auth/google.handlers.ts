@@ -1,9 +1,15 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { cookies, currentClientIp, validOrigin, WebRequest, WebResponse } from '../../common/http.js';
+import { cookies, validOrigin, WebRequest, WebResponse } from '../../common/http.js';
 import { clearRecovery } from '../account/account.service.js';
 import { signedInHome } from '../../common/roles.js';
-import { authenticatedSession, consumeAttempt, saveSession, verifyAccessSession } from './session.js';
+import {
+  authenticatedSession,
+  consumeAttempt,
+  consumeVisitorAttempt,
+  saveSession,
+  verifyAccessSession,
+} from './session.js';
 import { ensureGoogleProfile } from './google-profile.js';
 
 const FLOW_COOKIE = 'pose-google-flow';
@@ -117,7 +123,7 @@ export async function START(request: WebRequest) {
     }
     const existing = await authenticatedSession();
     if (existing) return json({ url: signedInHome });
-    if (!consumeAttempt('google-start', currentClientIp(), 30)) {
+    if (!consumeVisitorAttempt('google-start', 30)) {
       return json({ message: 'Bạn đã thử đăng nhập Google quá nhiều lần. Vui lòng thử lại sau 15 phút.' }, 429);
     }
     const settingsResponse = await fetch(`${process.env.SUPABASE_URL}/auth/v1/settings`, {
