@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Check, PhoneCall, ShieldCheck } from 'lucide-react';
 type Purpose = 'Call' | 'AIVoice' | 'Transcript' | 'Recording';
 type ConsentState = {
@@ -18,15 +18,18 @@ export function ContactSettings() {
     [error, setError] = useState(''),
     [busy, setBusy] = useState<Purpose | null>(null),
     [offNotice, setOffNotice] = useState(false);
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('');
     fetch('/api/account/contact-consents', { cache: 'no-store' })
       .then(async (r) => {
         const d = await r.json();
         if (!r.ok) throw Error(d.message);
         setState(d);
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e instanceof Error && e.message ? e.message : 'Không thể tải cài đặt liên hệ.'));
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => load(), [load]);
   async function change(purpose: Purpose, granted: boolean) {
     setBusy(purpose);
     setError('');
@@ -64,7 +67,13 @@ export function ContactSettings() {
         </p>
       )}
       {!state ? (
-        <p>Đang tải cài đặt liên hệ…</p>
+        error ? (
+          <button type="button" className="button secondary" onClick={load}>
+            Thử lại
+          </button>
+        ) : (
+          <p>Đang tải cài đặt liên hệ…</p>
+        )
       ) : (
         <>
           <p className="contact-settings-help">

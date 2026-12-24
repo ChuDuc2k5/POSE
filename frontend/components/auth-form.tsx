@@ -22,6 +22,17 @@ import { Brand, TeravaMark } from './brand';
 import { validateCredentials } from '@/lib/auth-validation';
 import { GoogleSignIn } from './google-sign-in';
 
+// Browsers read "/\host" and "//host" as another site, so compare the resolved origin.
+function sameSitePath(value: string | undefined) {
+  if (!value?.startsWith('/')) return undefined;
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function AuthForm({
   mode,
   verificationFailed = false,
@@ -39,9 +50,9 @@ export function AuthForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
     oauthError ||
-    (verificationFailed
-      ? 'Liên kết xác minh không hợp lệ, đã dùng hoặc đã hết hạn. Bạn có thể gửi lại liên kết bên dưới.'
-      : ''),
+      (verificationFailed
+        ? 'Liên kết xác minh không hợp lệ, đã dùng hoặc đã hết hạn. Bạn có thể gửi lại liên kết bên dưới.'
+        : ''),
   );
   const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
@@ -81,8 +92,7 @@ export function AuthForm({
         setRegistered(true);
         setPassword('');
       } else {
-        const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : undefined;
-        router.replace(safeNext || data.destination || '/');
+        router.replace(sameSitePath(next) || data.destination || '/');
         router.refresh();
       }
     } catch {

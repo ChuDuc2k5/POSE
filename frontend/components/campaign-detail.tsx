@@ -40,6 +40,10 @@ type Scheduler = {
   lastError: string | null;
 };
 type Option = { id: string; name: string };
+function inputDateTime(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 16);
+}
 function CampaignDetailBase({ id }: { id: string }) {
   const searchParams = useSearchParams();
   const [c, setC] = useState<Campaign | null>(null),
@@ -307,9 +311,7 @@ function CampaignDetailBase({ id }: { id: string }) {
                           }
                           step={k.endsWith('_vnd') ? '0.01' : undefined}
                           value={
-                            k.endsWith('_time') && form[k]
-                              ? new Date(String(form[k])).toISOString().slice(0, 16)
-                              : String(form[k] ?? '')
+                            k.endsWith('_time') && form[k] ? inputDateTime(String(form[k])) : String(form[k] ?? '')
                           }
                           onChange={(e) =>
                             change(

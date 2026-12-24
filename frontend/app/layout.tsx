@@ -63,13 +63,20 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const jar = await cookies();
-  const session = jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE) ? await authenticatedSession() : null;
+  // The layout must render even when the backend is asleep, or no error page could.
+  const ownerKey =
+    jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE)
+      ? await authenticatedSession().then(
+          (session) => session?.user.id ?? 'guest',
+          () => undefined,
+        )
+      : 'guest';
   const fontClasses = [beVietnamPro.variable, jetbrainsMono.variable].join(' ');
   return (
     <html lang="vi" className={`h-full antialiased ${fontClasses}`}>
       <body className="min-h-full flex flex-col">
         <EmailSession />
-        <AiChatProvider ownerKey={session?.user.id ?? 'guest'}>{children}</AiChatProvider>
+        <AiChatProvider ownerKey={ownerKey}>{children}</AiChatProvider>
         <ToastViewport />
       </body>
     </html>

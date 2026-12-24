@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { TeravaMark } from './brand';
 import { availabilityLabels } from '@/lib/catalog';
-import { chatStorageKey } from '@/lib/chat-storage';
+import { chatHistoryKey, chatStorageKey, legacyChatHistoryKey } from '@/lib/chat-storage';
 import { RecommendationCard } from './recommendation-card';
 import { BookingForm, type BookingProperty } from './booking-form';
 import { useFavoriteStatus } from './property-card';
@@ -142,7 +142,6 @@ type RecognitionCtor = new () => Recognition;
 
 const suggestions = ['Căn hộ dưới 3,5 tỷ ở Thủ Đức', 'Cho thuê căn hộ 2 phòng ngủ Quận 7', 'Tư vấn đất nền TP.HCM'];
 const returnPathStorageKey = 'terava-chat-return-path-v1';
-const localHistoryKey = 'terava-chat-history-v1';
 const pinsKey = (ownerKey: string) => `terava-chat-history-pins-v1:${ownerKey}`;
 const voiceLabels: Record<VoiceState, string> = {
   idle: 'Chạm để nói',
@@ -302,6 +301,13 @@ export function AiChatWidget({
       ),
     [messages],
   );
+  // Each account keeps its own history on a shared browser.
+  const localHistoryKey = chatHistoryKey(ownerKey);
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem(legacyChatHistoryKey);
+    } catch {}
+  }, []);
   const favorites = useFavoriteStatus(favoriteIds, signedIn);
   const refreshConversations = useCallback(() => setConversationVersion((value) => value + 1), []);
   useEffect(() => {
@@ -405,7 +411,7 @@ export function AiChatWidget({
     return () => {
       cancelled = true;
     };
-  }, [fullPage, signedIn, session, pinnedIds]);
+  }, [fullPage, signedIn, session, pinnedIds, localHistoryKey]);
   useEffect(() => {
     if (!fullPage || !messages.length || !session) return;
     const first = messages.find((message) => message.role === 'user');
@@ -424,7 +430,7 @@ export function AiChatWidget({
       window.localStorage.setItem(localHistoryKey, JSON.stringify(next));
       window.setTimeout(() => setHistoryItems((existing) => retainHistory([item, ...existing], pinnedIds)), 0);
     } catch {}
-  }, [fullPage, messages, session, pinnedIds]);
+  }, [fullPage, messages, session, pinnedIds, localHistoryKey]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -538,7 +544,7 @@ export function AiChatWidget({
         setHistoryItems((existing) => retainHistory([item, ...existing], pinnedIds));
       } catch {}
     },
-    [pinnedIds],
+    [pinnedIds, localHistoryKey],
   );
   useLayoutEffect(() => {
     const key = activeConversation.current || sessionRef.current;
@@ -672,9 +678,11 @@ export function AiChatWidget({
           persistLocalHistory(key, state.messages);
           if (activeConversation.current === key) setMessages(state.messages);
         };
+        // One decoder for the whole answer: a Vietnamese letter can be split between two chunks.
+        const decoder = new TextDecoder();
         while (true) {
           const chunk = await reader.read();
-          buffer += new TextDecoder().decode(chunk.value || new Uint8Array(), { stream: !chunk.done });
+          buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !chunk.done });
           let end;
           while ((end = buffer.indexOf('\n\n')) >= 0) {
             const block = buffer.slice(0, end);
@@ -1174,10 +1182,11 @@ export function AiChatWidget({
   async function deleteConversation(item: HistoryItem) {
     const running = conversations.current.get(item.id);
     running?.controller?.abort();
-    if (signedIn && !item.messages) {
+    if (signedIn) {
       try {
         const response = await fetch(`/api/ai/sessions/${item.id}`, { method: 'DELETE' });
-        if (!response.ok) throw new Error('Không thể xoá cuộc trò chuyện.');
+        // 404: the conversation was only ever kept on this device.
+        if (!response.ok && response.status !== 404) throw new Error('Không thể xoá cuộc trò chuyện.');
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Không thể xoá cuộc trò chuyện.');
         return;

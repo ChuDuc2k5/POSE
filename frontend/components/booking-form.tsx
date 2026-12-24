@@ -1,9 +1,20 @@
 'use client';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
 
 export type BookingProperty = { id: string; code: string; name: string; location?: string };
 type Sales = { id: string; full_name: string; reason: string; recommended: boolean };
+const hour = 3_600_000;
+// Viewing times are Vietnam time wherever the visitor's device is.
+const vietnamIso = (time: number) => new Date(time + 7 * hour).toISOString();
+function firstSlot() {
+  const iso = vietnamIso(Math.ceil((Date.now() + hour) / (hour / 2)) * (hour / 2));
+  const time = iso.slice(11, 16);
+  if (time < '08:00') return { date: iso.slice(0, 10), time: '08:00' };
+  if (time > '19:30') return { date: vietnamIso(Date.now() + 24 * hour).slice(0, 10), time: '08:00' };
+  return { date: iso.slice(0, 10), time };
+}
+
 export function BookingForm({
   property,
   signedIn,
@@ -17,17 +28,11 @@ export function BookingForm({
   onClose: () => void;
   onSuccess: (message: string) => void;
 }) {
-  const now = new Date();
-  const firstSlot = () => {
-    const d = new Date(Date.now() + 3600000);
-    d.setMinutes(Math.ceil(d.getMinutes() / 30) * 30, 0, 0);
-    return d;
-  };
-  const initial = firstSlot();
-  const [date, setDate] = useState(initial.toISOString().slice(0, 10)),
-    [time, setTime] = useState(
-      `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`,
-    );
+  const [initial] = useState(firstSlot);
+  const [date, setDate] = useState(initial.date),
+    [time, setTime] = useState(initial.time);
+  // Sending the same booking again after a lost connection must not create a second one.
+  const lastRequest = useRef({ payload: '', key: '' });
   const [sales, setSales] = useState<Sales[]>([]),
     [selected, setSelected] = useState(''),
     [note, setNote] = useState(''),
@@ -53,8 +58,8 @@ export function BookingForm({
     return () => controller.abort();
   }, [signedIn]);
   const clearError = () => setError('');
-  const minDate = now.toISOString().slice(0, 10),
-    maxDate = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+  const minDate = vietnamIso(Date.now()).slice(0, 10),
+    maxDate = vietnamIso(Date.now() + 60 * 24 * hour).slice(0, 10);
   const slots = useMemo(
     () =>
       Array.from({ length: 24 }, (_, i) => {
@@ -64,19 +69,24 @@ export function BookingForm({
       }),
     [],
   );
-  const start = useMemo(() => new Date(`${date}T${time}:00+07:00`), [date, time]);
+  // Empty while the date is cleared or half typed.
+  const start = useMemo(() => {
+    const value = new Date(`${date}T${time}:00+07:00`);
+    return Number.isNaN(value.getTime()) ? '' : value.toISOString();
+  }, [date, time]);
   const unavailable = (slot: string) => {
     const value = new Date(`${date}T${slot}:00+07:00`);
     return value.getTime() < Date.now() + 3600000;
   };
   useEffect(() => {
+    if (!start) return;
     let cancelled = false;
     const load = async () => {
       setError('');
       setLoadingSales(true);
       try {
         const response = await fetch(
-          `/api/ai/appointments/options?property_id=${encodeURIComponent(property.id)}&start=${encodeURIComponent(start.toISOString())}`,
+          `/api/ai/appointments/options?property_id=${encodeURIComponent(property.id)}&start=${encodeURIComponent(start)}`,
         );
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || 'Không thể tải danh sách chuyên viên.');
@@ -97,11 +107,15 @@ export function BookingForm({
     return () => {
       cancelled = true;
     };
-  }, [property.id, start.toISOString()]);
+  }, [property.id, start]);
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!signedIn) {
       setError('Vui lòng đăng nhập để đặt lịch.');
+      return;
+    }
+    if (!start) {
+      setError('Vui lòng chọn ngày xem.');
       return;
     }
     if (unavailable(time)) {
@@ -114,19 +128,21 @@ export function BookingForm({
     }
     setLoading(true);
     clearError();
+    const booking = {
+      property_id: property.id,
+      start,
+      sales_id: selected || null,
+      note: note || null,
+      session_id: sessionId || null,
+      ...(needPhone ? { phone: phone.trim() } : {}),
+    };
+    const payload = JSON.stringify(booking);
+    if (lastRequest.current.payload !== payload) lastRequest.current = { payload, key: crypto.randomUUID() };
     try {
       const response = await fetch('/api/ai/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          property_id: property.id,
-          start: start.toISOString(),
-          sales_id: selected || null,
-          note: note || null,
-          session_id: sessionId || null,
-          request_key: crypto.randomUUID(),
-          ...(needPhone ? { phone: phone.trim() } : {}),
-        }),
+        body: JSON.stringify({ ...booking, request_key: lastRequest.current.key }),
       });
       const result = await response.json();
       if (!response.ok) {

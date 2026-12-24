@@ -7,12 +7,14 @@ import { chatStorageKey } from '@/lib/chat-storage';
 type PageContext = { ownerKey: string; signedIn: boolean; propertyId?: string; propertyName?: string; path: string };
 const ChatContext = createContext<(page: PageContext) => void>(() => {});
 
-export function AiChatProvider({ children, ownerKey }: { children: ReactNode; ownerKey: string }) {
+export function AiChatProvider({ children, ownerKey }: { children: ReactNode; ownerKey?: string }) {
   const path = usePathname(),
     query = useSearchParams().toString();
   const [page, setPage] = useState<PageContext>(),
     [generation, setGeneration] = useState(0);
   useEffect(() => {
+    // Unknown while the account service is unavailable: keep the draft.
+    if (!ownerKey) return;
     try {
       const saved = JSON.parse(window.sessionStorage.getItem(chatStorageKey) || 'null');
       if (saved && saved.ownerKey !== ownerKey) window.sessionStorage.removeItem(chatStorageKey);

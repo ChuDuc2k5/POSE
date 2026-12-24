@@ -86,8 +86,9 @@ export default async function PropertyPage({
   const property = await getProperty(id);
   if (!property) notFound();
   const { item, media } = property;
-  const similarResponse = await backendFetch(`/api/properties/${id}/similar`);
-  const similar = similarResponse.ok ? (await similarResponse.json()).items || [] : [];
+  const similar = await backendFetch(`/api/properties/${id}/similar`)
+    .then(async (response) => (response.ok ? (await response.json()).items || [] : []))
+    .catch(() => []);
   const session = await publicPageSession(`/properties/${id}`);
   const role = session?.role ?? null;
   return (
