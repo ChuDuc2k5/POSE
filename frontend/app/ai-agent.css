@@ -2116,6 +2116,8 @@
     white-space: nowrap;
   }
 
+  /* The site header right above already shows the logo. */
+  .ai-chat-full .ai-panel-head .ai-avatar,
   .ai-chat-full .ai-title-copy small:first-of-type {
     display: none;
   }
@@ -3186,7 +3188,7 @@
 
 /* --- Mobile drawer trigger --- */
 @media (max-width: 768px) {
-  .ai-history {
+  .ai-history.is-open {
     box-shadow: 16px 0 40px rgba(27, 27, 25, 0.18);
   }
 
