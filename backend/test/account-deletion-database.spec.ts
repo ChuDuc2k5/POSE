@@ -6,6 +6,15 @@ const migration = readFileSync(
   new URL('../../supabase/migrations/20261224190000_account_deletion.sql', import.meta.url),
   'utf8',
 );
+// The hardening migration re-creates the same function to clear the lead history too.
+const eraseFunction = 'create or replace function pose_private.erase_customer_account(';
+const hardenedErase =
+  eraseFunction +
+  readFileSync(new URL('../../supabase/migrations/20261225090000_security_hardening.sql', import.meta.url), 'utf8')
+    .replace(/\r/g, '')
+    .split(eraseFunction)[1]
+    .split('$$;')[0] +
+  '$$;';
 const person = randomUUID();
 const neighbour = randomUUID();
 const staff = randomUUID();
@@ -50,6 +59,10 @@ async function seed(id: string, phone: string) {
   await run(
     "insert into public.leads(id,customer_id,status,notes,needs) values($1,$2,'NEW','Bí Mật','{\"a\":\"Bí Mật\"}')",
     [lead, customer],
+  );
+  await run(
+    "insert into public.lead_events(lead_id,actor_kind,action,after_data) values($1,'User','consent_recorded',$2)",
+    [lead, JSON.stringify({ phone_e164: phone, evidence: 'Lê Bí Mật đồng ý', purpose: 'Call' })],
   );
   for (const [status, when] of [
     ['CONFIRMED', "now()+interval '1 day'"],
@@ -176,6 +189,8 @@ beforeAll(async () => {
     grant usage on schema auth,pose_private to authenticated,service_role;
   `);
   await db.exec(migration);
+  await db.exec('alter table public.lead_events add column after_data jsonb');
+  await db.exec(hardenedErase);
   await db.query('insert into auth.users values($1,null),($2,$4),($3,$5)', [
     person,
     neighbour,

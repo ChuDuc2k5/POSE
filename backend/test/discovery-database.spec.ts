@@ -17,6 +17,12 @@ const payload = {
   message: 'Tôi muốn được tư vấn căn hộ.',
   consent: { contact: true, call: false, ai: false, transcript: false, recording: false },
 };
+/** One function of the hardening migration, whose other parts need tables this file does not have. */
+const hardened = (name: string) =>
+  sql('migrations/20261225090000_security_hardening.sql')
+    .replace(/\r/g, '')
+    .split(`create or replace function ${name}(`)[1]
+    .split('$$;')[0];
 const hash = 'a'.repeat(64),
   otherHash = 'b'.repeat(64);
 let db: PGlite;
@@ -86,6 +92,8 @@ beforeAll(async () => {
     alter table public.property_inquiries alter column user_id drop not null;
     alter table public.property_inquiries add constraint legacy_guest_owner check((user_id is null)<>(guest_session_id is null)),add constraint legacy_guest_source check((source='GuestWeb')=(guest_session_id is not null));`);
   await db.exec(sql('migrations/20261025064448_m03_inquiry_intake.sql'));
+  const search = 'pose_private.search_properties';
+  await db.exec(`create or replace function ${search}(${hardened(search)}$$;`);
 }, 30000);
 beforeEach(async () => {
   await db.exec('begin');
@@ -191,6 +199,25 @@ describe('M03 actual PostgreSQL intake and privacy', () => {
   it('limits new Guest requests at the database boundary', async () => {
     for (let i = 0; i < 10; i++) await guest();
     await expect(guest()).rejects.toMatchObject({ code: '53300' });
+  });
+  it('keeps answering new searches when the snapshot table is full', async () => {
+    await db.exec('reset role');
+    await db.exec(`insert into pose_private.property_search_snapshots(filters,ids,fingerprint,expires_at)
+      select jsonb_build_object('q','spam '||n),'{}','',now()+interval '9 minutes'+n*interval '1 millisecond'
+      from generate_series(1,1000) n`);
+    await db.exec('set role anon');
+    const first = await call('pose_search_properties', [{ q: 'kiểm thử' }, 1, 20, null]);
+    expect(first.total).toBe(1);
+    // The visitor's own snapshot survives for the next page.
+    await expect(call('pose_search_properties', [{ q: 'kiểm thử' }, 1, 20, first.snapshot])).resolves.toMatchObject({
+      total: 1,
+    });
+    await db.exec('reset role');
+    const left = await db.query<{ total: number; oldest: number }>(
+      `select count(*)::int total,(count(*) filter(where filters->>'q'='spam 1'))::int oldest
+       from pose_private.property_search_snapshots`,
+    );
+    expect(left.rows[0]).toEqual({ total: 1000, oldest: 0 });
   });
   it('requires an Email-channel address even when bypassing HTTP validation', async () => {
     await expect(guest({ ...payload, email: '' })).rejects.toThrow('INVALID_INPUT');
