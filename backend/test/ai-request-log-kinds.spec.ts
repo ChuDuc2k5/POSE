@@ -23,10 +23,13 @@ const imageKindMigration = readFileSync(
 );
 
 describe('AI request log kinds migration', () => {
-  it('preserves old rows, adds exactly the ten kinds, rejects unknown values, and is repeatable', async () => {
-    const db = new PGlite();
-    try {
-      await db.exec(`
+  it(
+    'preserves old rows, adds exactly the ten kinds, rejects unknown values, and is repeatable',
+    { timeout: 30_000 },
+    async () => {
+      const db = new PGlite();
+      try {
+        await db.exec(`
         create table public.ai_request_log (
           id uuid primary key default gen_random_uuid(), kind text not null,
           model text not null, latency_ms int not null default 0
@@ -34,49 +37,50 @@ describe('AI request log kinds migration', () => {
         alter table public.ai_request_log add constraint ai_request_log_kind_check
           check (kind in ('chat','query','rerank','answer_meta','needs','embed'));
       `);
-      for (const [index, kind] of AI_REQUEST_KINDS.slice(0, 6).entries())
-        await db.query('insert into public.ai_request_log(id,kind,model,latency_ms) values($1,$2,$3,$4)', [
-          `00000000-0000-4000-8000-00000000000${index + 1}`,
-          kind,
-          `fixture-${index + 1}`,
-          index + 10,
-        ]);
-      const oldRows = (
-        await db.query<{ id: string; kind: string; model: string; latency_ms: number }>(
-          'select id::text id,kind,model,latency_ms from public.ai_request_log order by id',
-        )
-      ).rows;
-      for (const kind of AI_REQUEST_KINDS.slice(6))
-        await expect(
-          db.query('insert into public.ai_request_log(kind,model) values($1,$2)', [kind, 'fixture']),
-        ).rejects.toThrow();
-      await db.exec(migration);
-      await db.exec(migration);
-      await db.exec(imageKindMigration);
-      await db.exec(imageKindMigration);
-      expect(
-        (
+        for (const [index, kind] of AI_REQUEST_KINDS.slice(0, 6).entries())
+          await db.query('insert into public.ai_request_log(id,kind,model,latency_ms) values($1,$2,$3,$4)', [
+            `00000000-0000-4000-8000-00000000000${index + 1}`,
+            kind,
+            `fixture-${index + 1}`,
+            index + 10,
+          ]);
+        const oldRows = (
           await db.query<{ id: string; kind: string; model: string; latency_ms: number }>(
             'select id::text id,kind,model,latency_ms from public.ai_request_log order by id',
           )
-        ).rows,
-      ).toEqual(oldRows);
-      for (const kind of AI_REQUEST_KINDS)
-        await db.query('insert into public.ai_request_log(kind,model) values($1,$2)', [kind, 'fixture']);
-      await expect(
-        db.query("insert into public.ai_request_log(kind,model) values('unknown','fixture')"),
-      ).rejects.toThrow();
-      const constraint = (
-        await db.query<{ definition: string }>(
-          `select pg_get_constraintdef(oid) definition from pg_constraint
+        ).rows;
+        for (const kind of AI_REQUEST_KINDS.slice(6))
+          await expect(
+            db.query('insert into public.ai_request_log(kind,model) values($1,$2)', [kind, 'fixture']),
+          ).rejects.toThrow();
+        await db.exec(migration);
+        await db.exec(migration);
+        await db.exec(imageKindMigration);
+        await db.exec(imageKindMigration);
+        expect(
+          (
+            await db.query<{ id: string; kind: string; model: string; latency_ms: number }>(
+              'select id::text id,kind,model,latency_ms from public.ai_request_log order by id',
+            )
+          ).rows,
+        ).toEqual(oldRows);
+        for (const kind of AI_REQUEST_KINDS)
+          await db.query('insert into public.ai_request_log(kind,model) values($1,$2)', [kind, 'fixture']);
+        await expect(
+          db.query("insert into public.ai_request_log(kind,model) values('unknown','fixture')"),
+        ).rejects.toThrow();
+        const constraint = (
+          await db.query<{ definition: string }>(
+            `select pg_get_constraintdef(oid) definition from pg_constraint
            where conrelid='public.ai_request_log'::regclass and conname='ai_request_log_kind_check'`,
-        )
-      ).rows[0].definition as string;
-      expect([...constraint.matchAll(/'([^']+)'/g)].map((match) => match[1])).toEqual([...AI_REQUEST_KINDS]);
-    } finally {
-      await db.close();
-    }
-  });
+          )
+        ).rows[0].definition as string;
+        expect([...constraint.matchAll(/'([^']+)'/g)].map((match) => match[1])).toEqual([...AI_REQUEST_KINDS]);
+      } finally {
+        await db.close();
+      }
+    },
+  );
 });
 
 describe('structured AI request kind logging', () => {

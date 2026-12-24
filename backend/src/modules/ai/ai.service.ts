@@ -2262,6 +2262,9 @@ export class AiService {
       const proposals: { tool: string; args_hash: string; decision: string; reason: string; rule_version: string }[] =
         [];
       const pendingActions: unknown[] = [];
+      // Saved after the chat itself: a card belongs to a session row, and the first
+      // message of a new chat has none until the commit.
+      const pendingDrafts = new Map<string, { p_tool: string; p_args: unknown; p_summary: string }>();
       let bookingAction: unknown;
       const execute = async (name: string, args: unknown) => {
         if (name === 'search_properties') {
@@ -2302,12 +2305,8 @@ export class AiService {
         }
         if (name === 'list_my_appointments') {
           if (guest) return { requires_sign_in: true };
-          const result = await who
-            .client!.from('appointments')
-            .select('*')
-            .order('starts_at', { ascending: true })
-            .limit(20);
-          return result.error ? { error: 'unavailable' } : { appointments: result.data || [] };
+          const result = await who.client!.rpc('pose_customer_appointments', { p_scope: 'upcoming', p_page: 1 });
+          return result.error ? { error: 'unavailable' } : { appointments: result.data?.items || [] };
         }
         return { error: 'unknown_read_tool' };
       };
@@ -2333,16 +2332,9 @@ export class AiService {
             : name === 'propose_appointment'
               ? `Đề nghị lịch xem ${(args as { code?: string }).code || ''} lúc ${(args as { preferred_start: string }).preferred_start}`
               : `Lưu ${(args as { code: string }).code} vào yêu thích`;
-        const pending = await who.client!.rpc('pose_ai_create_pending', {
-          p_session: id,
-          p_tool: name,
-          p_args: args,
-          p_summary: summary,
-          p_key: `${id}:${hash(JSON.stringify({ name, args }))}`,
-        });
-        if (pending.error) throw new Error(pending.error.message || 'PENDING_FAILED');
-        pendingActions.push(pending.data);
-        return String((pending.data as { id: string }).id);
+        const key = `${id}:${hash(JSON.stringify({ name, args }))}`;
+        pendingDrafts.set(key, { p_tool: name, p_args: args, p_summary: summary });
+        return key;
       };
       const streamedDeltas: string[] = [];
       const streamRequested = request.headers.get('accept')?.includes('text/event-stream') === true;
@@ -2460,8 +2452,7 @@ export class AiService {
           const property = items.find((item) => item.code?.toLowerCase() === String(code).toLowerCase()) || items[0];
           if (property) bookingAction = { type: 'booking_form', property, requires_sign_in: true };
         } else {
-          const action_id = await createPending(fallbackTool, args);
-          if (action_id) pendingActions.push({ id: action_id, tool: fallbackTool, args });
+          await createPending(fallbackTool, args);
         }
         logAiRequest({
           kind: 'chat',
@@ -3517,13 +3508,20 @@ Với ngân sách mới, đây vẫn là các căn duy nhất khớp tiêu chí 
         return internalValidationFailure
           ? catalogError('CATALOG_UNAVAILABLE', 'Không thể lưu hội thoại lúc này.', 503)
           : catalogDatabaseError(committed.error);
+      for (const [p_key, draft] of pendingDrafts) {
+        const pending = await who.client!.rpc('pose_ai_create_pending', { p_session: id, p_key, ...draft });
+        if (pending.error)
+          console.error(JSON.stringify({ event: 'pending_action_failed', code: pending.error.code || 'UNKNOWN' }));
+        else pendingActions.push(pending.data);
+      }
       if (who.session && leadChatProperty)
         void recordLeadChatSignal(who.session.access, who.session.user.id, id, leadChatProperty, source);
       const backgroundNeeds = !blocked
         ? modelNeedsPromise
             .then((modelNeeds) => {
               if (!modelNeeds) return;
-              for (const entry of modelNeeds.invalid) console.warn(JSON.stringify({ event: 'invalid_need', entry }));
+              if (modelNeeds.invalid.length)
+                console.warn(JSON.stringify({ event: 'invalid_need', count: modelNeeds.invalid.length }));
               console.info(
                 JSON.stringify({
                   event: 'needs_extraction_complete',

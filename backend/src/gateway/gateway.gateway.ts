@@ -214,6 +214,7 @@ export class GatewayGateway {
       return;
     const conversationId = (payload as { conversationId: string }).conversationId;
     if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return;
+    this.typingAt.set(client, now);
     const session = await withCookieContext({ headers: client.data.sessionHeaders } as Request, undefined, () =>
       authenticatedSession({ writable: false }),
     );
@@ -222,7 +223,6 @@ export class GatewayGateway {
       p_conversation: conversationId,
     });
     if (result.error || !result.data) return;
-    this.typingAt.set(client, now);
     const participants = await authClient(session.access).rpc('pose_mobile_conversation_other', {
       p_conversation: conversationId,
     });

@@ -181,6 +181,10 @@ export async function POST(request: WebRequest, context: Context) {
         await beginRecovery(data.session);
         return json({ message: 'Liên kết khôi phục đã được xác minh.', destination: '/reset-password' });
       }
+      // A link must not swap the account of someone who is already signed in.
+      const existing = await authenticatedSession({ writable: false });
+      if (existing && existing.user.id !== data.user.id)
+        return json({ message: 'Bạn đang đăng nhập bằng tài khoản khác. Hãy đăng xuất rồi mở lại liên kết.' }, 409);
       await clearRecovery();
       await saveSession(data.session);
       const verifiedSession = await authenticatedSession();

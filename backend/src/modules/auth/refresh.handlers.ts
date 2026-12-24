@@ -3,26 +3,17 @@ import { authenticatedSession } from './session.js';
 import { signedInHome } from '../../common/roles.js';
 
 const guestEntries = new Set(['/', '/sign-in', '/sign-up']);
-const publicDestinations = new Set(['/consultation', '/guest/inquiries']);
-const destinations = new Set([
-  ...guestEntries,
-  ...publicDestinations,
-  '/account',
-  '/customer/favorites',
-  '/customer/inquiries',
-  '/customer/inquiries/new',
-  '/sales',
-  '/reports',
-  '/appointments',
-  '/admin',
-  '/admin/inquiries',
-  '/admin/sales',
-]);
+const publicDestinations = new Set(['/consultation', '/guest/inquiries', '/tro-ly-ai']);
+const staticDestinations = new Set([...guestEntries, ...publicDestinations]);
+// Pages of this site that need an account. Each page still checks the role itself.
+const accountDestination =
+  /^\/(?:account|customer|sales|reports|appointments|leads|admin)(?:\/[a-z0-9-]+)*(?:\?[^#\\]*)?$/i;
 export async function GET(request: WebRequest) {
   const requested = request.nextUrl.searchParams.get('next') || '';
   const catalogDestination =
     /^\/properties(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?(?:\?[^#]*)?$/i.test(requested);
-  const next = destinations.has(requested) || catalogDestination ? requested : null;
+  const next =
+    staticDestinations.has(requested) || catalogDestination || accountDestination.test(requested) ? requested : null;
   try {
     const session = await authenticatedSession();
     const destination = session

@@ -6,6 +6,8 @@ import { catalogError, catalogInput, catalogJson } from '../catalog/catalog.serv
 import { uuidPattern } from '../../common/catalog.js';
 import { conversationEvents } from '../../common/conversation-events.js';
 
+// Only a path this backend created may reach the storage key.
+const imagePathPattern = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:jpeg|png|webp)$/i;
 const invalid = () => catalogError('INVALID_INPUT', 'Dữ liệu không hợp lệ.', 400);
 const database = (error: { code?: string; message?: string }) => {
   const message = error.message || '';
@@ -13,6 +15,12 @@ const database = (error: { code?: string; message?: string }) => {
     return catalogError('FORBIDDEN', 'Bạn không có quyền truy cập cuộc trò chuyện này.', 403);
   if (message.includes('NOT_FOUND') || error.code === 'P0002')
     return catalogError('NOT_FOUND', 'Không tìm thấy cuộc trò chuyện.', 404);
+  if (message.includes('CUSTOMER_REQUIRED'))
+    return catalogError(
+      'CUSTOMER_REQUIRED',
+      'Bạn hãy đặt lịch xem hoặc gửi yêu cầu tư vấn trước, sau đó có thể nhắn tin với chuyên viên phụ trách.',
+      409,
+    );
   if (message.includes('NO_SALES'))
     return catalogError('NO_SALES', 'Hiện chưa có chuyên viên phù hợp. Vui lòng thử lại sau.', 409);
   if (message.includes('RATE_LIMIT'))
@@ -57,6 +65,7 @@ async function publicMessagesResponse(response: Response | undefined) {
       const message = publicMessage(item as Record<string, unknown>);
       const path = (item as Record<string, unknown>).attachmentPath;
       if ((item as Record<string, unknown>).kind !== 'image' || typeof path !== 'string') return message;
+      if (!imagePathPattern.test(path)) return message;
       const signed = await storage.createSignedUrl(path, 600);
       return signed.error ? message : { ...message, url: signed.data.signedUrl };
     }),
@@ -131,7 +140,10 @@ export async function message(request: WebRequest, context: { params: Promise<{ 
   if (!conversationId) return invalid();
   const a = await access(request, true);
   if ('error' in a) return a.error;
-  if (!consumeAttempt('conversation-message', a.session.user.id, 30))
+  if (
+    !consumeAttempt('conversation-message-burst', a.session.user.id, 20, 10_000) ||
+    !consumeAttempt('conversation-message', a.session.user.id, 300)
+  )
     return catalogError('RATE_LIMIT', 'Bạn đã gửi quá nhiều tin nhắn. Vui lòng thử lại sau.', 429);
   const parsed = await catalogInput(request);
   if (

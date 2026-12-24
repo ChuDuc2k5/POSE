@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { Readable } from 'node:stream';
 import type { Request as ExpressRequest, Response as ExpressResponse } from 'express';
 
 export class WebRequest extends Request {
@@ -74,6 +73,29 @@ export function currentClientIp() {
   const request = context.getStore()?.request;
   return request ? clientIp(request) : 'unknown';
 }
+const megabyte = 1024 * 1024;
+// Handlers keep their own, smaller limits. This one stops a body from filling the
+// memory before a handler has had the chance to measure it.
+function bodyLimit(request: ExpressRequest) {
+  if (request.headers['content-type']?.toLowerCase().startsWith('multipart/form-data')) return 32 * megabyte;
+  return request.originalUrl.includes('/webhooks/') ? 32 * megabyte : megabyte;
+}
+function limitedBody(request: ExpressRequest, limit: number, exceeded: () => void) {
+  const chunks = request.iterator({ destroyOnReturn: false }) as AsyncIterator<Uint8Array>;
+  let size = 0;
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const chunk = await chunks.next();
+      if (chunk.done) return controller.close();
+      size += chunk.value.byteLength;
+      if (size <= limit) return controller.enqueue(new Uint8Array(chunk.value));
+      exceeded();
+      controller.error(new Error('PAYLOAD_TOO_LARGE'));
+    },
+  });
+}
+const payloadTooLarge = () =>
+  WebResponse.json({ code: 'PAYLOAD_TOO_LARGE', message: 'Dữ liệu quá lớn.' }, { status: 413 });
 type Handler<P> = (request: WebRequest, context: { params: Promise<P> }) => Promise<Response | undefined>;
 export async function dispatch<P>(request: ExpressRequest, response: ExpressResponse, handler: Handler<P>) {
   await withCookieContext(request, response, async () => {
@@ -88,11 +110,20 @@ export async function dispatch<P>(request: ExpressRequest, response: ExpressResp
     const protocol = new URL(origin).protocol;
     const url = `${protocol}//${host}${request.originalUrl}`;
     const init: RequestInit & { duplex?: string } = { method: request.method, headers };
-    if (!['GET', 'HEAD'].includes(request.method)) {
-      init.body = Readable.toWeb(request) as ReadableStream<Uint8Array>;
+    const limit = bodyLimit(request);
+    let tooLarge = Number(request.headers['content-length'] || 0) > limit;
+    if (!['GET', 'HEAD'].includes(request.method) && !tooLarge) {
+      init.body = limitedBody(request, limit, () => (tooLarge = true));
       init.duplex = 'half';
     }
-    const result = await handler(new WebRequest(url, init), { params: Promise.resolve(request.params as P) });
+    let result: Response | undefined;
+    try {
+      if (!tooLarge)
+        result = await handler(new WebRequest(url, init), { params: Promise.resolve(request.params as P) });
+    } catch (error) {
+      if (!tooLarge) throw error;
+    }
+    if (tooLarge) result = payloadTooLarge();
     if (!result) throw new Error('EMPTY_RESPONSE');
     response.status(result.status);
     result.headers.forEach((value, key) => {

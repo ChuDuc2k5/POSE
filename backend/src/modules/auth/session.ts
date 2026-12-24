@@ -78,18 +78,30 @@ export async function authenticatedSession({ writable = true }: { writable?: boo
 }
 
 // Single-process local limit. Provider-side limits remain required in production.
-const attempts = new Map<string, { count: number; expires: number }>();
-export function consumeAttempt(scope: string, email: string, limit: number) {
+// Each scope has its own list, and a full list drops its oldest entry: filling one
+// with made-up emails must not lock everyone else out.
+const attempts = new Map<string, Map<string, { count: number; expires: number }>>();
+const maxAttemptEntries = 10000;
+const attemptKey = (value: string) => createHash('sha256').update(value).digest('hex');
+export function consumeAttempt(scope: string, subject: string, limit: number, windowMs = 15 * 60 * 1000) {
   const now = Date.now();
-  for (const [key, entry] of attempts) if (entry.expires <= now) attempts.delete(key);
-  const key = createHash('sha256').update(`${scope}:${email}`).digest('hex');
-  const entry = attempts.get(key) ?? { count: 0, expires: now + 15 * 60 * 1000 };
-  if (entry.count >= limit || attempts.size > 10000) return false;
+  const entries = attempts.get(scope) ?? new Map<string, { count: number; expires: number }>();
+  attempts.set(scope, entries);
+  const key = attemptKey(subject);
+  let entry = entries.get(key);
+  if (!entry || entry.expires <= now) {
+    entries.delete(key);
+    if (entries.size >= maxAttemptEntries)
+      for (const [old, value] of entries) if (value.expires <= now) entries.delete(old);
+    if (entries.size >= maxAttemptEntries) entries.delete(entries.keys().next().value!);
+    entry = { count: 0, expires: now + windowMs };
+    entries.set(key, entry);
+  }
+  if (entry.count >= limit) return false;
   entry.count++;
-  attempts.set(key, entry);
   return true;
 }
 
 export function resetAttempts(email: string) {
-  attempts.delete(createHash('sha256').update(`signin:${email}`).digest('hex'));
+  attempts.get('signin')?.delete(attemptKey(email));
 }
