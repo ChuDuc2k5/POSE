@@ -22,10 +22,22 @@ export const outputFields = [
   'cover_id',
 ] as const;
 
+/** Read once per cached listing: a search checks every row. */
+const detailsByRow = new WeakMap<IndexedRow, ReturnType<typeof parseListingDetails>>();
+
+function listingDetails(row: IndexedRow) {
+  let details = detailsByRow.get(row);
+  if (!details) {
+    details = parseListingDetails(row.name, row.description, row.property_type);
+    detailsByRow.set(row, details);
+  }
+  return details;
+}
+
 export type OutputItem = Record<(typeof outputFields)[number] | 'bathrooms' | 'direction' | 'description', unknown>;
 
 export function item(row: IndexedRow, withDescription = false): OutputItem {
-  const details = parseListingDetails(row.name, row.description, row.property_type);
+  const details = listingDetails(row);
   const result = {} as OutputItem;
   for (const field of outputFields) result[field] = row[field];
   result.bathrooms = details.bathrooms;
@@ -147,6 +159,16 @@ export function filterRows(rows: IndexedRow[], parsed: ReturnType<typeof import(
     matches = matches.filter((row) => row.area !== null && row.area <= parsed.numbers.maxArea);
   if (parsed.numbers.bedrooms !== undefined)
     matches = matches.filter((row) => row.bedrooms !== null && row.bedrooms >= parsed.numbers.bedrooms);
+  // A listing that does not mention the detail is left out rather than guessed.
+  if (parsed.numbers.bathrooms !== undefined)
+    matches = matches.filter((row) => (listingDetails(row).bathrooms ?? -1) >= parsed.numbers.bathrooms);
+  if (parsed.directions.length)
+    matches = matches.filter((row) =>
+      (listingDetails(row).direction?.split(', ') || []).some((value) => parsed.directions.includes(value as never)),
+    );
+  if (parsed.legal.length) matches = matches.filter((row) => parsed.legal.includes(listingDetails(row).legal as never));
+  if (parsed.furniture.length)
+    matches = matches.filter((row) => parsed.furniture.includes(listingDetails(row).furniture as never));
   return matches;
 }
 

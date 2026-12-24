@@ -6,6 +6,38 @@ export const availabilities = ['Available', 'Reserved', 'Sold', 'Unavailable'] a
 export const sorts = ['relevance', 'newest', 'priceAsc', 'priceDesc', 'areaAsc', 'areaDesc'] as const;
 export const transactions = ['Sale', 'Rent'] as const;
 
+/** Query values and the wording read from a listing, see listing-details.ts. */
+export const detailChoices = {
+  directions: {
+    East: ['Đông'],
+    West: ['Tây'],
+    South: ['Nam'],
+    North: ['Bắc'],
+    SouthEast: ['Đông Nam'],
+    NorthEast: ['Đông Bắc'],
+    SouthWest: ['Tây Nam'],
+    NorthWest: ['Tây Bắc'],
+  },
+  legal: {
+    PinkBook: ['Sổ hồng', 'Sổ hồng riêng'],
+    RedBook: ['Sổ đỏ'],
+    SaleContract: ['Hợp đồng mua bán'],
+    SharedBook: ['Sổ chung'],
+  },
+  furniture: {
+    Full: ['Đầy đủ nội thất'],
+    Basic: ['Nội thất cơ bản'],
+    None: ['Không nội thất'],
+  },
+} as const satisfies Record<string, Record<string, readonly string[]>>;
+
+/** Turns "Full,Basic" into the wording to look for; null when a value is unknown. */
+function chosenWords(choices: Record<string, readonly string[]>, value: string | null) {
+  if (value === null) return [];
+  const keys = value.split(',').map((key) => key.trim());
+  return keys.every((key) => Object.hasOwn(choices, key)) ? keys.flatMap((key) => choices[key]) : null;
+}
+
 function repeatedOrUnknown(params: URLSearchParams, allowed: string[]) {
   const fields: Record<string, string> = {};
   for (const key of new Set(params.keys())) {
@@ -37,6 +69,10 @@ export function parseSearch(params: URLSearchParams) {
     'minArea',
     'maxArea',
     'bedrooms',
+    'bathrooms',
+    'directions',
+    'legal',
+    'furniture',
     'availability',
     'sort',
     'page',
@@ -72,17 +108,25 @@ export function parseSearch(params: URLSearchParams) {
   if (get('sort') !== null && (!get('sort') || !sorts.includes(sort as never))) fields.sort = 'Sắp xếp không hợp lệ.';
 
   const numbers: Record<string, number> = {};
-  for (const key of ['minPrice', 'maxPrice', 'minArea', 'maxArea', 'bedrooms']) {
+  for (const key of ['minPrice', 'maxPrice', 'minArea', 'maxArea', 'bedrooms', 'bathrooms']) {
     const value = get(key);
     if (value === null) continue;
-    const max = key.includes('Price') ? 1e15 : key === 'bedrooms' ? 100 : 1e9;
-    if (!value || !validNumber(value, max, key === 'bedrooms')) fields[key] = 'Giá trị không hợp lệ.';
+    const rooms = key === 'bedrooms' || key === 'bathrooms';
+    const max = key.includes('Price') ? 1e15 : rooms ? 100 : 1e9;
+    if (!value || !validNumber(value, max, rooms)) fields[key] = 'Giá trị không hợp lệ.';
     else numbers[key] = Number(value);
   }
   if (numbers.minPrice !== undefined && numbers.maxPrice !== undefined && numbers.minPrice > numbers.maxPrice)
     fields.maxPrice = 'Giá trị tối đa phải lớn hơn hoặc bằng tối thiểu.';
   if (numbers.minArea !== undefined && numbers.maxArea !== undefined && numbers.minArea > numbers.maxArea)
     fields.maxArea = 'Giá trị tối đa phải lớn hơn hoặc bằng tối thiểu.';
+
+  const directions = chosenWords(detailChoices.directions, get('directions'));
+  const legal = chosenWords(detailChoices.legal, get('legal'));
+  const furniture = chosenWords(detailChoices.furniture, get('furniture'));
+  if (!directions) fields.directions = 'Hướng không hợp lệ.';
+  if (!legal) fields.legal = 'Pháp lý không hợp lệ.';
+  if (!furniture) fields.furniture = 'Nội thất không hợp lệ.';
 
   const page = Number(get('page') || 1);
   const pageSize = Number(get('pageSize') || 12);
@@ -100,6 +144,9 @@ export function parseSearch(params: URLSearchParams) {
     availability,
     sort,
     numbers,
+    directions: directions || [],
+    legal: legal || [],
+    furniture: furniture || [],
     page,
     pageSize,
   };
