@@ -91,6 +91,9 @@ beforeAll(async () => {
   await db.exec(sql('20261224210000_customer_feedback.sql'));
   // The migration must be safe to run again.
   await db.exec(sql('20261224210000_customer_feedback.sql'));
+  await db.exec(`alter table public.appointments add column source text;
+    create table public.appointment_events(appointment_id uuid,actor_role text,before_data jsonb,after_data jsonb)`);
+  await db.exec(sql('20261225120000_customer_appointment_note.sql'));
 });
 beforeEach(async () => {
   await db.exec('begin');
@@ -200,6 +203,34 @@ describe('viewing reviews', () => {
 });
 
 describe('advisor phone and privacy', () => {
+  it('shows the customer their own booking note, never what staff wrote', async () => {
+    const note = async (id: string) => {
+      await actor(customer);
+      return (await call<{ notes: string | null }>('pose_customer_appointment_detail', [id])).notes;
+    };
+    const write = (id: string, source: string, notes: string | null) =>
+      db.query('update public.appointments set source=$2,notes=$3 where id=$1', [id, source, notes]);
+    const id = await visit('SCHEDULED');
+    expect(await note(id)).toBeNull();
+    await db.exec('reset role');
+    await write(id, 'AI', 'SĐT chưa xác minh: +84901234567\nTôi đi cùng gia đình');
+    expect(await note(id)).toBe('Tôi đi cùng gia đình');
+    await db.exec('reset role');
+    await write(id, 'AI', 'SĐT chưa xác minh: +84901234567');
+    expect(await note(id)).toBeNull();
+    await db.exec('reset role');
+    await write(id, 'Sales', 'Khách khó tính');
+    expect(await note(id)).toBeNull();
+    await db.exec('reset role');
+    await write(id, 'AI', 'Khách khó tính');
+    await db.query("insert into public.appointment_events values($1,'Sales',$2,$3)", [
+      id,
+      { notes: 'Tôi đi cùng gia đình' },
+      { notes: 'Khách khó tính' },
+    ]);
+    expect(await note(id)).toBeNull();
+  });
+
   it('shows the number only while the visit is open', async () => {
     const phone = async (id: string) => {
       await actor(customer);

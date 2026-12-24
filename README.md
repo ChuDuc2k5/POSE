@@ -52,7 +52,8 @@ Trước khi deploy backend có đổi lịch hẹn và xóa tài khoản cho ap
 `supabase/migrations/20261224180000_customer_reschedule.sql`,
 `20261224190000_account_deletion.sql`, `20261224200000_inquiry_consent_fix.sql` và
 `20261224210000_customer_feedback.sql`. Sau đó chạy `20261225090000_security_hardening.sql`
-(siết quyền tin nhắn, thông báo, thẻ xác nhận của trợ lý AI và chống nghẽn tìm kiếm).
+(siết quyền tin nhắn, thông báo, thẻ xác nhận của trợ lý AI và chống nghẽn tìm kiếm), rồi `20261225120000_customer_appointment_note.sql`
+(khách chỉ đọc ghi chú do chính mình viết khi đặt lịch).
 Xóa tài khoản cần `SUPABASE_SECRET_KEY` và `SUPABASE_STORAGE_SECRET_KEY` trên backend.
 
 Mở hai terminal:
