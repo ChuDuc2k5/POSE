@@ -205,6 +205,7 @@ try {
           'Dự án',
           'Phân khu',
           'Yêu cầu tư vấn',
+          'Phản hồi',
           'Quản lý Lead',
           'Báo cáo Lead',
           'Lịch hẹn',
@@ -407,7 +408,7 @@ try {
     );
     assert.equal(nav.overflow, false, 'catalog no horizontal overflow ' + width);
     assert.equal(nav.sidebars, 1, 'one shared admin sidebar ' + width);
-    assert.equal(nav.links.length, 12);
+    assert.equal(nav.links.length, 13);
     assert.ok(
       nav.links.every((a) => a.icon && a.name),
       'admin links have icons and names',

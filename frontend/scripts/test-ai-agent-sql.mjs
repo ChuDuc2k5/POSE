@@ -119,6 +119,11 @@ try {
   // application fixture here because this suite loads the additive SQL deltas
   // into a deliberately small database.
   await db.exec(`
+ -- Lead Management is covered by its own suite; booking only needs the assignment row.
+ create function pose_private.lead_assign(p_lead uuid,p_sales uuid,p_actor uuid,p_kind text,p_reason text,p_method text,p_force boolean)
+ returns void language sql security definer set search_path='' as $$
+   insert into public.lead_assignments(lead_id,sales_id,is_active) values(p_lead,p_sales,true);
+ $$;
  create table public.property_sales_owners(property_id uuid not null references public.property_products(id),sales_id uuid not null references public.users(id),primary key(property_id,sales_id));
  insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,phone,phone_confirmed_at) values
  ('a0000000-0000-4000-8000-000000000001','authenticated','authenticated','verified@example.test',now(),'{"role":"User","account_status":"active"}','+84901234567',now()),
@@ -152,8 +157,11 @@ try {
     wardSales = 'b0000000-0000-4000-8000-000000000002',
     verifiedUser = 'a0000000-0000-4000-8000-000000000001',
     verifiedSession = 'a1000000-0000-4000-8000-000000000001';
-  const future = '2026-10-26 10:00:00+07',
-    later = '2026-10-27 10:00:00+07';
+  // Bookings are only accepted from one hour to 60 days ahead, so the dates follow today.
+  const bookingDay = (offset, time) =>
+    new Date(Date.now() + (offset * 24 + 7) * 3_600_000).toISOString().slice(0, 10) + ' ' + time;
+  const future = bookingDay(5, '10:00:00+07'),
+    later = bookingDay(6, '10:00:00+07');
   const options = async (start = null, property = propertyId) => {
     await db.exec(
       `set role authenticated; set request.jwt.claims='{"sub":"${verifiedUser}","role":"authenticated","session_id":"${verifiedSession}"}'`,
@@ -168,14 +176,14 @@ try {
     throw new Error('booking options owner ranking/reason mismatch');
   await db.query(
     "insert into public.appointments(sales_id,property_id,appointment_time,ends_at,location,status,source,idempotency_key) values($1,$2,$3,$4,'Phường Long Bình, Thành phố Hồ Chí Minh','COMPLETED','AI','m06-area-history')",
-    [wardSales, propertyId, '2026-10-20 10:00:00+07', '2026-10-20 11:00:00+07'],
+    [wardSales, propertyId, bookingDay(-5, '10:00:00+07'), bookingDay(-5, '11:00:00+07')],
   );
   const areaOptions = await options(null, rankingPropertyId);
   if (areaOptions.sales.findIndex((x) => x.id === wardSales) !== 0)
     throw new Error('booking options same-ward history ranking mismatch');
   await db.query(
     "insert into public.appointments(sales_id,property_id,appointment_time,ends_at,location,status,source,idempotency_key) values($1,$2,$3,$4,'Phường Long Bình, Thành phố Hồ Chí Minh','SCHEDULED','AI','m06-busy')",
-    [wardSales, propertyId, '2026-10-26 10:00:00+07', '2026-10-26 11:00:00+07'],
+    [wardSales, propertyId, bookingDay(5, '10:00:00+07'), bookingDay(5, '11:00:00+07')],
   );
   const filtered = await options(future, rankingPropertyId);
   if (filtered.sales.some((x) => x.id === wardSales))
@@ -205,7 +213,8 @@ try {
     }
   };
   const firstBooking = await create(verifiedUser);
-  if (!firstBooking.ok || !firstBooking.data.appointment_id) throw new Error('booking create did not return an id');
+  if (!firstBooking.ok || !firstBooking.data.appointment_id)
+    throw new Error(`booking create did not return an id: ${firstBooking.error?.message}`);
   const countAfterFirst = (
     await db.query("select count(*)::int n from public.appointments where idempotency_key='m06-booking-key'")
   ).rows[0].n;
@@ -223,16 +232,16 @@ try {
     if (result.ok || !String(result.error?.message || result.error).includes(code)) throw new Error(`expected ${code}`);
   };
   await expectError(
-    await create(verifiedUser, '2026-10-25 10:00:00+07', ownerSales, 'm06-past-key'),
+    await create(verifiedUser, bookingDay(-1, '10:00:00+07'), ownerSales, 'm06-past-key'),
     'TIME_WINDOW_INVALID',
   );
   await expectError(
-    await create(verifiedUser, '2026-10-26 21:00:00+07', ownerSales, 'm06-late-key'),
+    await create(verifiedUser, bookingDay(5, '21:00:00+07'), ownerSales, 'm06-late-key'),
     'TIME_WINDOW_INVALID',
   );
   await db.query(
     "insert into public.appointments(sales_id,property_id,appointment_time,ends_at,location,status,source,idempotency_key) values($1,$2,$3,$4,'Phường Long Bình, Thành phố Hồ Chí Minh','SCHEDULED','AI','m06-overlap')",
-    [ownerSales, propertyId, '2026-10-27 10:00:00+07', '2026-10-27 11:00:00+07'],
+    [ownerSales, propertyId, bookingDay(6, '10:00:00+07'), bookingDay(6, '11:00:00+07')],
   );
   await expectError(await create(verifiedUser, later, ownerSales, 'm06-overlap-key'), 'APPOINTMENT_OVERLAP');
   await expectError(
@@ -282,6 +291,40 @@ try {
   }
   await db.exec('reset role');
   if (!wrongDelete) throw new Error('wrong user session delete was not rejected');
+  await db.exec(
+    `set role authenticated; set request.jwt.claims='{"sub":"${verifiedUser}","role":"authenticated","session_id":"${verifiedSession}"}'`,
+  );
+  // The assistant's confirmation card, after the hardening migration.
+  await db.exec('reset role');
+  const hardening = (
+    await readFile(new URL('../../supabase/migrations/20261225090000_security_hardening.sql', import.meta.url), 'utf8')
+  ).replace(/\r/g, '');
+  const pendingSql = hardening.slice(hardening.indexOf('-- 5. '), hardening.indexOf('-- 6. '));
+  await db.exec(pendingSql);
+  const pending = async (user, session, key) => {
+    await db.exec(
+      `set role authenticated; set request.jwt.claims='{"sub":"${user}","role":"authenticated","session_id":"${session}"}'`,
+    );
+    try {
+      return (
+        await db.query('select public.pose_ai_create_pending($1,$2,$3,$4,$5) data', [
+          deleteSession,
+          'save_favorite',
+          { code: 'M06-A1' },
+          'Lưu M06-A1',
+          key,
+        ])
+      ).rows[0].data;
+    } catch (error) {
+      return error.message;
+    }
+  };
+  const card = await pending(verifiedUser, verifiedSession, 'm06-card-key');
+  if (card.status !== 'Pending') throw new Error('confirmation card was not created: ' + card);
+  if ((await pending(verifiedUser, verifiedSession, 'm06-card-key')).id !== card.id)
+    throw new Error('confirmation card is not idempotent');
+  const foreignCard = await pending(deleteUser, 'a1000000-0000-4000-8000-000000000002', 'm06-foreign-key');
+  if (!String(foreignCard).includes('SESSION_FORBIDDEN')) throw new Error("card created in another user's chat");
   await db.exec(
     `set role authenticated; set request.jwt.claims='{"sub":"${verifiedUser}","role":"authenticated","session_id":"${verifiedSession}"}'`,
   );
@@ -381,7 +424,7 @@ try {
   await db.exec('set role authenticated');
   const turns = (
     await db.query(
-      "select turn_id::text id,calls::int,total_tokens::int tok,cost_usd::text cost,tools,worst_status,turn_latency_ms::int lat,total_count::int total from public.pose_system_admin_ai_turns('2026-10-01','2026-11-01')",
+      "select turn_id::text id,calls::int,total_tokens::int tok,cost_usd::text cost,tools,worst_status,turn_latency_ms::int lat,total_count::int total from public.pose_system_admin_ai_turns('2026-10-01',now()+interval '1 day')",
     )
   ).rows;
   const turnA = turns.find((t) => t.id === turnIdA),
@@ -398,7 +441,9 @@ try {
   )
     throw new Error('admin_ai_turns mismatch: ' + JSON.stringify(turns));
   const searched = (
-    await db.query("select turn_id::text id from public.pose_system_admin_ai_turns('2026-10-01','2026-11-01','quận 7')")
+    await db.query(
+      "select turn_id::text id from public.pose_system_admin_ai_turns('2026-10-01',now()+interval '1 day','quận 7')",
+    )
   ).rows;
   if (searched.length !== 1 || searched[0].id !== turnIdA) throw new Error('admin_ai_turns search mismatch');
   const day = (
@@ -450,7 +495,7 @@ try {
   await db.exec('set role authenticated');
   const models = (
     await db.query(
-      "select model,provider,calls::int c,input_tokens::int input,output_tokens::int output,cost_usd::text cost,avg_latency_ms::int latency from public.pose_system_admin_ai_by_model('2026-10-01','2026-11-01')",
+      "select model,provider,calls::int c,input_tokens::int input,output_tokens::int output,cost_usd::text cost,avg_latency_ms::int latency from public.pose_system_admin_ai_by_model('2026-10-01',now()+interval '1 day')",
     )
   ).rows;
   if (
@@ -487,7 +532,9 @@ try {
     !overview[0].started
   )
     throw new Error('overview mismatch: ' + JSON.stringify(overview));
-  const usage = (await db.query("select * from public.pose_system_admin_ai_usage('2026-10-01','2026-11-01',0,0)")).rows;
+  const usage = (
+    await db.query("select * from public.pose_system_admin_ai_usage('2026-10-01',now()+interval '1 day',0,0)")
+  ).rows;
   if (!usage.length) throw new Error('admin_ai_usage returned no Admin rows');
   await db.exec('reset role');
   await db.exec("set test.ai_admin='0'");
@@ -497,12 +544,12 @@ try {
   await db.exec('set role authenticated');
   const dashboardCalls = [
     ['select * from public.pose_system_admin_ai_overview()', []],
-    ["select * from public.pose_system_admin_ai_series('day','2026-10-01','2026-11-01')", []],
-    ["select * from public.pose_system_admin_ai_by_kind('2026-10-01','2026-11-01')", []],
-    ["select * from public.pose_system_admin_ai_by_model('2026-10-01','2026-11-01')", []],
-    ["select * from public.pose_system_admin_ai_turns('2026-10-01','2026-11-01')", []],
+    ["select * from public.pose_system_admin_ai_series('day','2026-10-01',now()+interval '1 day')", []],
+    ["select * from public.pose_system_admin_ai_by_kind('2026-10-01',now()+interval '1 day')", []],
+    ["select * from public.pose_system_admin_ai_by_model('2026-10-01',now()+interval '1 day')", []],
+    ["select * from public.pose_system_admin_ai_turns('2026-10-01',now()+interval '1 day')", []],
     ['select * from public.pose_system_admin_ai_turn_calls($1)', [turnIdA]],
-    ["select * from public.pose_system_admin_ai_usage('2026-10-01','2026-11-01',0,0)", []],
+    ["select * from public.pose_system_admin_ai_usage('2026-10-01',now()+interval '1 day',0,0)", []],
   ];
   for (const [sql, params] of dashboardCalls) {
     let denied = false;

@@ -658,13 +658,13 @@ try {
     'history summary stays out of the chat log',
   );
   await evaluate(
-    "localStorage.setItem('terava-chat-history-v1',JSON.stringify([{id:'f7400000-0000-4000-8000-000000000002',title:'Second private conversation',time:new Date().toISOString(),messages:[{role:'user',content:'Second private conversation'}]},{id:'f7400000-0000-4000-8000-000000000001',title:'0901234567 a@b.vn',time:new Date().toISOString(),messages:[{role:'user',content:'0901234567 a@b.vn'},{role:'assistant',content:'**đậm** *nghiêng*\\n- một\\n1. một\\n[1] <img src=x onerror=\\\"window.__xss=1\\\">'}]}]))",
+    "localStorage.setItem('terava-chat-history-v1:'+(JSON.parse(sessionStorage.getItem('terava-chat-v1')||'{}').ownerKey||'guest'),JSON.stringify([{id:'f7400000-0000-4000-8000-000000000002',title:'Second private conversation',time:new Date().toISOString(),messages:[{role:'user',content:'Second private conversation'}]},{id:'f7400000-0000-4000-8000-000000000001',title:'0901234567 a@b.vn',time:new Date().toISOString(),messages:[{role:'user',content:'0901234567 a@b.vn'},{role:'assistant',content:'**đậm** *nghiêng*\\n- một\\n1. một\\n[1] <img src=x onerror=\\\"window.__xss=1\\\">'}]}]))",
   );
   await send('Page.navigate', { url: 'http://localhost:3300/tro-ly-ai?history=' + Date.now() });
   await delay(500);
   await wait("document.querySelectorAll('.ai-history-item').length===2");
   await evaluate(
-    "(()=>{const h=JSON.parse(localStorage.getItem('terava-chat-history-v1'));h[1].messages[1].sources=[{id:'f6300000-0000-4000-8000-000000000003',code:'Q7-R01',name:'Căn hộ 2 phòng ngủ Quận 7',number:1,cover_id:null,area:80,bedrooms:2,location:'Quận 7',reason:'Gần chợ và trường học.',price:25000000,transaction_type:'Rent',price_period:'Month',availability:'Available',updated_at:'2026-10-15T00:00:00Z'}];localStorage.setItem('terava-chat-history-v1',JSON.stringify(h));return true})()",
+    "(()=>{const h=JSON.parse(localStorage.getItem('terava-chat-history-v1:'+(JSON.parse(sessionStorage.getItem('terava-chat-v1')||'{}').ownerKey||'guest')));h[1].messages[1].sources=[{id:'f6300000-0000-4000-8000-000000000003',code:'Q7-R01',name:'Căn hộ 2 phòng ngủ Quận 7',number:1,cover_id:null,area:80,bedrooms:2,location:'Quận 7',reason:'Gần chợ và trường học.',price:25000000,transaction_type:'Rent',price_period:'Month',availability:'Available',updated_at:'2026-10-15T00:00:00Z'}];localStorage.setItem('terava-chat-history-v1:'+(JSON.parse(sessionStorage.getItem('terava-chat-v1')||'{}').ownerKey||'guest'),JSON.stringify(h));return true})()",
   );
   await send('Page.navigate', { url: 'http://localhost:3300/tro-ly-ai?history-sources=' + Date.now() });
   await delay(500);
@@ -852,7 +852,7 @@ try {
   await delay(250);
   check(
     await evaluate(
-      "JSON.parse(localStorage.getItem('terava-chat-history-v1')||'[]').some(item=>item.messages?.length>=2&&item.messages.some(message=>message.role==='assistant'&&message.content))",
+      "JSON.parse(localStorage.getItem('terava-chat-history-v1:'+(JSON.parse(sessionStorage.getItem('terava-chat-v1')||'{}').ownerKey||'guest'))||'[]').some(item=>item.messages?.length>=2&&item.messages.some(message=>message.role==='assistant'&&message.content))",
     ),
     'completed exchange stores assistant answer and cards',
   );

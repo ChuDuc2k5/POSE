@@ -174,11 +174,14 @@ try {
     );
     check(me.headers.get('cache-control') === 'no-store', 'Response headers survive the proxy');
     const page = await fetch(origin, { headers: { Cookie: cookie }, redirect: 'manual' });
-    check(page.headers.get('location') === '/admin', 'Server component session lookup uses the runtime backend');
+    check(
+      page.status === 200 && (await page.text()).includes(user.id),
+      'Server component session lookup uses the runtime backend',
+    );
     const confirmation = await fetch(`${origin}/auth/confirm?token_hash=fixture&type=email`, { redirect: 'manual' });
     check(
       confirmation.status === 307 &&
-        confirmation.headers.get('location') === `${origin}/admin` &&
+        confirmation.headers.get('location') === `${origin}/` &&
         confirmation.headers.getSetCookie().length === 2,
       'Auth callback query, redirect and cookies survive',
     );
