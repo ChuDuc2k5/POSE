@@ -324,6 +324,14 @@ describe('AI image chat contract', () => {
     });
   });
 
+  it('writes decimal areas with a comma in the reply and the history', async () => {
+    fixture.reading = { listings: [row(1, { area_m2: 82.5 })], relation: 'same' };
+    const answer = await send().expect(200);
+    expect(answer.body.reply).toContain('82,5 m²');
+    expect(commitBody().p_message).toContain('82,5 m²');
+    expect(answer.body.comparison.columns[0].area).toBe(82.5);
+  });
+
   it('39 retries a rejected source payload with an empty source list', async () => {
     fixture.catalogue = () => ({ status: 200, rows: [catalogueRow()] });
     fixture.commit = (count): FixtureResponse =>

@@ -165,7 +165,7 @@ Mục tiêu > 8,5 chưa đạt (8,4).
 | 31 | `284b5ee` | Đưa giá trị vào truy vấn PostgREST trong ngoặc kép; trang chi tiết không tìm mới; định dạng số tiền | 628 / 1488 / 94 / 101 | 85/87 | 8,77 |
 | **32 (+b)** | **`28d2e88`** | Giữ tiêu chí khi đổi khu vực; trích dẫn đúng số căn được nhắc ("căn số 2" → [2]); dấu phẩy thập phân; bỏ câu nói quá "giá đã bao gồm nội thất" | 636 / 1488 / 94 / 101 | **86/87** | lần 17: sửa 113, 116 |
 | **33 (b–i)** | chưa push | Bộ nhớ tiêu chí (`criteria`) gửi kèm mỗi lượt, gộp theo quy tắc: nhắc trường nào thay trường đó, đổi mua/thuê xóa ngân sách, "… cũng được" nới tiêu chí; hỏi theo bước bằng nút chọn (có khu vực → hỏi ngân sách, có ngân sách → hỏi khu vực, đủ cả hai → ra căn và hỏi phòng ngủ/diện tích); thẻ "lệch tiêu chí"; sửa câu chữ trong hội thoại dài; guard không chặn số tiền vay tính từ giá đã nêu | 675 / 1737 / 100 / 101 | 161/162 | lần 19–20: 30/30 trả lời, sửa câu 104 |
-| **Ảnh BĐS** | chưa push | API mới `POST /api/ai/chat/images` và `/confirm`: đọc 1–3 ảnh, gộp hoặc so sánh, khớp tin theo mã, gợi ý căn tương tự; chat chữ giữ nguyên | 995 / — / — / — | không chạy (không đổi chat chữ) | — |
+| **Ảnh BĐS** | chưa push | API mới `POST /api/ai/chat/images` và `/confirm`: đọc 1–3 ảnh, gộp hoặc so sánh, khớp tin theo mã, gợi ý căn tương tự; chat chữ giữ nguyên | 996 / — / — / — | không chạy (không đổi chat chữ) | — |
 
 Cột "Suite" ghi theo thứ tự backend / `test-ai-agent` / chat UI / discovery. Số kiểm tra của `test-ai-agent` thay đổi theo số lần gọi mô hình trong fixture; số lệnh `check(` trong mã nguồn không giảm qua các hotfix.
 

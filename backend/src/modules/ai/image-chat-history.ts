@@ -2,7 +2,7 @@ import { validCriteria } from './criteria-memory.js';
 import { filtersFor } from './image-chat-matching.js';
 import { priceLabel } from './money.js';
 import type { Evidence } from './guard.js';
-import type { ImageListing } from './image-chat.logic.js';
+import { areaLabel, type ImageListing } from './image-chat.logic.js';
 
 export function criteriaFor(item: ImageListing, catalogue?: Evidence) {
   const source = catalogue
@@ -55,7 +55,7 @@ export function historyMessage(
       title,
       `${type === 'Sale' ? 'bán' : type === 'Rent' ? 'cho thuê' : 'chưa rõ giao dịch'} ${typeLabel[catalogue?.property_type || item.property_type || ''] || ''}`.trim(),
       price ? priceLabel(price, type === 'Rent') : 'chưa rõ giá',
-      area ? `${area} m²` : 'chưa rõ diện tích',
+      area ? areaLabel(area) : 'chưa rõ diện tích',
       bedrooms !== null && bedrooms !== undefined ? `${bedrooms} phòng ngủ` : 'chưa rõ phòng ngủ',
       location,
       legal,

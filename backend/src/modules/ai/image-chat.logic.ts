@@ -4,6 +4,8 @@ import { priceLabel } from './money.js';
 import { shortListingName } from './display.js';
 import type { Evidence } from './guard.js';
 
+export const areaLabel = (area: number) => `${String(area).replace('.', ',')} m²`;
+
 export type ImageListing = {
   image: number;
   is_property: boolean;
@@ -225,7 +227,7 @@ export function imageReply(
     const facts = [
       column.title,
       column.price !== null ? priceLabel(column.price, column.transaction_type === 'Rent') : null,
-      column.area !== null ? `${column.area} m²` : null,
+      column.area !== null ? areaLabel(column.area) : null,
       column.bedrooms !== null ? `${column.bedrooms} phòng ngủ` : null,
       column.location,
     ]
