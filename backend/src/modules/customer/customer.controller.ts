@@ -28,6 +28,16 @@ export class CustomerController {
   cancelAppointment(@Req() request: Request, @Res() response: Response) {
     return dispatch(request, response, customerAppointments.cancel);
   }
+  @Get('customer/appointments/:id/slots')
+  @Public()
+  appointmentSlots(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, customerAppointments.slots);
+  }
+  @Post('customer/appointments/:id/reschedule')
+  @Public()
+  rescheduleAppointment(@Req() request: Request, @Res() response: Response) {
+    return dispatch(request, response, customerAppointments.reschedule);
+  }
   @Get('guest/inquiries')
   @Public()
   guestList(@Req() request: Request, @Res() response: Response) {
