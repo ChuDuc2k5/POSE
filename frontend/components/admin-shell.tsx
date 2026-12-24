@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ChartColumn,
   Contact,
+  Flag,
   FolderKanban,
   Layers3,
   Menu,
@@ -39,21 +40,23 @@ export function AdminShell({ name, children }: { name: string; children: React.R
       ? kind
       : pathname.startsWith('/admin/inquiries')
         ? 'inquiries'
-        : pathname.startsWith('/admin/leads')
-          ? 'leads'
-          : pathname.startsWith('/admin/reports')
-            ? 'reports'
-            : pathname.startsWith('/admin/appointments')
-              ? 'appointments'
-              : pathname.startsWith('/admin/campaigns')
-                ? 'campaigns'
-                : pathname.startsWith('/admin/calls')
-                  ? 'calls'
-                  : pathname.startsWith('/admin/ai-dashboard')
-                    ? 'ai'
-                    : pathname.startsWith('/admin/sales')
-                      ? 'sales'
-                      : '';
+        : pathname.startsWith('/admin/feedback')
+          ? 'feedback'
+          : pathname.startsWith('/admin/leads')
+            ? 'leads'
+            : pathname.startsWith('/admin/reports')
+              ? 'reports'
+              : pathname.startsWith('/admin/appointments')
+                ? 'appointments'
+                : pathname.startsWith('/admin/campaigns')
+                  ? 'campaigns'
+                  : pathname.startsWith('/admin/calls')
+                    ? 'calls'
+                    : pathname.startsWith('/admin/ai-dashboard')
+                      ? 'ai'
+                      : pathname.startsWith('/admin/sales')
+                        ? 'sales'
+                        : '';
   const close = () => setOpen(false);
   return (
     <main className="catalog-workspace admin-shell">
@@ -80,6 +83,16 @@ export function AdminShell({ name, children }: { name: string; children: React.R
             </Link>
           ))}
           <InquiryInboxLink active={active === 'inquiries'} onNavigate={close} />
+          <Link
+            href="/admin/feedback"
+            className={active === 'feedback' ? 'active' : undefined}
+            aria-current={active === 'feedback' ? 'page' : undefined}
+            onClick={close}
+          >
+            <Flag size={19} />
+            Phản hồi
+            <ArrowRight size={15} />
+          </Link>
           <Link
             href="/admin/leads"
             className={active === 'leads' ? 'active' : undefined}
@@ -188,21 +201,23 @@ export function AdminShell({ name, children }: { name: string; children: React.R
                     ? 'Phân khu'
                     : active === 'inquiries'
                       ? 'Yêu cầu tư vấn'
-                      : active === 'leads'
-                        ? 'Quản lý Lead'
-                        : active === 'reports'
-                          ? 'Báo cáo Lead'
-                          : active === 'appointments'
-                            ? 'Lịch hẹn'
-                            : active === 'campaigns'
-                              ? 'Chiến dịch gọi'
-                              : active === 'calls'
-                                ? 'Cuộc gọi'
-                                : active === 'ai'
-                                  ? 'AI Platform'
-                                  : active === 'sales'
-                                    ? 'Quản lý Sales'
-                                    : 'Quản trị'}
+                      : active === 'feedback'
+                        ? 'Phản hồi khách hàng'
+                        : active === 'leads'
+                          ? 'Quản lý Lead'
+                          : active === 'reports'
+                            ? 'Báo cáo Lead'
+                            : active === 'appointments'
+                              ? 'Lịch hẹn'
+                              : active === 'campaigns'
+                                ? 'Chiến dịch gọi'
+                                : active === 'calls'
+                                  ? 'Cuộc gọi'
+                                  : active === 'ai'
+                                    ? 'AI Platform'
+                                    : active === 'sales'
+                                      ? 'Quản lý Sales'
+                                      : 'Quản trị'}
             </strong>
           </div>
           <Link href="/account" className="catalog-admin-user">

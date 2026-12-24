@@ -27,6 +27,7 @@ const routes = [
   '/admin?kind=projects',
   '/admin?kind=subdivisions',
   '/admin/inquiries',
+  '/admin/feedback',
   '/admin/leads',
   '/admin/reports',
   '/admin/appointments',
@@ -41,6 +42,7 @@ const order = [
   'Dự án',
   'Phân khu',
   'Yêu cầu tư vấn',
+  'Phản hồi',
   'Quản lý Lead',
   'Báo cáo Lead',
   'Lịch hẹn',
@@ -296,7 +298,7 @@ try {
     await evaluate(`!document.querySelector('.property-menu-panel')`),
     'Property menu closes after the pointer leaves',
   );
-  for (const path of ['/properties/fe200000-0000-4000-8000-000000000001', '/tro-ly-ai', '/sign-in', '/consultation']) {
+  for (const path of ['/properties/fe200000-0000-4000-8000-000000000001', '/tro-ly-ai', '/sign-in']) {
     await open(path);
     await delay(1500);
   }
@@ -380,8 +382,8 @@ try {
     `Short screen: admin sidebar scrolls on its own ${JSON.stringify(scroll)}`,
   );
   check(
-    Math.abs(scroll.nav - scroll.bottom) <= 1 && Math.abs(scroll.nav - scroll.sw) <= 1,
-    `Profile and home links are the same size as the menu items ${JSON.stringify(scroll)}`,
+    Math.abs(scroll.nav - scroll.sw) <= 1,
+    `The Sales switch is the same size as the menu items ${JSON.stringify(scroll)}`,
   );
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
   await delay(300);

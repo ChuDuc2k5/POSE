@@ -15,6 +15,8 @@ const publicImageId = 'fe300000-0000-4000-8000-000000000001',
   publicDocumentId = 'fe300000-0000-4000-8000-000000000002',
   internalDocumentId = 'fe300000-0000-4000-8000-000000000003';
 const uid = (n) => `fe000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const reportId = randomUUID();
+let reportResolved = null;
 let currentRole = 'User',
   active = true,
   offline = false,
@@ -249,6 +251,29 @@ const provider = createServer(async (req, res) => {
       unread: inquiries.filter((row) => !row.read_at).length,
     });
   }
+  if (url.pathname.endsWith('/rpc/pose_admin_feedback')) {
+    if (!signed || role !== 'Admin') return reply(403, { code: '42501', message: 'ADMIN_REQUIRED' });
+    const shared = {
+      created_at: '2026-12-24T03:00:00Z',
+      property_code: 'P-1',
+      property_name: 'Căn hộ mẫu',
+      customer_name: 'Khách mẫu',
+    };
+    const reports = [
+      { id: reportId, reason: 'Sold', note: 'Đã bán tuần trước', resolved_at: reportResolved, ...shared },
+    ];
+    const items =
+      input.p_kind === 'reviews'
+        ? [{ id: reportId, rating: 4, comment: 'Tư vấn rõ ràng', sales_name: 'Lan Anh', ...shared }]
+        : reports.filter((row) => !input.p_open || !row.resolved_at);
+    return reply(200, { items, total: items.length, open: reportResolved ? 0 : 1, average: 4 });
+  }
+  if (url.pathname.endsWith('/rpc/pose_resolve_property_report')) {
+    if (!signed || role !== 'Admin') return reply(403, { code: '42501', message: 'ADMIN_REQUIRED' });
+    if (input.p_id !== reportId) return reply(404, { code: 'P0002', message: 'NOT_FOUND' });
+    reportResolved ||= new Date().toISOString();
+    return reply(200, { id: reportId, resolved: true });
+  }
   if (url.pathname.endsWith('/rpc/pose_read_admin_inquiry')) {
     if (!signed || role !== 'Admin') return reply(403, { code: '42501', message: 'ADMIN_REQUIRED' });
     const row = inquiries.find((row) => row.id === input.p_id);
@@ -272,6 +297,7 @@ const provider = createServer(async (req, res) => {
       name: profiles[n].name,
       phone: profiles[n].phone,
       status: 'Received',
+      consent: { contact: true, call: true, ai: false, transcript: false, recording: false },
       created_at: new Date().toISOString(),
       read_at: null,
     };
@@ -729,6 +755,25 @@ try {
       (await call(`/api/admin/inquiries/${receipt.id}/read`, 'POST', undefined, adminCookie)).status === 200,
       'Mark read is idempotent',
     );
+    const feedback = (query, cookie = adminCookie) => call(`/api/admin/feedback?${query}`, 'GET', undefined, cookie);
+    check((await feedback('kind=reports', null)).status === 401, 'Guest denied customer feedback');
+    check((await feedback('kind=other')).status === 400, 'Unknown feedback list refused');
+    check(
+      (await (await feedback('kind=reports&filter=open')).json()).items[0].reason === 'Sold',
+      'Admin reads reports',
+    );
+    check((await (await feedback('kind=reviews')).json()).items[0].rating === 4, 'Admin reads viewing reviews');
+    const resolve = `/api/admin/property-reports/${reportId}/resolve`;
+    check(
+      (await call(resolve, 'POST', undefined, adminCookie, 'https://evil.example')).status === 403,
+      'Closing a report checks Origin',
+    );
+    check((await call(resolve, 'POST', undefined, adminCookie)).status === 200, 'Admin closes a report');
+    check(
+      (await (await feedback('kind=reports&filter=open')).json()).total === 0,
+      'Closed report leaves the open list',
+    );
+    check((await call('/admin/feedback', 'GET', undefined, adminCookie)).status === 200, 'Feedback page renders');
   } finally {
     socket.disconnect();
   }
