@@ -495,6 +495,11 @@ export function AiChatWidget({
   useEffect(() => {
     const element = log.current;
     if (!element) return;
+    // A new chat starts at the greeting, not at the end of the suggestions.
+    if (!messages.length) {
+      element.scrollTop = 0;
+      return;
+    }
     if (atBottom.current) {
       element.scrollTo({
         top: element.scrollHeight,
@@ -1617,7 +1622,7 @@ export function AiChatWidget({
             onScroll={(event) => {
               const element = event.currentTarget;
               const next = element.scrollTop + element.clientHeight >= element.scrollHeight - 24;
-              atBottom.current = next;
+              atBottom.current = next || !messages.length;
               if (next) setShowLatest(false);
             }}
             role="log"
