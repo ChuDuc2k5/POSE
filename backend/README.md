@@ -139,6 +139,64 @@ In production applications, observability is essential for understanding how you
 - **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
 - **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
 
+## AI đọc ảnh bất động sản
+
+`POST /api/ai/chat/images` nhận 1–3 ảnh JPG, PNG hoặc WebP (tối đa 5 MB mỗi ảnh, 15 MB + 100 KB mỗi request), cùng `message`, `mode`, `session_id` và `store_transcript`. Người dùng phải đăng nhập; ảnh chỉ được đọc tạm thời, không lưu lại. Proxy Vercel từ chối request lớn (đo được: 6 MB bị từ chối, 1 MB được nhận), vì vậy client nên thu nhỏ tất cả ảnh cùng lúc xuống dưới 4 MB, cạnh dài khoảng 1600 px.
+
+`POST /api/ai/chat/images/confirm` nhận JSON `{session_id, listings, mode, message?, store_transcript}` để xác nhận nhóm ảnh hoặc sửa dữ kiện đã đọc. Ví dụ câu trả lời đầy đủ:
+
+```json
+{
+  "session": { "id": "..." },
+  "status": "ok",
+  "reply": "Căn số 1: Căn hộ, 5,2 tỷ, 70 m², 2 phòng ngủ, Quận 7 theo ảnh bạn gửi, mình chưa xác minh được.",
+  "scope": "in_scope",
+  "listings": [
+    {
+      "image": 1,
+      "is_property": true,
+      "readable": true,
+      "code": null,
+      "title": "Căn hộ",
+      "transaction_type": "Sale",
+      "property_type": "Apartment",
+      "price_vnd": 5200000000,
+      "area_m2": 70,
+      "bedrooms": 2,
+      "location": "Quận 7",
+      "legal": null
+    }
+  ],
+  "relation": "same",
+  "comparison": {
+    "columns": [
+      {
+        "number": 1,
+        "images": [1],
+        "origin": "image",
+        "property_id": null,
+        "title": "Căn hộ",
+        "price": 5200000000,
+        "transaction_type": "Sale",
+        "area": 70,
+        "price_per_m2": 74285714,
+        "bedrooms": 2,
+        "location": "Quận 7",
+        "legal": null,
+        "property_type": "Apartment"
+      }
+    ],
+    "highlights": []
+  },
+  "sources": [],
+  "related": [],
+  "criteria": {},
+  "blocked": false,
+  "proposals": [],
+  "pending_actions": []
+}
+```
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:

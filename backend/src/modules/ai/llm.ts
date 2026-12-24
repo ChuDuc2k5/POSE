@@ -154,7 +154,8 @@ type StructuredSchemaName =
   | 'answer_meta'
   | 'marketing_selection'
   | 'property_lead_intent'
-  | 'lead_behavior_review';
+  | 'lead_behavior_review'
+  | 'image_listings';
 const structuredLog = {
   rag_rerank: { kind: 'rerank', promptVersion: `${promptVersion('rerank.system')}+${promptVersion('rerank.user')}` },
   search_query: { kind: 'query', promptVersion: promptVersion('query') },
@@ -163,6 +164,7 @@ const structuredLog = {
   marketing_selection: { kind: 'marketing_selection', promptVersion: null },
   property_lead_intent: { kind: 'property_lead_intent', promptVersion: null },
   lead_behavior_review: { kind: 'lead_behavior_review', promptVersion: null },
+  image_listings: { kind: 'image_read', promptVersion: promptVersion('image-listings') },
 } satisfies Record<StructuredSchemaName, { kind: AiRequestKind; promptVersion: string | null }>;
 export async function structured<T>(
   schema: z.ZodType<T>,
@@ -170,17 +172,21 @@ export async function structured<T>(
   messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[],
   model = process.env.AI_META_MODEL || providerConfig().model,
   maxTokens = 300,
+  timeoutMs?: number,
 ): Promise<T> {
   const started = Date.now();
   const { api } = client();
   try {
-    const result = await api.chat.completions.create({
-      model,
-      temperature: 0,
-      max_tokens: maxTokens,
-      response_format: zodResponseFormat(schema, name),
-      messages,
-    });
+    const result = await api.chat.completions.create(
+      {
+        model,
+        temperature: 0,
+        max_tokens: maxTokens,
+        response_format: zodResponseFormat(schema, name),
+        messages,
+      },
+      timeoutMs ? { timeout: timeoutMs } : undefined,
+    );
     const usage = result.usage;
     aiUsage.prompt_tokens += usage?.prompt_tokens || 0;
     aiUsage.completion_tokens += usage?.completion_tokens || 0;

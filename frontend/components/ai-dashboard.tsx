@@ -88,6 +88,7 @@ const kindLabels: Record<string, string> = {
   answer_meta: 'Kiểm tra trích dẫn',
   needs: 'Trích nhu cầu',
   embed: 'Embedding',
+  image_read: 'Đọc ảnh BĐS',
 };
 const statusLabels: Record<string, string> = {
   ok: 'Thành công',

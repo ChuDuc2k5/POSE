@@ -13,6 +13,7 @@ import { QueueModule } from '../queue/queue.module.js';
 import { EmbeddingService } from './embeddings.js';
 import { RetrievalService } from './retrieval.js';
 import { KnowledgeIndexer } from './indexing.js';
+import { ImageChatService } from './image-chat.service.js';
 @Module({
   imports: [QueueModule],
   controllers: [AiController, AdminAiController, AdminUsageController, AdminAiDashboardController],
@@ -27,6 +28,7 @@ import { KnowledgeIndexer } from './indexing.js';
     EmbeddingService,
     RetrievalService,
     KnowledgeIndexer,
+    ImageChatService,
   ],
   exports: [RetrievalService, KnowledgeIndexer],
 })

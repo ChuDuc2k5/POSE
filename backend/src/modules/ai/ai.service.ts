@@ -166,7 +166,7 @@ const realEstateWordsForHistory = (text: string) =>
   /căn|nhà|đất|phòng|giá|thuê|mua|bất động sản|dự án|khu vực|diện tích|chuyên viên|lịch xem|yêu thích|Q\d|RV-/i.test(
     text,
   );
-async function identity() {
+export async function identity() {
   const session = await authenticatedSession();
   if (session && session.role !== 'User')
     return { error: catalogError('FORBIDDEN', 'Hội thoại dành cho khách hàng.', 403) } as const;
@@ -179,13 +179,13 @@ async function identity() {
     client: session ? authClient(session.access) : null,
   } as const;
 }
-async function readSession(id: string, who: Awaited<ReturnType<typeof identity>>) {
+export async function readSession(id: string, who: Awaited<ReturnType<typeof identity>>) {
   if (who.error) return { data: null, error: { code: '42501' } };
   return who.client
     ? who.client.rpc('pose_ai_read_session', { p_session: id })
     : systemClient().rpc('pose_system_ai_read_guest', { p_session: id, p_hash: who.guestHash });
 }
-async function retrieve(filters: Record<string, unknown>, context: string | null): Promise<Evidence[]> {
+export async function retrieve(filters: Record<string, unknown>, context: string | null): Promise<Evidence[]> {
   filters = withAreaAliases(filters);
   const scalar = (value: unknown) => (typeof value === 'string' || typeof value === 'number' ? value : '');
   const allowed = new Set([
@@ -318,7 +318,7 @@ async function retrieveIds(ids: string[]): Promise<Evidence[]> {
     .map((p) => ({ ...p, price: p.price === null ? null : Number(p.price) }))
     .filter(isValidListingPrice) as Evidence[];
 }
-async function retrieveCodes(codes: string[]): Promise<Evidence[]> {
+export async function retrieveCodes(codes: string[]): Promise<Evidence[]> {
   if (!codes.length) return [];
   const result = await authClient()
     .from('property_public_catalog')

@@ -17,9 +17,13 @@ const migration = readFileSync(
   new URL('../../supabase/migrations/20261223090000_ai_request_log_kinds.sql', import.meta.url),
   'utf8',
 );
+const imageKindMigration = readFileSync(
+  new URL('../../supabase/migrations/20261224090000_ai_request_log_image_kind.sql', import.meta.url),
+  'utf8',
+);
 
 describe('AI request log kinds migration', () => {
-  it('preserves old rows, adds exactly the nine kinds, rejects unknown values, and is repeatable', async () => {
+  it('preserves old rows, adds exactly the ten kinds, rejects unknown values, and is repeatable', async () => {
     const db = new PGlite();
     try {
       await db.exec(`
@@ -47,6 +51,9 @@ describe('AI request log kinds migration', () => {
           db.query('insert into public.ai_request_log(kind,model) values($1,$2)', [kind, 'fixture']),
         ).rejects.toThrow();
       await db.exec(migration);
+      await db.exec(migration);
+      await db.exec(imageKindMigration);
+      await db.exec(imageKindMigration);
       expect(
         (
           await db.query<{ id: string; kind: string; model: string; latency_ms: number }>(
@@ -59,7 +66,6 @@ describe('AI request log kinds migration', () => {
       await expect(
         db.query("insert into public.ai_request_log(kind,model) values('unknown','fixture')"),
       ).rejects.toThrow();
-      await db.exec(migration);
       const constraint = (
         await db.query<{ definition: string }>(
           `select pg_get_constraintdef(oid) definition from pg_constraint

@@ -32,6 +32,7 @@ export const AI_REQUEST_KINDS = [
   'marketing_selection',
   'property_lead_intent',
   'lead_behavior_review',
+  'image_read',
 ] as const;
 export type AiRequestKind = (typeof AI_REQUEST_KINDS)[number];
 export function requestStatus(error: unknown): AiRequestStatus {

@@ -7,11 +7,13 @@ import { KnowledgeIndexer } from './indexing.js';
 import { validOrigin } from '../../common/http.js';
 import { catalogError, catalogJson } from '../catalog/catalog.service.js';
 import * as workspace from './workspace.handlers.js';
+import { ImageChatService } from './image-chat.service.js';
 @Controller('ai')
 export class AiController {
   constructor(
     private readonly ai: AiService,
     private readonly indexer: KnowledgeIndexer,
+    private readonly imageChat: ImageChatService,
   ) {}
   @Public()
   @Post('chat')
@@ -22,6 +24,16 @@ export class AiController {
   @Post('chat/stream')
   chatStream(@Req() req: Request, @Res() res: Response) {
     return dispatch(req, res, (request) => this.ai.chat(request));
+  }
+  @Public()
+  @Post('chat/images')
+  imageChatRequest(@Req() req: Request, @Res() res: Response) {
+    return dispatch(req, res, (request) => this.imageChat.images(request));
+  }
+  @Public()
+  @Post('chat/images/confirm')
+  imageChatConfirm(@Req() req: Request, @Res() res: Response) {
+    return dispatch(req, res, (request) => this.imageChat.confirm(request));
   }
   @Public()
   @Get('sessions')
