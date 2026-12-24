@@ -4,6 +4,7 @@ import { frontendOrigins } from '../../common/http.js';
 import { systemClient } from '../supabase/supabase.service.js';
 import { selectListings, type SelectionItem } from './marketing.selector.js';
 import { buildMarketingEmail, type MarketingItem } from './marketing.template.js';
+import { GmailApi, GmailApiHttpError, GmailApiSendUncertainError, type GmailApiConfig } from './gmail-api.js';
 
 const hours = (name: string, fallback: number) => {
   const value = Number(process.env[name]);
@@ -13,16 +14,23 @@ const hours = (name: string, fallback: number) => {
 export function marketingConfig() {
   const user = process.env.GMAIL_SMTP_USER?.trim();
   const pass = process.env.GMAIL_SMTP_APP_PASSWORD?.replace(/\s+/g, '');
+  const gmailApi = {
+    clientId: process.env.GMAIL_API_CLIENT_ID?.trim() || '',
+    clientSecret: process.env.GMAIL_API_CLIENT_SECRET?.trim() || '',
+    refreshToken: process.env.GMAIL_API_REFRESH_TOKEN?.trim() || '',
+  } satisfies GmailApiConfig;
+  const apiConfigured = !!gmailApi.clientId && !!gmailApi.clientSecret && !!gmailApi.refreshToken;
   const enabled =
     process.env.MARKETING_EMAIL_ENABLED === 'true' &&
     !!user &&
-    !!pass &&
+    (!!pass || apiConfigured) &&
     !!process.env.SUPABASE_URL &&
     !!process.env.SUPABASE_SECRET_KEY;
   return {
     enabled,
     user,
     pass,
+    gmailApi: apiConfigured ? gmailApi : undefined,
     fromName: process.env.MARKETING_EMAIL_FROM_NAME?.trim() || 'TERAVA',
     baseUrl: process.env.MARKETING_PUBLIC_URL?.trim() || process.env.APP_PUBLIC_URL?.trim() || frontendOrigins()[0],
     instantCooldown: `${hours('MARKETING_INSTANT_COOLDOWN_HOURS', 72)} hours`,
@@ -36,16 +44,22 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
   private timer?: ReturnType<typeof setInterval>;
   private busy = false;
   private transport?: Transporter;
+  private gmailApi?: GmailApi;
+  private tokenWarned = false;
 
   onApplicationBootstrap() {
     const config = marketingConfig();
     if (process.env.NODE_ENV === 'test' || !config.enabled) return;
-    this.transport = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
-      auth: { user: config.user, pass: config.pass },
-    });
+    if (config.gmailApi) {
+      this.gmailApi = new GmailApi(config.gmailApi);
+    } else {
+      this.transport = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: config.user, pass: config.pass },
+      });
+    }
     const interval = Math.max(15000, Number(process.env.MARKETING_EMAIL_INTERVAL_MS) || 60000);
     this.timer = setInterval(() => void this.tick(), interval);
     this.timer.unref();
@@ -58,7 +72,7 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
   }
 
   async tick() {
-    if (this.busy || !this.transport) return;
+    if (this.busy || (!this.transport && !this.gmailApi)) return;
     this.busy = true;
     const config = marketingConfig();
     try {
@@ -71,6 +85,18 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
         .abortSignal(AbortSignal.timeout(15000));
       if (planned.error) throw new Error(planned.error.code || 'PLAN_FAILED');
       await this.select();
+      if (this.gmailApi) {
+        try {
+          await this.gmailApi.getAccessToken();
+          this.tokenWarned = false;
+        } catch (error) {
+          // Queued email keeps its attempts until the key works again.
+          if (!this.tokenWarned)
+            this.logger.warn(`Chưa lấy được quyền gửi Gmail API (${(error as Error).message}); email vẫn chờ.`);
+          this.tokenWarned = true;
+          return;
+        }
+      }
       const claimed = await systemClient()
         .rpc('pose_system_marketing_claim', { p_limit: 10 })
         .abortSignal(AbortSignal.timeout(10000));
@@ -110,7 +136,7 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
       failure: string | null = null;
     try {
       const mail = buildMarketingEmail(item, config.baseUrl);
-      await this.transport!.sendMail({
+      const options = {
         from: { name: config.fromName, address: config.user! },
         to: item.email,
         subject: mail.subject,
@@ -120,15 +146,26 @@ export class MarketingEmailWorker implements OnApplicationBootstrap, OnApplicati
           'List-Unsubscribe': `<${mail.oneClickUrl}>`,
           'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
         },
-      });
+      };
+      if (this.gmailApi) await this.gmailApi.send(options);
+      else await this.transport!.sendMail(options);
       sent = true;
     } catch (error) {
-      // Only the SMTP response code is kept: no address or message content.
-      failure = String(
-        (error as { responseCode?: number; code?: string }).responseCode ||
-          (error as { code?: string }).code ||
-          'SEND_FAILED',
-      );
+      if (error instanceof GmailApiSendUncertainError) {
+        // Gmail may have sent it, so the row stays "Sending" and is never sent twice.
+        this.logger.warn('Không rõ Gmail đã gửi email chưa; sẽ không gửi lại.');
+        return;
+      }
+      if (error instanceof GmailApiHttpError) failure = `GMAIL_${error.status}`;
+      else if (this.gmailApi) failure = 'GMAIL_SEND_FAILED';
+      else {
+        // Only the SMTP response code is kept: no address or message content.
+        failure = String(
+          (error as { responseCode?: number; code?: string }).responseCode ||
+            (error as { code?: string }).code ||
+            'SEND_FAILED',
+        );
+      }
     }
     const attempts = sent ? 3 : 1;
     let lastError: string | undefined;

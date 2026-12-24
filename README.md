@@ -176,5 +176,8 @@ Tắt cá nhân hóa hoặc hủy nhận sẽ hủy các email đang chờ. Mỗ
 
 Cấu hình trong `backend/.env`: `MARKETING_EMAIL_ENABLED=true`, `GMAIL_SMTP_USER`,
 `GMAIL_SMTP_APP_PASSWORD` (App Password 16 ký tự, cần bật xác minh 2 bước cho tài khoản
-Gmail), tùy chọn `MARKETING_PUBLIC_URL`. Khi chưa cấu hình, worker không chạy và không
-có email nào được xếp hàng.
+Gmail), tùy chọn `MARKETING_PUBLIC_URL`. Khi máy chủ chặn SMTP, đặt đủ
+`GMAIL_API_CLIENT_ID`, `GMAIL_API_CLIENT_SECRET` và `GMAIL_API_REFRESH_TOKEN` để dùng chế độ
+Gmail API qua HTTPS. OAuth app phải được phát hành (trạng thái **In production**) và cấp scope
+`https://www.googleapis.com/auth/gmail.send`; refresh token của app ở trạng thái **Testing** hết
+hạn sau 7 ngày. Khi chưa cấu hình, worker không chạy và không có email nào được xếp hàng.
